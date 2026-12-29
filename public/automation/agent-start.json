@@ -1,9 +1,9 @@
 {
   "product": "WebCAD",
   "pageApiVersion": "2.2.0",
-  "buildId": "5cbefc8ea9fef71c33959945ca9f58fcc3c1fe05-src-15686e63ac699e0d",
-  "catalogHash": "sha256:3784a23ba3ffcd54e02cf2801427b5442869de2105561a7fc8f246b90f0335b1",
-  "docsHash": "sha256:6ba0a8bd8f38aa58cb0f053c327a9d92d306d73bfc70860c74453bdf69ec701d",
+  "buildId": "ee90ac97d115980de2a739b6fe84174cdc71ea24-src-bec104020962c6d0",
+  "catalogHash": "sha256:21309b64651e26f717f22f8156a0dc9a7055eb3dc30168b2e1999c6c4e174cd7",
+  "docsHash": "sha256:422c1959e57fcf46fb76d1473e761ef1674fd686b2aef219e5bd4fe11a40a0c3",
   "version": 1,
   "entrypoint": "window.webcad.api.connect",
   "startUrl": "automation/agent-start.html",

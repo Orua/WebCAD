@@ -94,9 +94,11 @@ Read [references/connection.md](references/connection.md) for installation/updat
 
 ## 空间曲线与曲面建线
 
-两体直壁相向端面用 blendSolid。两侧张力随位置改变用 variableBridge。reflectLines 提取可见视向轮廓。surfaceAnalysis 的 draft、rainbow、isophote 以世界方向显示角度，probe 读取实面角度，不能直接判定能否脱模。
+3–12 行、3–12 列的规则点阵用 fittedSurface。非均匀采样选 parameterCubic，uParameters 对应行、vParameters 对应列，均从 0 到 1 严格递增。等距点阵锁边修顺选 fairCubic，lockedNodes 是零基 [行,列]，fairness 默认 0.1，tolerance 以 mm 限制最大对应位移。切换 interpolation 时仅传新模式字段。读 freeformReport 核对放置前参数误差、锁点与离散二阶差分能量。
 
-gordonSurface 依次选两组成网边，闭合方向须为周期边。rotationSweep 的截面与路径端点相接。spatialSpline 的 controlled 模式支持点切向、直段、手柄权重及边面参数定位。
+两体直壁相向端面用 blendSolid。两侧张力随位置改变用 variableBridge。midGuides 最多 8 行 [t,x,y,z]，t 沿第一边从起点到终点严格递增，排除端点。XYZ 为跨向中点的世界坐标 mm。复核 controls.midGuides 和 seamQuality。reflectLines 提取可见视向轮廓。surfaceAnalysis 的 draft、rainbow、isophote 以世界方向显示角度，probe 读取实面角度，不能直接判定能否脱模。
+
+gordonSurface 依次选两组成网边，闭合方向须为周期边。两组均开放且圆弧拱高不同时可指定 weightMode=homogeneous。每组 2–8 条、跨组每对仅一个交点。查 freeformReport 的正权重、站位和双向采样偏差。省略 weightMode 保持原兼容规则。rotationSweep 的截面与路径端点相接。spatialSpline 的 controlled 模式支持点切向、直段、手柄权重及边面参数定位。
 
 用 splitSurface 沿等参线切分。joinSurfaces 仅合并完整兼容的非有理样条面或矩形面。curveOnSurface 按 UV 点建线，waterlines 批量截线。flattenFace 展开无孔完整柱锥面。
 

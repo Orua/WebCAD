@@ -1,10 +1,10 @@
 # WebCAD 页面 API 索引
 
-API 2.2.0 · 操作目录 sha256:3784a23ba3ffcd54e02cf2801427b5442869de2105561a7fc8f246b90f0335b1
+API 2.2.0 · 操作目录 sha256:21309b64651e26f717f22f8156a0dc9a7055eb3dc30168b2e1999c6c4e174cd7
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 
-长度 mm、角度 degrees、体积 mm³。严格契约：deform、raisedSpan、groupedCut、boundedFillet、patchOpening、meshReconstruct、scultaPart、ellipsoid、guidedLoft、subdBody、bumpSet、badge、meshHeightfieldRelief、meshBoolean、logo、union、cut、intersect、transform、copy、reliefShoulder、meshReliefPlate、meshReliefEdit、box、cylinder、sphere、cone、torus、mirror、linearPattern、circularPattern、pathPattern、hole、holeWizard、draftFaces、multiHole、multiPocket、multiBoss、tap、faceHole、round、roundEnd、rounding、fillet、chamfer、shell、smoothTransition、autoRound、extractFaces、extractShell、sketchProfile、profileOffset、profileRepair、profileExtrude、profileRevolve、profileSweep、profileLoft、rodJunction、offsetSolid、offsetSurface、draftByPlane、helix、coil、thread、profileConstraints、faceGroove、innerTurn、outerTurn、refineShape、surfaceFairing、surfaceSculpt、surfaceFill、blendSolid、variableBridge、reflectLines、gordonSurface、rotationSweep、splitSurface、joinSurfaces、curveOnSurface、waterlines、flattenFace、blendCurve、joinCurves、extendCurve、splitCurve、mixedCurve、isoCurve、wrapCurveOnFace、spatialSpline、networkSurface、projectCurveOnFace、surfaceBridge、slopeContinue、replaceSurfacePatch、relief；其余操作为 advisory。
+长度 mm、角度 degrees、体积 mm³。严格契约：fittedSurface、deform、raisedSpan、groupedCut、boundedFillet、patchOpening、meshReconstruct、scultaPart、ellipsoid、guidedLoft、subdBody、bumpSet、badge、meshHeightfieldRelief、meshBoolean、logo、union、cut、intersect、transform、copy、reliefShoulder、meshReliefPlate、meshReliefEdit、box、cylinder、sphere、cone、torus、mirror、linearPattern、circularPattern、pathPattern、hole、holeWizard、draftFaces、multiHole、multiPocket、multiBoss、tap、faceHole、round、roundEnd、rounding、fillet、chamfer、shell、smoothTransition、autoRound、extractFaces、extractShell、sketchProfile、profileOffset、profileRepair、profileExtrude、profileRevolve、profileSweep、profileLoft、rodJunction、offsetSolid、offsetSurface、draftByPlane、helix、coil、thread、profileConstraints、faceGroove、innerTurn、outerTurn、refineShape、surfaceFairing、surfaceSculpt、surfaceFill、blendSolid、variableBridge、reflectLines、gordonSurface、rotationSweep、splitSurface、joinSurfaces、curveOnSurface、waterlines、flattenFace、blendCurve、joinCurves、extendCurve、splitCurve、mixedCurve、isoCurve、wrapCurveOnFace、spatialSpline、networkSurface、projectCurveOnFace、surfaceBridge、slopeContinue、replaceSurfacePatch、relief；其余操作为 advisory。
 
 ## 页面方法
 
@@ -183,7 +183,7 @@ API 2.2.0 · 操作目录 sha256:3784a23ba3ffcd54e02cf2801427b5442869de2105561a7
 - `faceGroove` · migrated · Mill a rectangular recess from a selected planar face
 - `faceHole` · migrated · Drill inward from a planar face
 - `fillet` · migrated · Round sharp edges, shared face edges, face boundaries or the whole solid
-- `fittedSurface` · advisory · Fit a single B-spline face to a structured point grid
+- `fittedSurface` · migrated · Fit a single B-spline face to a structured point grid
 - `flattenFace` · migrated · 柱锥面展开 / flatten face
 - `gordonSurface` · migrated · Gordon 控制网曲面 / Gordon surface
 - `group` · advisory · Group bodies as a compound without fusing

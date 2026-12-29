@@ -8,10 +8,12 @@
 
 | 工作 | 工具 | 输入与实际结果 |
 | --- | --- | --- |
+| 按测量行程拟面 | fittedSurface | refs=[]，points 为 3–12 行、3–12 列的矩形 XYZ 点阵，单位 mm，使用放置前坐标。interpolation=parameterCubic 时 uParameters 对应行，vParameters 对应列。每轴长度匹配且从 0 到 1 严格递增，含两端。回读对应 UV 的 maxCorrespondenceErrorMm、nodeCount、sampleCount 和 minNormalizedJacobian。省略 interpolation 沿用 approximate，等距逐点插值用 uniformCubic。 |
+| 保住边界和校准点，消除点阵噪声 | fittedSurface | interpolation=fairCubic 采用等距参数。外圈固定，lockedNodes 另给最多 32 对零基 [行,列]，不可重复或越界。fairness 默认 0.1，范围 (0,100]。tolerance 限制成品对原始点阵的最大对应位移，默认 0.01 mm，范围 0.00001–0.5 mm。检查 lockedNodeCount、maxLockedErrorMm、energyBefore、energyAfter。二阶差分能量只量度离散点阵。 |
 | 实体光顺连接 | blendSolid | 在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。 |
-| 变张力过渡面 | variableBridge | 两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。 |
+| 变张力过渡面 | variableBridge | 两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。 |
 | 提取视向轮廓 | reflectLines | 选一张面，按世界视向提取所选面或所在对象的可见光滑轮廓线，保留三维坐标。仅返回视向相切轮廓，不包含全部锐边或镜面光带。 |
-| Gordon 控制网曲面 | gordonSurface | 依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。 |
+| Gordon 控制网曲面 | gordonSurface | 依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。 |
 | 绕心旋转扫掠 | rotationSweep | 路径沿底层参数方向，第一截面端点须在路径起点，可加第二截面在终点。由中心、参考轴与当前路径点建立局部标架。保持径向长度或随半径缩放。路径不能触轴。输出独立面。 |
 | 等参分面 | splitSurface | 选一张面，在参数范围内固定 U 或 V 沿等参线切分。位置须介于 0 和 1。开放样条面沿原有 UV 裁剪环分割，并在原曲面支撑上生成子面。保留内孔的裁剪边界，回读面数与总面积。每段裁剪后的等参线须形成独立、完整的分界。切线被内核合并或仅部分切开时拒绝结果。 |
 | 合并样条面 | joinSurfaces | 按相邻顺序选完整矩形平面或非周期非有理样条面。要求完整等参共边与匹配的参数。统一节点并保留真实折痕，不填孔。 |
@@ -54,7 +56,11 @@ analyzeSlopeContinue({context,bodyId,seamAnchorMm,maxAnchorDistanceMm?,...}) 用
 
 ## 提交、故障和示例
 
-预览和应用使用当前工具卡的 opVersion/schemaHash、明确 refs 与 params。预览只产生当前候选几何。复核 preview.scope 的拟合偏差或接缝数据后，用返回的 previewId 和 generation 提交。getState 可读回 bodies[].freeformReport、surfaceFillReport 或 surfaceSculptReport；measure、queryGeometry 和 surfaceAnalysis 对已提交的几何独立复核。指定公差、自由边或连续性失败时，当前工程保持原提交版本。检查断口、端点对应、来源面和冲突约束，再调整候选。
+预览和应用使用当前工具卡的 opVersion/schemaHash、明确 refs 与 params。预览只产生当前候选几何。复核 preview.scope 的拟合偏差或接缝数据后，用返回的 previewId 和 generation 提交。getState 可读回 bodies[].freeformReport、surfaceFillReport 或 surfaceSculptReport。用 measure、queryGeometry 和 surfaceAnalysis 对已提交的几何独立复核。指定公差、自由边或连续性失败时，当前工程保持原提交版本。检查断口、端点对应、来源面和冲突约束，再调整候选。
+
+fittedSurface 的 shapingExamples 给出两种新模式的独立创建输入。feature.edit 和 preview.update 显式切换 interpolation 时只传目标模式的参数。原模式的专属字段会清除，同一模式下省略的字段沿用原值。数组整项替换。参数轴与锁点不可混传。
+
+gordonSurface 的异权模式按 uStations、vStations 核对成品等参线。U 向导线固定 V 站位，V 向导线固定 U 站位。读 uWorst、vWorst 和控制权重 minWeight、maxWeight。variableBridge 的 midGuides 以第一边曲线参数定位过渡方向 v=0.5 的世界坐标点。读 controls.midGuides、controls.maxMidGuideErrorMm 和 seamQuality。用空表解除内点。三种工具生成单张独立面，均保留来源。有限采样不能证明全域无自交。
 
 例如先用 spatialSpline 画瓣脊，在 surfaceFill.guideEdges 指向该边，生成瓣面并预览，再用 surfaceSculpt 在瓣腹推抬，查询新的周边与孔圈。已有花瓣轮廓时，可用两组曲线做 networkSurface，再用 projectCurveOnFace 把叶脉投影到瓣面。旧件需要换面时先核对原剪裁环，新面在这些边界验收通过后缝回。最后用斑马纹看光顺，增厚后用壁厚色图查瓣尖及孔柱附近。
 

@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 2.2.0 · sha256:3784a23ba3ffcd54e02cf2801427b5442869de2105561a7fc8f246b90f0335b1
+API 2.2.0 · sha256:21309b64651e26f717f22f8156a0dc9a7055eb3dc30168b2e1999c6c4e174cd7
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -3227,10 +3227,12 @@ workbench.invokeExtension: contextPolicy=revision
 
 | 工作 | 工具 | 输入与实际结果 |
 | --- | --- | --- |
+| 按测量行程拟面 | fittedSurface | refs=[]，points 为 3–12 行、3–12 列的矩形 XYZ 点阵，单位 mm，使用放置前坐标。interpolation=parameterCubic 时 uParameters 对应行，vParameters 对应列。每轴长度匹配且从 0 到 1 严格递增，含两端。回读对应 UV 的 maxCorrespondenceErrorMm、nodeCount、sampleCount 和 minNormalizedJacobian。省略 interpolation 沿用 approximate，等距逐点插值用 uniformCubic。 |
+| 保住边界和校准点，消除点阵噪声 | fittedSurface | interpolation=fairCubic 采用等距参数。外圈固定，lockedNodes 另给最多 32 对零基 [行,列]，不可重复或越界。fairness 默认 0.1，范围 (0,100]。tolerance 限制成品对原始点阵的最大对应位移，默认 0.01 mm，范围 0.00001–0.5 mm。检查 lockedNodeCount、maxLockedErrorMm、energyBefore、energyAfter。二阶差分能量只量度离散点阵。 |
 | 实体光顺连接 | blendSolid | 在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。 |
-| 变张力过渡面 | variableBridge | 两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。 |
+| 变张力过渡面 | variableBridge | 两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。 |
 | 提取视向轮廓 | reflectLines | 选一张面，按世界视向提取所选面或所在对象的可见光滑轮廓线，保留三维坐标。仅返回视向相切轮廓，不包含全部锐边或镜面光带。 |
-| Gordon 控制网曲面 | gordonSurface | 依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。 |
+| Gordon 控制网曲面 | gordonSurface | 依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。 |
 | 绕心旋转扫掠 | rotationSweep | 路径沿底层参数方向，第一截面端点须在路径起点，可加第二截面在终点。由中心、参考轴与当前路径点建立局部标架。保持径向长度或随半径缩放。路径不能触轴。输出独立面。 |
 | 等参分面 | splitSurface | 选一张面，在参数范围内固定 U 或 V 沿等参线切分。位置须介于 0 和 1。开放样条面沿原有 UV 裁剪环分割，并在原曲面支撑上生成子面。保留内孔的裁剪边界，回读面数与总面积。每段裁剪后的等参线须形成独立、完整的分界。切线被内核合并或仅部分切开时拒绝结果。 |
 | 合并样条面 | joinSurfaces | 按相邻顺序选完整矩形平面或非周期非有理样条面。要求完整等参共边与匹配的参数。统一节点并保留真实折痕，不填孔。 |
@@ -3273,7 +3275,11 @@ analyzeSlopeContinue({context,bodyId,seamAnchorMm,maxAnchorDistanceMm?,...}) 用
 
 ## 提交、故障和示例
 
-预览和应用使用当前工具卡的 opVersion/schemaHash、明确 refs 与 params。预览只产生当前候选几何。复核 preview.scope 的拟合偏差或接缝数据后，用返回的 previewId 和 generation 提交。getState 可读回 bodies[].freeformReport、surfaceFillReport 或 surfaceSculptReport；measure、queryGeometry 和 surfaceAnalysis 对已提交的几何独立复核。指定公差、自由边或连续性失败时，当前工程保持原提交版本。检查断口、端点对应、来源面和冲突约束，再调整候选。
+预览和应用使用当前工具卡的 opVersion/schemaHash、明确 refs 与 params。预览只产生当前候选几何。复核 preview.scope 的拟合偏差或接缝数据后，用返回的 previewId 和 generation 提交。getState 可读回 bodies[].freeformReport、surfaceFillReport 或 surfaceSculptReport。用 measure、queryGeometry 和 surfaceAnalysis 对已提交的几何独立复核。指定公差、自由边或连续性失败时，当前工程保持原提交版本。检查断口、端点对应、来源面和冲突约束，再调整候选。
+
+fittedSurface 的 shapingExamples 给出两种新模式的独立创建输入。feature.edit 和 preview.update 显式切换 interpolation 时只传目标模式的参数。原模式的专属字段会清除，同一模式下省略的字段沿用原值。数组整项替换。参数轴与锁点不可混传。
+
+gordonSurface 的异权模式按 uStations、vStations 核对成品等参线。U 向导线固定 V 站位，V 向导线固定 U 站位。读 uWorst、vWorst 和控制权重 minWeight、maxWeight。variableBridge 的 midGuides 以第一边曲线参数定位过渡方向 v=0.5 的世界坐标点。读 controls.midGuides、controls.maxMidGuideErrorMm 和 seamQuality。用空表解除内点。三种工具生成单张独立面，均保留来源。有限采样不能证明全域无自交。
 
 例如先用 spatialSpline 画瓣脊，在 surfaceFill.guideEdges 指向该边，生成瓣面并预览，再用 surfaceSculpt 在瓣腹推抬，查询新的周边与孔圈。已有花瓣轮廓时，可用两组曲线做 networkSurface，再用 projectCurveOnFace 把叶脉投影到瓣面。旧件需要换面时先核对原剪裁环，新面在这些边界验收通过后缝回。最后用斑马纹看光顺，增厚后用壁厚色图查瓣尖及孔柱附近。
 
@@ -12448,9 +12454,9 @@ workbench.invokeExtension: contextPolicy=revision
 - surfaceSculpt：点选或圈定当前模型 B 样条面的局部区域，沿设定方向软推拉，并锁定面边界。
 - surfaceFill：精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。
 - blendSolid：在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。
-- variableBridge：两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。
+- variableBridge：两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。
 - reflectLines：选一张面，按世界视向提取所选面或所在对象的可见光滑轮廓线，保留三维坐标。仅返回视向相切轮廓，不包含全部锐边或镜面光带。
-- gordonSurface：依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。
+- gordonSurface：依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。
 - rotationSweep：路径沿底层参数方向，第一截面端点须在路径起点，可加第二截面在终点。由中心、参考轴与当前路径点建立局部标架。保持径向长度或随半径缩放。路径不能触轴。输出独立面。
 - splitSurface：选一张面，在参数范围内固定 U 或 V 沿等参线切分。位置须介于 0 和 1。开放样条面沿原有 UV 裁剪环分割，并在原曲面支撑上生成子面。保留内孔的裁剪边界，回读面数与总面积。每段裁剪后的等参线须形成独立、完整的分界。切线被内核合并或仅部分切开时拒绝结果。
 - joinSurfaces：按相邻顺序选完整矩形平面或非周期非有理样条面。要求完整等参共边与匹配的参数。统一节点并保留真实折痕，不填孔。
@@ -13202,10 +13208,15 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "fittedSurface": {
     "tools": [
-      "fittedSurface"
+      "fittedSurface",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel",
+      "feature.edit",
+      "getState"
     ],
     "method": "execute",
-    "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+    "usage": "拟合曲面输入放置前 XYZ（mm），refs 为空。parameterCubic 的 uParameters 按行、vParameters 按列，从 0 到 1 严格递增。fairCubic 用 fairness 修顺，外圈固定，lockedNodes 为零基 [行,列]，tolerance 限制最大点移。原特征切换只传目标模式参数。预览读 preview.scope，应用读 freeformReport。"
   },
   "flattenFace": {
     "tools": [
@@ -13222,10 +13233,13 @@ workbench.invokeExtension: contextPolicy=revision
       "gordonSurface",
       "queryGeometry",
       "preview.start",
-      "preview.commit"
+      "preview.commit",
+      "preview.cancel",
+      "feature.edit",
+      "getState"
     ],
     "method": "execute",
-    "usage": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+    "usage": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。 按查询结果显式传 refs 和边面序号。编辑保留来源。预览读 preview.scope，应用读 freeformReport。"
   },
   "group": {
     "tools": [
@@ -13953,10 +13967,13 @@ workbench.invokeExtension: contextPolicy=revision
       "variableBridge",
       "queryGeometry",
       "preview.start",
-      "preview.commit"
+      "preview.commit",
+      "preview.cancel",
+      "feature.edit",
+      "getState"
     ],
     "method": "execute",
-    "usage": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+    "usage": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。 按查询结果显式传 refs 和边面序号。编辑保留来源。预览读 preview.scope，应用读 freeformReport。"
   },
   "vectorProfile": {
     "tools": [
@@ -31848,7 +31865,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -31856,7 +31873,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -31966,7 +31983,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d53fef5dfa93e75859e91d8d1aa9835d3718401cbd75aea590482cbbb7aefa3e"
+  "docsHash": "sha256:078d187703c0dd8fd8f19656a82bf8b536fca1530b399332e50eeaf94280eb67"
 }
 ```
 
@@ -32903,7 +32920,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -32911,7 +32928,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -33025,7 +33042,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0fb18eefc6b515ccd3d474493ce36dd1045f704a9708624c48c81fc754a6b385"
+  "docsHash": "sha256:57fd929cba6dec0c6423bf6ac4b5844a4cefa268265f4357f8f23f340d4753cd"
 }
 ```
 
@@ -34816,7 +34833,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -34824,7 +34841,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -34938,7 +34955,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7a1218061558875532f90b1bb77ac8bb7bb4bbc15b95a3bb1d023ef7d177c582"
+  "docsHash": "sha256:8ec754fc918020b642fd7e83542ecbb5b19cbc5c4d7d56b4920fe756814d1fdd"
 }
 ```
 
@@ -42244,7 +42261,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -42252,7 +42269,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -42362,7 +42379,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ba46c574e068a3e99c081c61c2fbcc5d95c3a626700615a9e17b6b73f0dd3dc2"
+  "docsHash": "sha256:f1be97bed011abd9f0e6ae990a7d4bab8957ac1a1f5b08647ce3fcdb01031aa4"
 }
 ```
 
@@ -52275,7 +52292,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -52283,7 +52300,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -52393,7 +52410,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3f72979368aa392ed11161af2f668b16b77ca4f617d761c342a8e9561e3f6dbc"
+  "docsHash": "sha256:e29b0945ca1230a056d1ec8294fdde010f2abe579ad6b54ed9154a4dd30646a5"
 }
 ```
 
@@ -53127,7 +53144,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -53135,7 +53152,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -53245,7 +53262,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f7aa09608371f28db76b26e425af621ae28941db3a842e406367168eb63907f0"
+  "docsHash": "sha256:8e6cc6c0693f0db0f7ba1fb6d0974216fe6dd118cea90134328ae77cecceb05f"
 }
 ```
 
@@ -53958,7 +53975,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -53966,7 +53983,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -54076,7 +54093,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:49b7bbe35e274e533282afa92139924a8ab3912d819e404bda641e33e9783798"
+  "docsHash": "sha256:8b9a04c79efc3baa691279fe6f0285cad930940996af9826e21fd31d39468c67"
 }
 ```
 
@@ -60288,7 +60305,7 @@ workbench.invokeExtension: contextPolicy=revision
 ```json
 {
   "id": "fittedSurface",
-  "version": "legacy-1",
+  "version": "1.0.0",
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -60319,6 +60336,7 @@ workbench.invokeExtension: contextPolicy=revision
           "quantityKind": "length",
           "quantizationPolicy": "none"
         },
+        "description": "矩形点阵 points[行 U][列 V] = [X,Y,Z]，放置前坐标，单位 mm。",
         "unit": "mm",
         "quantityKind": "length",
         "quantizationPolicy": "none"
@@ -60327,7 +60345,7 @@ workbench.invokeExtension: contextPolicy=revision
         "type": "number",
         "minimum": 0.00001,
         "maximum": 0.5,
-        "description": "Millimetres; default 0.01",
+        "description": "公差 0.00001–0.5 mm，默认 0.01 mm。锁点修顺时限制最大对应点位移。",
         "unit": "mm",
         "quantityKind": "length",
         "quantizationPolicy": "none"
@@ -60336,14 +60354,289 @@ workbench.invokeExtension: contextPolicy=revision
         "type": "string",
         "enum": [
           "approximate",
-          "uniformCubic"
+          "uniformCubic",
+          "parameterCubic",
+          "fairCubic"
         ],
         "default": "approximate",
-        "description": "approximate preserves the legacy chord-length fit. uniformCubic interpolates equally spaced row/column parameters with a clamped tensor B-spline of degree up to three."
+        "description": "默认弦长拟合。uniformCubic 等距插值，parameterCubic 指定参数插值，fairCubic 等距锁点修顺。"
+      },
+      "uParameters": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 12,
+        "uniqueItems": true,
+        "items": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "unit": "1",
+          "quantityKind": "scalar",
+          "quantizationPolicy": "none"
+        },
+        "description": "仅 parameterCubic 必填。按行各一项，无单位，从 0 到 1 严格递增，包含两端。",
+        "unit": "1",
+        "quantityKind": "scalar",
+        "quantizationPolicy": "none"
+      },
+      "vParameters": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 12,
+        "uniqueItems": true,
+        "items": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "unit": "1",
+          "quantityKind": "scalar",
+          "quantizationPolicy": "none"
+        },
+        "description": "仅 parameterCubic 必填。按列各一项，无单位，从 0 到 1 严格递增，包含两端。",
+        "unit": "1",
+        "quantityKind": "scalar",
+        "quantizationPolicy": "none"
+      },
+      "fairness": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 100,
+        "default": 0.1,
+        "description": "仅 fairCubic，离散二阶差分权重，须大于 0 且不超过 100。",
+        "unit": "1",
+        "quantityKind": "scalar",
+        "quantizationPolicy": "none"
+      },
+      "lockedNodes": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 11,
+            "unit": "1",
+            "quantityKind": "index",
+            "quantizationPolicy": "none"
+          },
+          "unit": "1",
+          "quantityKind": "index",
+          "quantizationPolicy": "none"
+        },
+        "maxItems": 32,
+        "uniqueItems": true,
+        "default": [],
+        "description": "仅 fairCubic，零基 [行,列] 整数对，不重复、不越界。外圈四边始终锁定。",
+        "unit": "1",
+        "quantityKind": "index",
+        "quantizationPolicy": "none"
       }
     },
     "required": [
       "points"
+    ],
+    "not": {
+      "description": "parameterCubic 必须同时提交 uParameters 和 vParameters，其他模式不可提交参数轴。fairness 和 lockedNodes 仅用于 fairCubic。",
+      "anyOf": [
+        {
+          "required": [
+            "interpolation"
+          ],
+          "properties": {
+            "interpolation": {
+              "const": "parameterCubic"
+            }
+          },
+          "not": {
+            "required": [
+              "uParameters",
+              "vParameters"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "interpolation"
+            ],
+            "properties": {
+              "interpolation": {
+                "const": "parameterCubic"
+              }
+            }
+          },
+          "anyOf": [
+            {
+              "required": [
+                "uParameters"
+              ]
+            },
+            {
+              "required": [
+                "vParameters"
+              ]
+            }
+          ]
+        },
+        {
+          "not": {
+            "required": [
+              "interpolation"
+            ],
+            "properties": {
+              "interpolation": {
+                "const": "fairCubic"
+              }
+            }
+          },
+          "anyOf": [
+            {
+              "required": [
+                "fairness"
+              ]
+            },
+            {
+              "required": [
+                "lockedNodes"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "examples": [
+      {
+        "points": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              0
+            ]
+          ],
+          [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0.2
+            ],
+            [
+              1,
+              2,
+              0
+            ]
+          ],
+          [
+            [
+              2,
+              0,
+              0
+            ],
+            [
+              2,
+              1,
+              0
+            ],
+            [
+              2,
+              2,
+              0
+            ]
+          ]
+        ],
+        "interpolation": "parameterCubic",
+        "uParameters": [
+          0,
+          0.4,
+          1
+        ],
+        "vParameters": [
+          0,
+          0.6,
+          1
+        ]
+      },
+      {
+        "points": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              0
+            ]
+          ],
+          [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0.2
+            ],
+            [
+              1,
+              2,
+              0
+            ]
+          ],
+          [
+            [
+              2,
+              0,
+              0
+            ],
+            [
+              2,
+              1,
+              0
+            ],
+            [
+              2,
+              2,
+              0
+            ]
+          ]
+        ],
+        "interpolation": "fairCubic",
+        "fairness": 0.1,
+        "lockedNodes": [
+          [
+            1,
+            1
+          ]
+        ],
+        "tolerance": 0.15
+      }
     ],
     "$schema": "https://json-schema.org/draft/2020-12/schema"
   },
@@ -60369,33 +60662,39 @@ workbench.invokeExtension: contextPolicy=revision
   "selectionTokenSupport": {
     "supported": false
   },
-  "editRule": "Patch merges into prior params; complete merged params are validated; generic field deletion is unsupported.",
+  "editRule": "显式更改 interpolation 时清除原模式专属字段。只传目标模式参数，数组整项替换。未切换模式时保留其余参数。",
   "units": {
     "length": "mm",
     "angle": "degrees",
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Rectangular grid with consistent row/column correspondence, not unordered point-cloud reconstruction. Verifies point-to-face residuals. uniformCubic requires samples at equally spaced source parameters; it preserves polynomial coordinate fields of degree up to three, but does not promise arbitrary prescribed boundary tangents, absence of overshoot or global error. Output is one face, zero solids; thicken a selected face to obtain a solid.",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 矩形点阵各轴 3–12 点，行列对应。指定参数时两轴均必填，例如三行 [0,0.3,1]，重复或降序会拒绝。锁点修顺示例为 fairness=0.1、lockedNodes=[[1,1]]，3 行时行号 3 越界。切换模式请只提交目标模式的字段。两种新模式通过 freeformReport 回读放置前的对应误差和有限采样，离散能量不证明连续曲率。uniformCubic requires equally spaced source parameters and preserves polynomial coordinate fields of degree up to three with sufficient samples. No guarantee of prescribed boundary tangents, absence of overshoot or global error. Output is one face, zero solids; thicken a selected face to obtain a solid.",
   "title": "Fit a single B-spline face to a structured point grid",
   "category": "surface",
   "synonyms": [
     "fittedSurface",
     "Fit a single B-spline face to a structured point grid",
     "fitted Surface operation",
-    "拟合曲面"
+    "非均匀参数插值",
+    "锁点修顺",
+    "拟合曲面",
+    "点阵拟合",
+    "测量点修顺",
+    "parameterCubic",
+    "fairCubic"
   ],
   "description": "Fit a single B-spline face to a structured point grid",
-  "schemaHash": "sha256:dcd1649ce993da174c8a26b40fb0bf4dc25eed31e504b45ef0c0ae8c9113a6bf",
+  "schemaHash": "sha256:a9b80285e5e5d23077f160b4f7a9ccf6ee0f8cf1e0b6a1c3dbb19beae1be7028",
   "apiCompatibility": [
-    "page-advisory"
+    "page-v2"
   ],
   "implementationStatus": "implemented",
   "availability": "requires_browser",
   "unavailableReason": null,
-  "strictContract": false,
+  "strictContract": true,
   "v2Executable": true,
-  "contractStatus": "advisory",
+  "contractStatus": "migrated",
   "outputSchema": {
     "type": "object",
     "description": "Operation runs through the shared command result envelope; see api.execute-v2. Shape geometry and history remain authoritative in the browser.",
@@ -60408,6 +60707,10 @@ workbench.invokeExtension: contextPolicy=revision
           "failed",
           "unknown"
         ]
+      },
+      "freeformReport": {
+        "type": "object",
+        "description": "parameterCubic 和 fairCubic 在放置前按 uParameters、vParameters 复核。读 maxCorrespondenceErrorMm、nodeCount、sampleCount 和 minNormalizedJacobian。修顺另读离散二阶差分 energyBefore、energyAfter、lockedNodeCount 和 maxLockedErrorMm。"
       }
     }
   },
@@ -60415,7 +60718,8 @@ workbench.invokeExtension: contextPolicy=revision
     "Use explicit empty refs for independent creation."
   ],
   "postconditions": [
-    "A successful modeling operation commits one undoable history transaction; invalid geometry must not commit."
+    "A successful modeling operation commits one undoable history transaction; invalid geometry must not commit.",
+    "生成一张独立 BRep 面，零实体。预览读 preview.scope，提交后读 getState().bodies[].freeformReport。有限采样不证明全域无自交。"
   ],
   "resultShapeTypes": [
     "face"
@@ -60446,12 +60750,11 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "Rectangular grid with consistent row/column correspondence, not unordered point-cloud reconstruction. Verifies point-to-face residuals. uniformCubic requires samples at equally spaced source parameters; it preserves polynomial coordinate fields of degree up to three, but does not promise arbitrary prescribed boundary tangents, absence of overshoot or global error. Output is one face, zero solids; thicken a selected face to obtain a solid.",
-    "The page validates the listed parameter schema. Specialized normalization and all geometric prerequisites are not certified; inspect the actual result."
+    "矩形点阵各轴 3–12 点，行列对应。指定参数时两轴均必填，例如三行 [0,0.3,1]，重复或降序会拒绝。锁点修顺示例为 fairness=0.1、lockedNodes=[[1,1]]，3 行时行号 3 越界。切换模式请只提交目标模式的字段。两种新模式通过 freeformReport 回读放置前的对应误差和有限采样，离散能量不证明连续曲率。uniformCubic requires equally spaced source parameters and preserves polynomial coordinate fields of degree up to three with sufficient samples. No guarantee of prescribed boundary tangents, absence of overshoot or global error. Output is one face, zero solids; thicken a selected face to obtain a solid."
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
-    "validation": "advisory-schema-only; kernel prerequisites are not certified by this example"
+    "validation": "strict-parameter-schema"
   },
   "minimalExample": {
     "op": "fittedSurface",
@@ -60523,50 +60826,61 @@ workbench.invokeExtension: contextPolicy=revision
             0
           ],
           [
-            5,
             0,
+            1,
             0
           ],
           [
-            10,
             0,
+            2,
             0
           ]
         ],
         [
           [
+            1,
             0,
-            5,
             0
           ],
           [
-            5,
-            5,
-            0
+            1,
+            1,
+            0.2
           ],
           [
-            10,
-            5,
+            1,
+            2,
             0
           ]
         ],
         [
           [
+            2,
             0,
-            10,
             0
           ],
           [
-            5,
-            10,
+            2,
+            1,
             0
           ],
           [
-            10,
-            10,
+            2,
+            2,
             0
           ]
         ]
+      ],
+      "interpolation": "parameterCubic",
+      "uParameters": [
+        0,
+        0.4,
+        1
+      ],
+      "vParameters": [
+        0,
+        0.6,
+        1
       ]
     },
     "refs": []
@@ -60574,9 +60888,141 @@ workbench.invokeExtension: contextPolicy=revision
   "invalidExamples": [
     {
       "params": {
-        "__invalid": true
+        "points": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              0
+            ]
+          ],
+          [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0.2
+            ],
+            [
+              1,
+              2,
+              0
+            ]
+          ],
+          [
+            [
+              2,
+              0,
+              0
+            ],
+            [
+              2,
+              1,
+              0
+            ],
+            [
+              2,
+              2,
+              0
+            ]
+          ]
+        ],
+        "interpolation": "parameterCubic",
+        "uParameters": [
+          0,
+          0.4,
+          0.8
+        ],
+        "vParameters": [
+          0,
+          0.6,
+          1
+        ]
       },
-      "errorCode": "PARAM_SCHEMA_INVALID"
+      "errorCode": "PARAM_RANGE_INVALID",
+      "explanation": "行参数必须严格递增，首尾为 0、1。"
+    },
+    {
+      "params": {
+        "points": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              0
+            ]
+          ],
+          [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0.2
+            ],
+            [
+              1,
+              2,
+              0
+            ]
+          ],
+          [
+            [
+              2,
+              0,
+              0
+            ],
+            [
+              2,
+              1,
+              0
+            ],
+            [
+              2,
+              2,
+              0
+            ]
+          ]
+        ],
+        "interpolation": "fairCubic",
+        "fairness": 0.1,
+        "lockedNodes": [
+          [
+            3,
+            0
+          ]
+        ],
+        "tolerance": 0.15
+      },
+      "errorCode": "PARAM_RANGE_INVALID",
+      "explanation": "锁点行号从 0 开始，必须小于行数。"
     }
   ],
   "errorCodes": [
@@ -60587,7 +61033,8 @@ workbench.invokeExtension: contextPolicy=revision
     "SCHEMA_MISMATCH",
     "CAPABILITY_UNAVAILABLE",
     "GEOMETRY_INVALID",
-    "SIZE_LIMIT"
+    "SIZE_LIMIT",
+    "FREEFORM_TOLERANCE"
   ],
   "recoveryActions": [
     "CORRECT_PARAMETERS",
@@ -60597,22 +61044,177 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "relatedTools": [
     "getState",
-    "getTool",
+    "getTools",
     "queryGeometry",
-    "execute"
+    "run",
+    "feature.edit",
+    "measure",
+    "surfaceAnalysis",
+    "thickenFace",
+    "preview.start",
+    "preview.commit",
+    "preview.cancel"
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-contract.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/surface-solve-integration.test.mjs",
+    "tests/surface-solve-ui.test.mjs",
+    "tests/operation-contract.test.mjs",
+    "tests/advanced-integration.test.mjs",
+    "tests/fitted-surface.test.mjs",
+    "tests/uniform-surface-grid.test.mjs",
+    "tests/parameter-surface.test.mjs",
+    "tests/fair-surface-grid.test.mjs"
   ],
   "verification": {
-    "contract": "not_migrated",
+    "contract": "covered-by-contract-tests",
     "kernel": "See test run report; card generation is not proof of kernel execution."
   },
+  "shapingExamples": [
+    {
+      "op": "fittedSurface",
+      "params": {
+        "points": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              0
+            ]
+          ],
+          [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0.2
+            ],
+            [
+              1,
+              2,
+              0
+            ]
+          ],
+          [
+            [
+              2,
+              0,
+              0
+            ],
+            [
+              2,
+              1,
+              0
+            ],
+            [
+              2,
+              2,
+              0
+            ]
+          ]
+        ],
+        "interpolation": "parameterCubic",
+        "uParameters": [
+          0,
+          0.4,
+          1
+        ],
+        "vParameters": [
+          0,
+          0.6,
+          1
+        ]
+      },
+      "refs": []
+    },
+    {
+      "op": "fittedSurface",
+      "params": {
+        "points": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              0
+            ]
+          ],
+          [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0.2
+            ],
+            [
+              1,
+              2,
+              0
+            ]
+          ],
+          [
+            [
+              2,
+              0,
+              0
+            ],
+            [
+              2,
+              1,
+              0
+            ],
+            [
+              2,
+              2,
+              0
+            ]
+          ]
+        ],
+        "interpolation": "fairCubic",
+        "fairness": 0.1,
+        "lockedNodes": [
+          [
+            1,
+            1
+          ]
+        ],
+        "tolerance": 0.15
+      },
+      "refs": []
+    }
+  ],
   "contract": {
     "purpose": "Fit a single B-spline face to a structured point grid",
     "whenToUse": [
-      "Rectangular grid with consistent row/column correspondence, not unordered point-cloud reconstruction. Verifies point-to-face residuals. uniformCubic requires samples at equally spaced source parameters; it preserves polynomial coordinate fields of degree up to three, but does not promise arbitrary prescribed boundary tangents, absence of overshoot or global error. Output is one face, zero solids; thicken a selected face to obtain a solid."
+      "矩形点阵各轴 3–12 点，行列对应。指定参数时两轴均必填，例如三行 [0,0.3,1]，重复或降序会拒绝。锁点修顺示例为 fairness=0.1、lockedNodes=[[1,1]]，3 行时行号 3 越界。切换模式请只提交目标模式的字段。两种新模式通过 freeformReport 回读放置前的对应误差和有限采样，离散能量不证明连续曲率。uniformCubic requires equally spaced source parameters and preserves polynomial coordinate fields of degree up to three with sufficient samples. No guarantee of prescribed boundary tangents, absence of overshoot or global error. Output is one face, zero solids; thicken a selected face to obtain a solid."
     ],
     "whenNotToUse": [
       {
@@ -60622,7 +61224,7 @@ workbench.invokeExtension: contextPolicy=revision
     ],
     "params": {
       "points": {
-        "meaning": "points: Fit a single B-spline face to a structured point grid",
+        "meaning": "矩形点阵 points[行 U][列 V] = [X,Y,Z]，放置前坐标，单位 mm。",
         "unit": "mm",
         "range": [
           3,
@@ -60630,7 +61232,7 @@ workbench.invokeExtension: contextPolicy=revision
         ]
       },
       "tolerance": {
-        "meaning": "Millimetres; default 0.01",
+        "meaning": "公差 0.00001–0.5 mm，默认 0.01 mm。锁点修顺时限制最大对应点位移。",
         "unit": "mm",
         "range": [
           0.00001,
@@ -60641,13 +61243,53 @@ workbench.invokeExtension: contextPolicy=revision
         }
       },
       "interpolation": {
-        "meaning": "approximate preserves the legacy chord-length fit. uniformCubic interpolates equally spaced row/column parameters with a clamped tensor B-spline of degree up to three.",
+        "meaning": "默认弦长拟合。uniformCubic 等距插值，parameterCubic 指定参数插值，fairCubic 等距锁点修顺。",
         "unit": "none",
         "range": [
           null,
           null
         ],
         "default": "approximate"
+      },
+      "uParameters": {
+        "meaning": "仅 parameterCubic 必填。按行各一项，无单位，从 0 到 1 严格递增，包含两端。",
+        "unit": "1",
+        "range": [
+          3,
+          12
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "vParameters": {
+        "meaning": "仅 parameterCubic 必填。按列各一项，无单位，从 0 到 1 严格递增，包含两端。",
+        "unit": "1",
+        "range": [
+          3,
+          12
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "fairness": {
+        "meaning": "仅 fairCubic，离散二阶差分权重，须大于 0 且不超过 100。",
+        "unit": "1",
+        "range": [
+          0,
+          100
+        ],
+        "default": 0.1
+      },
+      "lockedNodes": {
+        "meaning": "仅 fairCubic，零基 [行,列] 整数对，不重复、不越界。外圈四边始终锁定。",
+        "unit": "1",
+        "range": [
+          null,
+          32
+        ],
+        "default": []
       }
     },
     "refs": {
@@ -60673,14 +61315,21 @@ workbench.invokeExtension: contextPolicy=revision
       "geometryType": "brep",
       "exportFormats": [
         "step",
-        "brep",
-        "stl"
+        "brep"
       ],
       "consumesRefs": false,
       "metrics": [
         "bounds",
         "area",
-        "volume (when available)"
+        "faceCount",
+        "solidCount"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      },
+      "resultShapeTypes": [
+        "face"
       ]
     },
     "errors": [
@@ -60691,8 +61340,8 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "PARAM_RANGE_INVALID",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "UNKNOWN_OPERATION",
@@ -60723,6 +61372,11 @@ workbench.invokeExtension: contextPolicy=revision
         "code": "SIZE_LIMIT",
         "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
         "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "FREEFORM_TOLERANCE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -60796,50 +61450,61 @@ workbench.invokeExtension: contextPolicy=revision
                 0
               ],
               [
-                5,
                 0,
+                1,
                 0
               ],
               [
-                10,
                 0,
+                2,
                 0
               ]
             ],
             [
               [
+                1,
                 0,
-                5,
                 0
               ],
               [
-                5,
-                5,
-                0
+                1,
+                1,
+                0.2
               ],
               [
-                10,
-                5,
+                1,
+                2,
                 0
               ]
             ],
             [
               [
+                2,
                 0,
-                10,
                 0
               ],
               [
-                5,
-                10,
+                2,
+                1,
                 0
               ],
               [
-                10,
-                10,
+                2,
+                2,
                 0
               ]
             ]
+          ],
+          "interpolation": "parameterCubic",
+          "uParameters": [
+            0,
+            0.4,
+            1
+          ],
+          "vParameters": [
+            0,
+            0.6,
+            1
           ]
         },
         "refs": []
@@ -60847,9 +61512,141 @@ workbench.invokeExtension: contextPolicy=revision
       "invalid": [
         {
           "params": {
-            "__invalid": true
+            "points": [
+              [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  0
+                ]
+              ],
+              [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1,
+                  0.2
+                ],
+                [
+                  1,
+                  2,
+                  0
+                ]
+              ],
+              [
+                [
+                  2,
+                  0,
+                  0
+                ],
+                [
+                  2,
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  2,
+                  0
+                ]
+              ]
+            ],
+            "interpolation": "parameterCubic",
+            "uParameters": [
+              0,
+              0.4,
+              0.8
+            ],
+            "vParameters": [
+              0,
+              0.6,
+              1
+            ]
           },
-          "errorCode": "PARAM_SCHEMA_INVALID"
+          "errorCode": "PARAM_RANGE_INVALID",
+          "explanation": "行参数必须严格递增，首尾为 0、1。"
+        },
+        {
+          "params": {
+            "points": [
+              [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  0
+                ]
+              ],
+              [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1,
+                  0.2
+                ],
+                [
+                  1,
+                  2,
+                  0
+                ]
+              ],
+              [
+                [
+                  2,
+                  0,
+                  0
+                ],
+                [
+                  2,
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  2,
+                  0
+                ]
+              ]
+            ],
+            "interpolation": "fairCubic",
+            "fairness": 0.1,
+            "lockedNodes": [
+              [
+                3,
+                0
+              ]
+            ],
+            "tolerance": 0.15
+          },
+          "errorCode": "PARAM_RANGE_INVALID",
+          "explanation": "锁点行号从 0 开始，必须小于行数。"
         }
       ]
     },
@@ -60858,29 +61655,34 @@ workbench.invokeExtension: contextPolicy=revision
       "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
-      "thickenFace",
-      "sewFaces",
-      "surfaceTrim",
-      "extractFaces",
-      "extractShell",
-      "offsetSurface",
-      "offsetSolid",
-      "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "thickenFace",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "fittedSurface",
       "Fit a single B-spline face to a structured point grid",
       "Fit a single B-spline face to a structured point grid",
-      "fitted Surface operation"
+      "fitted Surface operation",
+      "非均匀参数插值",
+      "锁点修顺",
+      "拟合曲面"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/fitted-surface.js",
+      "src/parameter-surface-report.js",
+      "src/uniform-surface-grid.js",
+      "src/fair-surface-grid.js",
+      "src/surface-solve-contract.js"
+    ]
   },
   "purpose": "Fit a single B-spline face to a structured point grid",
   "whenToUse": [
-    "Rectangular grid with consistent row/column correspondence, not unordered point-cloud reconstruction. Verifies point-to-face residuals. uniformCubic requires samples at equally spaced source parameters; it preserves polynomial coordinate fields of degree up to three, but does not promise arbitrary prescribed boundary tangents, absence of overshoot or global error. Output is one face, zero solids; thicken a selected face to obtain a solid."
+    "矩形点阵各轴 3–12 点，行列对应。指定参数时两轴均必填，例如三行 [0,0.3,1]，重复或降序会拒绝。锁点修顺示例为 fairness=0.1、lockedNodes=[[1,1]]，3 行时行号 3 越界。切换模式请只提交目标模式的字段。两种新模式通过 freeformReport 回读放置前的对应误差和有限采样，离散能量不证明连续曲率。uniformCubic requires equally spaced source parameters and preserves polynomial coordinate fields of degree up to three with sufficient samples. No guarantee of prescribed boundary tangents, absence of overshoot or global error. Output is one face, zero solids; thicken a selected face to obtain a solid."
   ],
   "whenNotToUse": [
     {
@@ -60892,14 +61694,21 @@ workbench.invokeExtension: contextPolicy=revision
     "geometryType": "brep",
     "exportFormats": [
       "step",
-      "brep",
-      "stl"
+      "brep"
     ],
     "consumesRefs": false,
     "metrics": [
       "bounds",
       "area",
-      "volume (when available)"
+      "faceCount",
+      "solidCount"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    },
+    "resultShapeTypes": [
+      "face"
     ]
   },
   "errors": [
@@ -60910,8 +61719,8 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "PARAM_RANGE_INVALID",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "UNKNOWN_OPERATION",
@@ -60942,6 +61751,11 @@ workbench.invokeExtension: contextPolicy=revision
       "code": "SIZE_LIMIT",
       "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
       "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "FREEFORM_TOLERANCE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -60951,7 +61765,7 @@ workbench.invokeExtension: contextPolicy=revision
   "status": "experimental",
   "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "拟合曲面",
-  "validationMode": "schema-validation-with-kernel-prerequisites",
+  "validationMode": "strict-normalization",
   "documentLimits": {
     "maxFeatures": 2000,
     "maxBytes": 209715200,
@@ -61178,12 +61992,16 @@ workbench.invokeExtension: contextPolicy=revision
       "args": "Use callSchema; opVersion/schemaHash filled by run"
     }
   },
+  "docs": "api.freeform-modeling",
+  "relatedDocs": [
+    "api.freeform-modeling"
+  ],
   "runtimeAvailability": "requires_ready_page",
   "additionalDocs": [
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -61245,7 +62063,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -61253,7 +62071,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -61367,7 +62185,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:dbb0138c22ea94c432bcf3f701b7163cf83a6b3ce6dc7f95cf88052036f185d2"
+  "docsHash": "sha256:30a128b2da50c9247facdf9ac00f9952d2a1e6922fe84e1fb6310f9703433e59"
 }
 ```
 
@@ -62203,7 +63021,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -62211,7 +63029,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -62321,7 +63139,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b8922d6fcdb3f6e38bb3a94fb457dff7bb4450f037c092221dfa714ab8844bc5"
+  "docsHash": "sha256:ef2088daf971555c48c2b7af22fe92e36a99bd12d1a130d9c4dd83fdfd5e99a9"
 }
 ```
 
@@ -62391,6 +63209,13 @@ workbench.invokeExtension: contextPolicy=revision
         "maxItems": 8,
         "description": "沿 V 的边"
       },
+      "weightMode": {
+        "enum": [
+          "compatible",
+          "homogeneous"
+        ],
+        "description": "有理权重"
+      },
       "closedU": {
         "type": "boolean",
         "description": "U 方向"
@@ -62416,6 +63241,39 @@ workbench.invokeExtension: contextPolicy=revision
       "closedV",
       "toleranceMm"
     ],
+    "not": {
+      "required": [
+        "weightMode"
+      ],
+      "properties": {
+        "weightMode": {
+          "const": "homogeneous"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "closedU"
+          ],
+          "properties": {
+            "closedU": {
+              "const": true
+            }
+          }
+        },
+        {
+          "required": [
+            "closedV"
+          ],
+          "properties": {
+            "closedV": {
+              "const": true
+            }
+          }
+        }
+      ],
+      "description": "weightMode=homogeneous 要求 closedU、closedV 均为 false。"
+    },
     "$schema": "https://json-schema.org/draft/2020-12/schema"
   },
   "refsSchema": {
@@ -62447,7 +63305,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。",
   "title": "Gordon 控制网曲面 / Gordon surface",
   "category": "surface",
   "synonyms": [
@@ -62455,11 +63313,13 @@ workbench.invokeExtension: contextPolicy=revision
     "Gordon 控制网曲面",
     "Gordon surface",
     "gordon Surface operation",
+    "异权 Gordon",
+    "异权圆弧",
     "周期曲面",
     "闭合网格"
   ],
   "description": "Gordon 控制网曲面 / Gordon surface",
-  "schemaHash": "sha256:5ab7537bb2ce890d0fc283f5ffc12bea32c1743fd932b6ea121922e9d0639ec8",
+  "schemaHash": "sha256:4536e76eb26d8fa68cd776fdda530eedb8cdbdd6fd210795e53178ee12833753",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -62481,6 +63341,10 @@ workbench.invokeExtension: contextPolicy=revision
           "failed",
           "unknown"
         ]
+      },
+      "freeformReport": {
+        "type": "object",
+        "description": "读 weightMode、grid、degrees、minWeight、maxWeight。沿 U 的导线固定 vStations，沿 V 的导线固定 uStations。uWorst、vWorst 给出 uDeviationMm、vDeviationMm 对应的最差采样站与检测方向。"
       }
     }
   },
@@ -62488,7 +63352,8 @@ workbench.invokeExtension: contextPolicy=revision
     "Use current referenced bodies in the same document instance and revision."
   ],
   "postconditions": [
-    "A successful modeling operation commits one undoable history transaction; invalid geometry must not commit."
+    "A successful modeling operation commits one undoable history transaction; invalid geometry must not commit.",
+    "生成一张独立 BRep 面，零实体。预览读 preview.scope，提交后读 getState().bodies[].freeformReport。有限采样不证明全域无自交。"
   ],
   "resultShapeTypes": [
     "face"
@@ -62519,11 +63384,12 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+    "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
-    "validation": "strict-parameter-schema"
+    "validation": "strict-parameter-schema",
+    "normalExampleNote": "示例来源依次为 Y=0、5、10 的三条 X 向圆弧（端点 X=±6、Z=0，拱高 1、2、3 mm）及连接左右端点的两条直线。按当前来源查询实际边号。"
   },
   "minimalExample": {
     "op": "gordonSurface",
@@ -62548,6 +63414,7 @@ workbench.invokeExtension: contextPolicy=revision
           "edgeId": 0
         }
       ],
+      "weightMode": "compatible",
       "closedU": false,
       "closedV": false,
       "toleranceMm": 0.01
@@ -62570,27 +63437,33 @@ workbench.invokeExtension: contextPolicy=revision
         {
           "refIndex": 1,
           "edgeId": 0
+        },
+        {
+          "refIndex": 2,
+          "edgeId": 0
         }
       ],
       "vEdges": [
         {
-          "refIndex": 2,
+          "refIndex": 3,
           "edgeId": 0
         },
         {
-          "refIndex": 3,
+          "refIndex": 4,
           "edgeId": 0
         }
       ],
       "closedU": false,
       "closedV": false,
-      "toleranceMm": 0.01
+      "toleranceMm": 0.001,
+      "weightMode": "homogeneous"
     },
     "refs": [
       "<current-bodyId-1>",
       "<current-bodyId-2>",
       "<current-bodyId-3>",
-      "<current-bodyId-4>"
+      "<current-bodyId-4>",
+      "<current-bodyId-5>"
     ]
   },
   "invalidExamples": [
@@ -62604,25 +63477,29 @@ workbench.invokeExtension: contextPolicy=revision
           {
             "refIndex": 1,
             "edgeId": 0
+          },
+          {
+            "refIndex": 2,
+            "edgeId": 0
           }
         ],
         "vEdges": [
           {
-            "refIndex": 2,
+            "refIndex": 3,
             "edgeId": 0
           },
           {
-            "refIndex": 3,
+            "refIndex": 4,
             "edgeId": 0
           }
         ],
-        "closedU": false,
+        "closedU": true,
         "closedV": false,
-        "toleranceMm": 0.01,
-        "__unknownField": true
+        "toleranceMm": 0.001,
+        "weightMode": "homogeneous"
       },
       "errorCode": "PARAM_SCHEMA_INVALID",
-      "explanation": "Rejected before kernel execution."
+      "explanation": "异权模式不接受闭合方向。"
     }
   ],
   "errorCodes": [
@@ -62652,12 +63529,20 @@ workbench.invokeExtension: contextPolicy=revision
     "getTools",
     "queryGeometry",
     "run",
-    "feature.edit"
+    "feature.edit",
+    "measure",
+    "surfaceAnalysis",
+    "preview.start",
+    "preview.commit",
+    "preview.cancel"
   ],
   "recipes": [],
   "testIds": [
     "tests/operation-registry.test.mjs",
-    "tests/advanced-curves.test.mjs"
+    "tests/surface-solve-integration.test.mjs",
+    "tests/surface-solve-ui.test.mjs",
+    "tests/advanced-curves.test.mjs",
+    "tests/gordon-weights.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -62666,7 +63551,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "Gordon 控制网曲面 / Gordon surface",
     "whenToUse": [
-      "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+      "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
     ],
     "whenNotToUse": [
       {
@@ -62690,6 +63575,17 @@ workbench.invokeExtension: contextPolicy=revision
           2,
           8
         ]
+      },
+      "weightMode": {
+        "meaning": "有理权重",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
       },
       "closedU": {
         "meaning": "U 方向",
@@ -62745,7 +63641,8 @@ workbench.invokeExtension: contextPolicy=revision
       "metrics": [
         "bounds",
         "area",
-        "volume (when available)"
+        "faceCount",
+        "solidCount"
       ],
       "resultShapeTypes": [
         "face"
@@ -62851,6 +63748,7 @@ workbench.invokeExtension: contextPolicy=revision
               "edgeId": 0
             }
           ],
+          "weightMode": "compatible",
           "closedU": false,
           "closedV": false,
           "toleranceMm": 0.01
@@ -62873,27 +63771,33 @@ workbench.invokeExtension: contextPolicy=revision
             {
               "refIndex": 1,
               "edgeId": 0
+            },
+            {
+              "refIndex": 2,
+              "edgeId": 0
             }
           ],
           "vEdges": [
             {
-              "refIndex": 2,
+              "refIndex": 3,
               "edgeId": 0
             },
             {
-              "refIndex": 3,
+              "refIndex": 4,
               "edgeId": 0
             }
           ],
           "closedU": false,
           "closedV": false,
-          "toleranceMm": 0.01
+          "toleranceMm": 0.001,
+          "weightMode": "homogeneous"
         },
         "refs": [
           "<current-bodyId-1>",
           "<current-bodyId-2>",
           "<current-bodyId-3>",
-          "<current-bodyId-4>"
+          "<current-bodyId-4>",
+          "<current-bodyId-5>"
         ]
       },
       "invalid": [
@@ -62907,25 +63811,29 @@ workbench.invokeExtension: contextPolicy=revision
               {
                 "refIndex": 1,
                 "edgeId": 0
+              },
+              {
+                "refIndex": 2,
+                "edgeId": 0
               }
             ],
             "vEdges": [
               {
-                "refIndex": 2,
+                "refIndex": 3,
                 "edgeId": 0
               },
               {
-                "refIndex": 3,
+                "refIndex": 4,
                 "edgeId": 0
               }
             ],
-            "closedU": false,
+            "closedU": true,
             "closedV": false,
-            "toleranceMm": 0.01,
-            "__unknownField": true
+            "toleranceMm": 0.001,
+            "weightMode": "homogeneous"
           },
           "errorCode": "PARAM_SCHEMA_INVALID",
-          "explanation": "Rejected before kernel execution."
+          "explanation": "异权模式不接受闭合方向。"
         }
       ]
     },
@@ -62945,10 +63853,13 @@ workbench.invokeExtension: contextPolicy=revision
       "gordonSurface",
       "Gordon 控制网曲面",
       "Gordon surface",
-      "gordon Surface operation"
+      "gordon Surface operation",
+      "异权 Gordon",
+      "异权圆弧"
     ],
     "status": "experimental",
     "sourcePaths": [
+      "src/modeling/freeform/gordon-checks.js",
       "src/modeling/freeform/rotation-sweep.js",
       "src/modeling/freeform/construction.js",
       "src/modeling/freeform/construction-specs.js",
@@ -62959,7 +63870,7 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "purpose": "Gordon 控制网曲面 / Gordon surface",
   "whenToUse": [
-    "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+    "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
   ],
   "whenNotToUse": [
     {
@@ -62977,7 +63888,8 @@ workbench.invokeExtension: contextPolicy=revision
     "metrics": [
       "bounds",
       "area",
-      "volume (when available)"
+      "faceCount",
+      "solidCount"
     ],
     "resultShapeTypes": [
       "face"
@@ -63321,7 +64233,7 @@ workbench.invokeExtension: contextPolicy=revision
   "selectionGuide": {
     "groupId": "surfaces",
     "groupTitle": "曲面、壳与厚度",
-    "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。",
+    "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。",
     "alternatives": [
       {
         "id": "raisedSpan",
@@ -63369,7 +64281,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -63487,7 +64399,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3cd51e001a10d4603613ce1da97e5a61a69930064a9ec8cac90f05605e609b71"
+  "docsHash": "sha256:db03057b7818708bbd734d2d926b02385c8ed621150819fb75330214bcac1cfa"
 }
 ```
 
@@ -64990,7 +65902,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -64998,7 +65910,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -65112,7 +66024,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9c5485365eb9d18240a301335779ac3dcbdeaa66d01e59760da6f5c76434731f"
+  "docsHash": "sha256:4f24f8ea58da28e8f46d2c19dd1707bcddfb8ae20ae362b1dbfbdd8018ba700f"
 }
 ```
 
@@ -72457,7 +73369,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -72465,7 +73377,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -72575,7 +73487,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f200ead1f5926f9fd7fb3678e26496fa5f9e1337c622bb84b99b1f66d047f513"
+  "docsHash": "sha256:eeee5da29cadb48ee0adcd1dfabb666962d0b72de9c84f72b3e55df21a3c8884"
 }
 ```
 
@@ -73477,7 +74389,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -73485,7 +74397,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -73595,7 +74507,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5c6ac2ca1d9e1dfa9482187510a4bf8378563b2fec7d0add9a0e018b28edaca9"
+  "docsHash": "sha256:a586868f8fba03be0127267d8bc0822c2ffc57f9176f3b2b9b88bda4f752e4e2"
 }
 ```
 
@@ -74475,7 +75387,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -74483,7 +75395,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -74593,7 +75505,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2dc24b25c2b10964dd308b8d5204c8b0ec95fb00ad164288fafc91866b95b9fa"
+  "docsHash": "sha256:759b517ac3f46b4ecf3cb3fae5e3a34df90a6ffc7874af42d95aab7a6438c7b6"
 }
 ```
 
@@ -82124,7 +83036,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -82132,7 +83044,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -82246,7 +83158,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:69de23df26fe9646a2c7f091564675d4737408304015a72b3c24b15ff8935dde"
+  "docsHash": "sha256:d9e341b05c670826633daf34b4b34513bc909ab450338590987419369d76e426"
 }
 ```
 
@@ -87478,7 +88390,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -87486,7 +88398,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -87596,7 +88508,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e2b9229a9083e7d56e2d113bfd9ea465a1170f3dcaf73e94ebfb929e4469f13d"
+  "docsHash": "sha256:3e88654e3973cd5262653c21790e4902ceb7f6f3f6b7ae91a2a7bca16fdf3781"
 }
 ```
 
@@ -91490,7 +92402,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -91498,7 +92410,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -91608,7 +92520,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:31a173420a0a56f08311fffdf9f1bcfaef68807b9f0be265fb7cda140f8a5829"
+  "docsHash": "sha256:1e28981f5f2e179f6dbbdc4190f6b7b652a9929736c04b87ed155e3e27130a02"
 }
 ```
 
@@ -92348,7 +93260,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -92356,7 +93268,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -92466,7 +93378,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a925c4324c4b9c5decadb36a80459cd82219f4c2a045f3d6fceb235e41994bfe"
+  "docsHash": "sha256:e2349f929dfcac2904c3d07f779184e637e681486dcbd055f16e5c0f9732cd29"
 }
 ```
 
@@ -93206,7 +94118,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -93214,7 +94126,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -93324,7 +94236,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1a64662af38cc546caf5ee87099b538e12a72aa277f01469288af2bc11d1462d"
+  "docsHash": "sha256:683f24855551bb88c6f4f8472ce730fdb3b2906aeb7f7b6dd908584013921997"
 }
 ```
 
@@ -96354,7 +97266,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -96362,7 +97274,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -96476,7 +97388,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ebc0790e258f55bcfb787cfe48b281194c41df03c89a2c9e24a24f4a6c24a245"
+  "docsHash": "sha256:2c9539c0311b0d7c99802a693c67d420cd2fec98353c63a2afd9748f0009d90f"
 }
 ```
 
@@ -106136,7 +107048,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -106144,7 +107056,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -106254,7 +107166,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:31556caff41f446c6638f821e9f4a63c37bc0f08867d4fdd6f77beab8c7b5585"
+  "docsHash": "sha256:6408cd8d61d43658667d504b7a508d1d63e5f9a94937387147b5f2e08303e16e"
 }
 ```
 
@@ -120547,7 +121459,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -120555,7 +121467,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -120669,7 +121581,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:197985e22a0c17f309cc067223bfd5fd1d5f531ed85d1c7ce4b555b3ffbf3c1e"
+  "docsHash": "sha256:42f4f07766390f9d105379e0e4a654abcbe28cda1c44ac3ae92cff411d47c8e4"
 }
 ```
 
@@ -123750,11 +124662,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -123868,7 +124780,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:10afa7ba52263c3153e820a5706b445e6923cb1f004bcfda16a05c7b2dc89190"
+  "docsHash": "sha256:9d85b36187242d9f26b2a4527ee7b01a35789dec63d9410e61fb055a46c78aef"
 }
 ```
 
@@ -129137,7 +130049,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -129145,7 +130057,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -129255,7 +130167,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6b11398baa2de70ce1a7bfaa8586a81461c39d7a1b2f7bdbcd6a96cc4401381f"
+  "docsHash": "sha256:9fb856d08e7fc4516240d1f6396d412d3da6de9161f8fed5370b30198a0070f8"
 }
 ```
 
@@ -131990,7 +132902,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -131998,7 +132910,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "splitSurface",
@@ -132108,7 +133020,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2d56fd715f3bf6aa30976227282e968f7aed71a405287e65b480dd1057e6f326"
+  "docsHash": "sha256:75b3d7409bfa54326fdb42cf58961f4c40ff2712c3bc7b321d74cb9ca93dc80e"
 }
 ```
 
@@ -136000,7 +136912,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -136008,7 +136920,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -136122,7 +137034,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:25833ccf0b7e92c2e3505f6f2dd1f463be7617987805d9b0db69858bc9f2daa4"
+  "docsHash": "sha256:0815d120deaf669fae9834caa3ba5144d32a42ee164fc3d2cdb28388cfde638e"
 }
 ```
 
@@ -136852,7 +137764,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -136860,7 +137772,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -136970,7 +137882,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bef470ab250437075538f637000160144bcdd983d2e15cfbc3b8d8d0308c1228"
+  "docsHash": "sha256:6ebbdaf5f3f9fe0b8b8d4484f0130e814ef6450178656556021f0f00d9816820"
 }
 ```
 
@@ -137769,7 +138681,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -137777,7 +138689,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -137895,7 +138807,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e6db9df2a2b900c12513e188fd95f17bd70e8641d0bc947796e5319da59d9c2b"
+  "docsHash": "sha256:dd911b4be5c5aa7a362293287421def42d8053d110916721943fd96606dd3cc6"
 }
 ```
 
@@ -144196,7 +145108,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -144204,7 +145116,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -144314,7 +145226,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4f489f550d04a56381c819a1b2b72b26b9dfa341dc0a2427f131055d2b9b655b"
+  "docsHash": "sha256:e232224687affce84b3bfed1872ef8ff36a92de4e38420057afb8b27d1935558"
 }
 ```
 
@@ -146696,7 +147608,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -146704,7 +147616,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -146814,7 +147726,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4fdb86a091cdb07411ed826e3ebce7d3345902649ef213a13ff8f1027fdb11fa"
+  "docsHash": "sha256:9a07500ee7aa6f024fe838892bf2659da591e82c68ded7af669db6a12aec83ae"
 }
 ```
 
@@ -147709,7 +148621,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -147717,7 +148629,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -147827,7 +148739,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6d62dac32af14b8d353835b3152bee8ac2d4e347c19bb5e577ea0aadaa578e7c"
+  "docsHash": "sha256:d0a64ed2673f9189c2037f8560611cec5d6f0565e65255e42eed793ec2a8174a"
 }
 ```
 
@@ -150198,7 +151110,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -150206,7 +151118,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -150316,7 +151228,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d16001f15c1c0cdf66c8387981be840a7a52b421d2872b744d41d1a9b9462759"
+  "docsHash": "sha256:0932098ea58dde0c349873e373216e56025182204d68e6e8fa3cd6a5f3d60ba3"
 }
 ```
 
@@ -151645,7 +152557,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -151653,7 +152565,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -151763,7 +152675,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ca7a6d7bc756a296ddce49ad588ee94f8bc4eaeb6e8219f987aee88c20e3a6f7"
+  "docsHash": "sha256:94166fe5fdf002da073918a24302eab03cc43d0badc12901f11c5b7c95d9ebd9"
 }
 ```
 
@@ -152811,7 +153723,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -152819,7 +153731,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -152933,7 +153845,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e93678847f1ca53e0be11def0fb9897c8d5d8fe6928ba0eb46b9d31998e81ad7"
+  "docsHash": "sha256:a21e2c53eaa2f234488038dac1200ada162ecedeae4e7ca0d8b4e032a740e8a8"
 }
 ```
 
@@ -154425,7 +155337,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -154433,7 +155345,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -154547,7 +155459,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f51717757f78ac02de9beca0aab60b16df1cc1a4fa670a14f0d6b71652e28b94"
+  "docsHash": "sha256:7470fccd947cae620d244903416a39b319571f020a06686fde2d7154a4034f87"
 }
 ```
 
@@ -155811,7 +156723,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -155819,7 +156731,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -155933,7 +156845,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7d07a8c918f3ce2ec169085613e236dc47f25477f8f316a7a22edaae12b95591"
+  "docsHash": "sha256:6e8f7d1ddcae12db14ca8f6a27e1c14ddccf9700734b11eae8ad4c897978ca06"
 }
 ```
 
@@ -156671,7 +157583,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -156679,7 +157591,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -156789,7 +157701,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:23145c7ca856f0516a084ff63f782e077a64f8b211bd446b65fe5a60c23c2445"
+  "docsHash": "sha256:5ec07f6c7619cc2ccfc3827e31b5b802a2dd8fd08336037214dff3689fd47fc7"
 }
 ```
 
@@ -159369,7 +160281,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -159377,7 +160289,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -159495,7 +160407,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ad951717ce7e7c9626018bfaf7cd6130abd04d102bcc7c5a9ced7263479477a7"
+  "docsHash": "sha256:e716788cbc5a6cdadb8d300c441d05841911cc206c093c12696f801a220b915d"
 }
 ```
 
@@ -163485,6 +164397,44 @@ workbench.invokeExtension: contextPolicy=revision
         ],
         "description": "终点截面中点 XYZ（可选，mm）"
       },
+      "midGuides": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -10000,
+            "maximum": 10000
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "minItems": 0,
+        "maxItems": 8,
+        "examples": [
+          [
+            [
+              0.237,
+              9.156,
+              4,
+              0.85
+            ],
+            [
+              0.537,
+              5.556,
+              4,
+              1.1
+            ],
+            [
+              0.811,
+              2.268,
+              4,
+              0.35
+            ]
+          ]
+        ],
+        "description": "中段定位（可选，最多 8 行）每行 t, X, Y, Z，世界坐标 mm"
+      },
       "optimize": {
         "enum": [
           "manual",
@@ -163547,7 +164497,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。",
   "title": "变张力过渡面 / variable tension bridge",
   "category": "surface",
   "synonyms": [
@@ -163555,10 +164505,12 @@ workbench.invokeExtension: contextPolicy=revision
     "变张力过渡面",
     "variable tension bridge",
     "variable Bridge operation",
+    "中段定位",
+    "过渡面内点",
     "分段控制过渡"
   ],
   "description": "变张力过渡面 / variable tension bridge",
-  "schemaHash": "sha256:be2664841e7e3bb7060cfaaed9c288dba8c53a46d87592ad49975ee93a0193f2",
+  "schemaHash": "sha256:bdfe956eef9a2bda37afa0c406c99bdf0537403337fac441f109828d5c6db820",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -163580,6 +164532,10 @@ workbench.invokeExtension: contextPolicy=revision
           "failed",
           "unknown"
         ]
+      },
+      "freeformReport": {
+        "type": "object",
+        "description": "读 controls.midGuides 的 targetMm、pointMm、errorMm 和 controls.maxMidGuideErrorMm、controls.sampling。seamQuality 记录真实裁剪边间隙、角差及横向法曲率差。"
       }
     }
   },
@@ -163587,7 +164543,8 @@ workbench.invokeExtension: contextPolicy=revision
     "Use current referenced bodies in the same document instance and revision."
   ],
   "postconditions": [
-    "A successful modeling operation commits one undoable history transaction; invalid geometry must not commit."
+    "A successful modeling operation commits one undoable history transaction; invalid geometry must not commit.",
+    "生成一张独立 BRep 面，零实体。预览读 preview.scope，提交后读 getState().bodies[].freeformReport。有限采样不证明全域无自交。"
   ],
   "resultShapeTypes": [
     "face"
@@ -163618,11 +164575,12 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+    "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
-    "validation": "strict-parameter-schema"
+    "validation": "strict-parameter-schema",
+    "normalExampleNote": "示例支撑面为 X=0–12 的两块平板，第一块 Y=−4–0、Z=0，第二块 Y=8–12、Z=1。查询相对两边及邻面。第一边从 X=12 指向 0，第二边方向相反。换向后按真实走向重算 t 和 reverse。"
   },
   "minimalExample": {
     "op": "variableBridge",
@@ -163659,6 +164617,7 @@ workbench.invokeExtension: contextPolicy=revision
       "localWeights": [],
       "startGuideMm": [],
       "endGuideMm": [],
+      "midGuides": [],
       "optimize": "manual",
       "toleranceMm": 0.01
     },
@@ -163672,7 +164631,7 @@ workbench.invokeExtension: contextPolicy=revision
     "params": {
       "edgeA": {
         "refIndex": 0,
-        "edgeId": 0
+        "edgeId": 2
       },
       "faceA": {
         "refIndex": 0,
@@ -163686,24 +164645,40 @@ workbench.invokeExtension: contextPolicy=revision
         "refIndex": 1,
         "faceId": 0
       },
-      "reverse": false,
+      "reverse": true,
       "orderA": "G2",
       "orderB": "G2",
       "tensionsA": [
-        0.8,
-        1,
         0.8
       ],
       "tensionsB": [
-        0.8,
-        0.8,
         0.8
       ],
       "localWeights": [],
       "startGuideMm": [],
       "endGuideMm": [],
+      "midGuides": [
+        [
+          0.237,
+          9.156,
+          4,
+          0.85
+        ],
+        [
+          0.537,
+          5.556,
+          4,
+          1.1
+        ],
+        [
+          0.811,
+          2.268,
+          4,
+          0.35
+        ]
+      ],
       "optimize": "manual",
-      "toleranceMm": 0.01
+      "toleranceMm": 0.001
     },
     "refs": [
       "<current-bodyId-1>",
@@ -163715,7 +164690,7 @@ workbench.invokeExtension: contextPolicy=revision
       "params": {
         "edgeA": {
           "refIndex": 0,
-          "edgeId": 0
+          "edgeId": 2
         },
         "faceA": {
           "refIndex": 0,
@@ -163729,28 +164704,37 @@ workbench.invokeExtension: contextPolicy=revision
           "refIndex": 1,
           "faceId": 0
         },
-        "reverse": false,
+        "reverse": true,
         "orderA": "G2",
         "orderB": "G2",
         "tensionsA": [
-          0.8,
-          1,
           0.8
         ],
         "tensionsB": [
-          0.8,
-          0.8,
           0.8
         ],
         "localWeights": [],
         "startGuideMm": [],
         "endGuideMm": [],
+        "midGuides": [
+          [
+            0.5,
+            6,
+            4,
+            1
+          ],
+          [
+            0.5,
+            6,
+            4,
+            0.8
+          ]
+        ],
         "optimize": "manual",
-        "toleranceMm": 0.01,
-        "__unknownField": true
+        "toleranceMm": 0.001
       },
-      "errorCode": "PARAM_SCHEMA_INVALID",
-      "explanation": "Rejected before kernel execution."
+      "errorCode": "PARAM_RANGE_INVALID",
+      "explanation": "两个内点的第一边参数 t 重复。"
     }
   ],
   "errorCodes": [
@@ -163780,14 +164764,22 @@ workbench.invokeExtension: contextPolicy=revision
     "getTools",
     "queryGeometry",
     "run",
-    "feature.edit"
+    "feature.edit",
+    "measure",
+    "surfaceAnalysis",
+    "preview.start",
+    "preview.commit",
+    "preview.cancel"
   ],
   "recipes": [],
   "testIds": [
     "tests/operation-registry.test.mjs",
+    "tests/surface-solve-integration.test.mjs",
+    "tests/surface-solve-ui.test.mjs",
     "tests/transition-analysis.test.mjs",
     "tests/freeform-quality-blend.test.mjs",
-    "tests/surface-construction.test.mjs"
+    "tests/surface-construction.test.mjs",
+    "tests/bridge-guides.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -163796,7 +164788,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "变张力过渡面 / variable tension bridge",
     "whenToUse": [
-      "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+      "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
     ],
     "whenNotToUse": [
       {
@@ -163910,6 +164902,17 @@ workbench.invokeExtension: contextPolicy=revision
           "behavior": "omitted; retain the operation source default"
         }
       },
+      "midGuides": {
+        "meaning": "中段定位（可选，最多 8 行）每行 t, X, Y, Z，世界坐标 mm",
+        "unit": "none",
+        "range": [
+          0,
+          8
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
       "optimize": {
         "meaning": "优化方式",
         "unit": "none",
@@ -163956,7 +164959,8 @@ workbench.invokeExtension: contextPolicy=revision
       "metrics": [
         "bounds",
         "area",
-        "volume (when available)"
+        "faceCount",
+        "solidCount"
       ],
       "resultShapeTypes": [
         "face"
@@ -164074,6 +165078,7 @@ workbench.invokeExtension: contextPolicy=revision
           "localWeights": [],
           "startGuideMm": [],
           "endGuideMm": [],
+          "midGuides": [],
           "optimize": "manual",
           "toleranceMm": 0.01
         },
@@ -164087,7 +165092,7 @@ workbench.invokeExtension: contextPolicy=revision
         "params": {
           "edgeA": {
             "refIndex": 0,
-            "edgeId": 0
+            "edgeId": 2
           },
           "faceA": {
             "refIndex": 0,
@@ -164101,24 +165106,40 @@ workbench.invokeExtension: contextPolicy=revision
             "refIndex": 1,
             "faceId": 0
           },
-          "reverse": false,
+          "reverse": true,
           "orderA": "G2",
           "orderB": "G2",
           "tensionsA": [
-            0.8,
-            1,
             0.8
           ],
           "tensionsB": [
-            0.8,
-            0.8,
             0.8
           ],
           "localWeights": [],
           "startGuideMm": [],
           "endGuideMm": [],
+          "midGuides": [
+            [
+              0.237,
+              9.156,
+              4,
+              0.85
+            ],
+            [
+              0.537,
+              5.556,
+              4,
+              1.1
+            ],
+            [
+              0.811,
+              2.268,
+              4,
+              0.35
+            ]
+          ],
           "optimize": "manual",
-          "toleranceMm": 0.01
+          "toleranceMm": 0.001
         },
         "refs": [
           "<current-bodyId-1>",
@@ -164130,7 +165151,7 @@ workbench.invokeExtension: contextPolicy=revision
           "params": {
             "edgeA": {
               "refIndex": 0,
-              "edgeId": 0
+              "edgeId": 2
             },
             "faceA": {
               "refIndex": 0,
@@ -164144,28 +165165,37 @@ workbench.invokeExtension: contextPolicy=revision
               "refIndex": 1,
               "faceId": 0
             },
-            "reverse": false,
+            "reverse": true,
             "orderA": "G2",
             "orderB": "G2",
             "tensionsA": [
-              0.8,
-              1,
               0.8
             ],
             "tensionsB": [
-              0.8,
-              0.8,
               0.8
             ],
             "localWeights": [],
             "startGuideMm": [],
             "endGuideMm": [],
+            "midGuides": [
+              [
+                0.5,
+                6,
+                4,
+                1
+              ],
+              [
+                0.5,
+                6,
+                4,
+                0.8
+              ]
+            ],
             "optimize": "manual",
-            "toleranceMm": 0.01,
-            "__unknownField": true
+            "toleranceMm": 0.001
           },
-          "errorCode": "PARAM_SCHEMA_INVALID",
-          "explanation": "Rejected before kernel execution."
+          "errorCode": "PARAM_RANGE_INVALID",
+          "explanation": "两个内点的第一边参数 t 重复。"
         }
       ]
     },
@@ -164185,10 +165215,13 @@ workbench.invokeExtension: contextPolicy=revision
       "variableBridge",
       "变张力过渡面",
       "variable tension bridge",
-      "variable Bridge operation"
+      "variable Bridge operation",
+      "中段定位",
+      "过渡面内点"
     ],
     "status": "experimental",
     "sourcePaths": [
+      "src/modeling/freeform/bridge-guides.js",
       "src/modeling/freeform/solid-transition.js",
       "src/modeling/freeform/construction.js",
       "src/modeling/freeform/construction-specs.js",
@@ -164200,7 +165233,7 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "purpose": "变张力过渡面 / variable tension bridge",
   "whenToUse": [
-    "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+    "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
   ],
   "whenNotToUse": [
     {
@@ -164218,7 +165251,8 @@ workbench.invokeExtension: contextPolicy=revision
     "metrics": [
       "bounds",
       "area",
-      "volume (when available)"
+      "faceCount",
+      "solidCount"
     ],
     "resultShapeTypes": [
       "face"
@@ -164562,7 +165596,7 @@ workbench.invokeExtension: contextPolicy=revision
   "selectionGuide": {
     "groupId": "surfaces",
     "groupTitle": "曲面、壳与厚度",
-    "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。",
+    "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。",
     "alternatives": [
       {
         "id": "raisedSpan",
@@ -164614,7 +165648,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -164728,7 +165762,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:92c4b803605ee6857cc827509823701765bee1abfcd21684b45817dd51183cfe"
+  "docsHash": "sha256:8483095edef51c7c63affebb4e3d8f0b12c9050305950cf6cf17d5f7d75b00d0"
 }
 ```
 
@@ -166763,7 +167797,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -166771,7 +167805,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -166881,7 +167915,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0c6cba4f1854b29c0cfb0f2f45edde22e23f1d19bff465f44e5f0a411935bf14"
+  "docsHash": "sha256:4478408f625fc8b9782526c098efd62c4a65e2b5d5844288c3517b2b2be378db"
 }
 ```
 
@@ -167892,7 +168926,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -167900,7 +168934,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -168010,7 +169044,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6868e8258fcc3cf3e80220b7403c3725ea7ab963424b2ef88ca2bb0fdcca47ee"
+  "docsHash": "sha256:81963aded13d36e4cb4358ea5a683b5dd339c9116a82948820b221c4927c3ea7"
 }
 ```
 

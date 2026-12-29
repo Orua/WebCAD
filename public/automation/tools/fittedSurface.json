@@ -1,6 +1,6 @@
 {
   "id": "fittedSurface",
-  "version": "legacy-1",
+  "version": "1.0.0",
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -31,6 +31,7 @@
           "quantityKind": "length",
           "quantizationPolicy": "none"
         },
+        "description": "矩形点阵 points[行 U][列 V] = [X,Y,Z]，放置前坐标，单位 mm。",
         "unit": "mm",
         "quantityKind": "length",
         "quantizationPolicy": "none"
@@ -39,7 +40,7 @@
         "type": "number",
         "minimum": 0.00001,
         "maximum": 0.5,
-        "description": "Millimetres; default 0.01",
+        "description": "公差 0.00001–0.5 mm，默认 0.01 mm。锁点修顺时限制最大对应点位移。",
         "unit": "mm",
         "quantityKind": "length",
         "quantizationPolicy": "none"
@@ -48,14 +49,289 @@
         "type": "string",
         "enum": [
           "approximate",
-          "uniformCubic"
+          "uniformCubic",
+          "parameterCubic",
+          "fairCubic"
         ],
         "default": "approximate",
-        "description": "approximate preserves the legacy chord-length fit. uniformCubic interpolates equally spaced row/column parameters with a clamped tensor B-spline of degree up to three."
+        "description": "默认弦长拟合。uniformCubic 等距插值，parameterCubic 指定参数插值，fairCubic 等距锁点修顺。"
+      },
+      "uParameters": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 12,
+        "uniqueItems": true,
+        "items": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "unit": "1",
+          "quantityKind": "scalar",
+          "quantizationPolicy": "none"
+        },
+        "description": "仅 parameterCubic 必填。按行各一项，无单位，从 0 到 1 严格递增，包含两端。",
+        "unit": "1",
+        "quantityKind": "scalar",
+        "quantizationPolicy": "none"
+      },
+      "vParameters": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 12,
+        "uniqueItems": true,
+        "items": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "unit": "1",
+          "quantityKind": "scalar",
+          "quantizationPolicy": "none"
+        },
+        "description": "仅 parameterCubic 必填。按列各一项，无单位，从 0 到 1 严格递增，包含两端。",
+        "unit": "1",
+        "quantityKind": "scalar",
+        "quantizationPolicy": "none"
+      },
+      "fairness": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 100,
+        "default": 0.1,
+        "description": "仅 fairCubic，离散二阶差分权重，须大于 0 且不超过 100。",
+        "unit": "1",
+        "quantityKind": "scalar",
+        "quantizationPolicy": "none"
+      },
+      "lockedNodes": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 11,
+            "unit": "1",
+            "quantityKind": "index",
+            "quantizationPolicy": "none"
+          },
+          "unit": "1",
+          "quantityKind": "index",
+          "quantizationPolicy": "none"
+        },
+        "maxItems": 32,
+        "uniqueItems": true,
+        "default": [],
+        "description": "仅 fairCubic，零基 [行,列] 整数对，不重复、不越界。外圈四边始终锁定。",
+        "unit": "1",
+        "quantityKind": "index",
+        "quantizationPolicy": "none"
       }
     },
     "required": [
       "points"
+    ],
+    "not": {
+      "description": "parameterCubic 必须同时提交 uParameters 和 vParameters，其他模式不可提交参数轴。fairness 和 lockedNodes 仅用于 fairCubic。",
+      "anyOf": [
+        {
+          "required": [
+            "interpolation"
+          ],
+          "properties": {
+            "interpolation": {
+              "const": "parameterCubic"
+            }
+          },
+          "not": {
+            "required": [
+              "uParameters",
+              "vParameters"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "interpolation"
+            ],
+            "properties": {
+              "interpolation": {
+                "const": "parameterCubic"
+              }
+            }
+          },
+          "anyOf": [
+            {
+              "required": [
+                "uParameters"
+              ]
+            },
+            {
+              "required": [
+                "vParameters"
+              ]
+            }
+          ]
+        },
+        {
+          "not": {
+            "required": [
+              "interpolation"
+            ],
+            "properties": {
+              "interpolation": {
+                "const": "fairCubic"
+              }
+            }
+          },
+          "anyOf": [
+            {
+              "required": [
+                "fairness"
+              ]
+            },
+            {
+              "required": [
+                "lockedNodes"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "examples": [
+      {
+        "points": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              0
+            ]
+          ],
+          [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0.2
+            ],
+            [
+              1,
+              2,
+              0
+            ]
+          ],
+          [
+            [
+              2,
+              0,
+              0
+            ],
+            [
+              2,
+              1,
+              0
+            ],
+            [
+              2,
+              2,
+              0
+            ]
+          ]
+        ],
+        "interpolation": "parameterCubic",
+        "uParameters": [
+          0,
+          0.4,
+          1
+        ],
+        "vParameters": [
+          0,
+          0.6,
+          1
+        ]
+      },
+      {
+        "points": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              0
+            ]
+          ],
+          [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0.2
+            ],
+            [
+              1,
+              2,
+              0
+            ]
+          ],
+          [
+            [
+              2,
+              0,
+              0
+            ],
+            [
+              2,
+              1,
+              0
+            ],
+            [
+              2,
+              2,
+              0
+            ]
+          ]
+        ],
+        "interpolation": "fairCubic",
+        "fairness": 0.1,
+        "lockedNodes": [
+          [
+            1,
+            1
+          ]
+        ],
+        "tolerance": 0.15
+      }
     ],
     "$schema": "https://json-schema.org/draft/2020-12/schema"
   },
@@ -81,33 +357,39 @@
   "selectionTokenSupport": {
     "supported": false
   },
-  "editRule": "Patch merges into prior params; complete merged params are validated; generic field deletion is unsupported.",
+  "editRule": "显式更改 interpolation 时清除原模式专属字段。只传目标模式参数，数组整项替换。未切换模式时保留其余参数。",
   "units": {
     "length": "mm",
     "angle": "degrees",
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Rectangular grid with consistent row/column correspondence, not unordered point-cloud reconstruction. Verifies point-to-face residuals. uniformCubic requires samples at equally spaced source parameters; it preserves polynomial coordinate fields of degree up to three, but does not promise arbitrary prescribed boundary tangents, absence of overshoot or global error. Output is one face, zero solids; thicken a selected face to obtain a solid.",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 矩形点阵各轴 3–12 点，行列对应。指定参数时两轴均必填，例如三行 [0,0.3,1]，重复或降序会拒绝。锁点修顺示例为 fairness=0.1、lockedNodes=[[1,1]]，3 行时行号 3 越界。切换模式请只提交目标模式的字段。两种新模式通过 freeformReport 回读放置前的对应误差和有限采样，离散能量不证明连续曲率。uniformCubic requires equally spaced source parameters and preserves polynomial coordinate fields of degree up to three with sufficient samples. No guarantee of prescribed boundary tangents, absence of overshoot or global error. Output is one face, zero solids; thicken a selected face to obtain a solid.",
   "title": "Fit a single B-spline face to a structured point grid",
   "category": "surface",
   "synonyms": [
     "fittedSurface",
     "Fit a single B-spline face to a structured point grid",
     "fitted Surface operation",
-    "拟合曲面"
+    "非均匀参数插值",
+    "锁点修顺",
+    "拟合曲面",
+    "点阵拟合",
+    "测量点修顺",
+    "parameterCubic",
+    "fairCubic"
   ],
   "description": "Fit a single B-spline face to a structured point grid",
-  "schemaHash": "sha256:dcd1649ce993da174c8a26b40fb0bf4dc25eed31e504b45ef0c0ae8c9113a6bf",
+  "schemaHash": "sha256:a9b80285e5e5d23077f160b4f7a9ccf6ee0f8cf1e0b6a1c3dbb19beae1be7028",
   "apiCompatibility": [
-    "page-advisory"
+    "page-v2"
   ],
   "implementationStatus": "implemented",
   "availability": "requires_browser",
   "unavailableReason": null,
-  "strictContract": false,
+  "strictContract": true,
   "v2Executable": true,
-  "contractStatus": "advisory",
+  "contractStatus": "migrated",
   "outputSchema": {
     "type": "object",
     "description": "Operation runs through the shared command result envelope; see api.execute-v2. Shape geometry and history remain authoritative in the browser.",
@@ -120,6 +402,10 @@
           "failed",
           "unknown"
         ]
+      },
+      "freeformReport": {
+        "type": "object",
+        "description": "parameterCubic 和 fairCubic 在放置前按 uParameters、vParameters 复核。读 maxCorrespondenceErrorMm、nodeCount、sampleCount 和 minNormalizedJacobian。修顺另读离散二阶差分 energyBefore、energyAfter、lockedNodeCount 和 maxLockedErrorMm。"
       }
     }
   },
@@ -127,7 +413,8 @@
     "Use explicit empty refs for independent creation."
   ],
   "postconditions": [
-    "A successful modeling operation commits one undoable history transaction; invalid geometry must not commit."
+    "A successful modeling operation commits one undoable history transaction; invalid geometry must not commit.",
+    "生成一张独立 BRep 面，零实体。预览读 preview.scope，提交后读 getState().bodies[].freeformReport。有限采样不证明全域无自交。"
   ],
   "resultShapeTypes": [
     "face"
@@ -158,12 +445,11 @@
     }
   ],
   "knownUnsupportedCases": [
-    "Rectangular grid with consistent row/column correspondence, not unordered point-cloud reconstruction. Verifies point-to-face residuals. uniformCubic requires samples at equally spaced source parameters; it preserves polynomial coordinate fields of degree up to three, but does not promise arbitrary prescribed boundary tangents, absence of overshoot or global error. Output is one face, zero solids; thicken a selected face to obtain a solid.",
-    "The page validates the listed parameter schema. Specialized normalization and all geometric prerequisites are not certified; inspect the actual result."
+    "矩形点阵各轴 3–12 点，行列对应。指定参数时两轴均必填，例如三行 [0,0.3,1]，重复或降序会拒绝。锁点修顺示例为 fairness=0.1、lockedNodes=[[1,1]]，3 行时行号 3 越界。切换模式请只提交目标模式的字段。两种新模式通过 freeformReport 回读放置前的对应误差和有限采样，离散能量不证明连续曲率。uniformCubic requires equally spaced source parameters and preserves polynomial coordinate fields of degree up to three with sufficient samples. No guarantee of prescribed boundary tangents, absence of overshoot or global error. Output is one face, zero solids; thicken a selected face to obtain a solid."
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
-    "validation": "advisory-schema-only; kernel prerequisites are not certified by this example"
+    "validation": "strict-parameter-schema"
   },
   "minimalExample": {
     "op": "fittedSurface",
@@ -235,50 +521,61 @@
             0
           ],
           [
-            5,
             0,
+            1,
             0
           ],
           [
-            10,
             0,
+            2,
             0
           ]
         ],
         [
           [
+            1,
             0,
-            5,
             0
           ],
           [
-            5,
-            5,
-            0
+            1,
+            1,
+            0.2
           ],
           [
-            10,
-            5,
+            1,
+            2,
             0
           ]
         ],
         [
           [
+            2,
             0,
-            10,
             0
           ],
           [
-            5,
-            10,
+            2,
+            1,
             0
           ],
           [
-            10,
-            10,
+            2,
+            2,
             0
           ]
         ]
+      ],
+      "interpolation": "parameterCubic",
+      "uParameters": [
+        0,
+        0.4,
+        1
+      ],
+      "vParameters": [
+        0,
+        0.6,
+        1
       ]
     },
     "refs": []
@@ -286,9 +583,141 @@
   "invalidExamples": [
     {
       "params": {
-        "__invalid": true
+        "points": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              0
+            ]
+          ],
+          [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0.2
+            ],
+            [
+              1,
+              2,
+              0
+            ]
+          ],
+          [
+            [
+              2,
+              0,
+              0
+            ],
+            [
+              2,
+              1,
+              0
+            ],
+            [
+              2,
+              2,
+              0
+            ]
+          ]
+        ],
+        "interpolation": "parameterCubic",
+        "uParameters": [
+          0,
+          0.4,
+          0.8
+        ],
+        "vParameters": [
+          0,
+          0.6,
+          1
+        ]
       },
-      "errorCode": "PARAM_SCHEMA_INVALID"
+      "errorCode": "PARAM_RANGE_INVALID",
+      "explanation": "行参数必须严格递增，首尾为 0、1。"
+    },
+    {
+      "params": {
+        "points": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              0
+            ]
+          ],
+          [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0.2
+            ],
+            [
+              1,
+              2,
+              0
+            ]
+          ],
+          [
+            [
+              2,
+              0,
+              0
+            ],
+            [
+              2,
+              1,
+              0
+            ],
+            [
+              2,
+              2,
+              0
+            ]
+          ]
+        ],
+        "interpolation": "fairCubic",
+        "fairness": 0.1,
+        "lockedNodes": [
+          [
+            3,
+            0
+          ]
+        ],
+        "tolerance": 0.15
+      },
+      "errorCode": "PARAM_RANGE_INVALID",
+      "explanation": "锁点行号从 0 开始，必须小于行数。"
     }
   ],
   "errorCodes": [
@@ -299,7 +728,8 @@
     "SCHEMA_MISMATCH",
     "CAPABILITY_UNAVAILABLE",
     "GEOMETRY_INVALID",
-    "SIZE_LIMIT"
+    "SIZE_LIMIT",
+    "FREEFORM_TOLERANCE"
   ],
   "recoveryActions": [
     "CORRECT_PARAMETERS",
@@ -309,22 +739,177 @@
   ],
   "relatedTools": [
     "getState",
-    "getTool",
+    "getTools",
     "queryGeometry",
-    "execute"
+    "run",
+    "feature.edit",
+    "measure",
+    "surfaceAnalysis",
+    "thickenFace",
+    "preview.start",
+    "preview.commit",
+    "preview.cancel"
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-contract.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/surface-solve-integration.test.mjs",
+    "tests/surface-solve-ui.test.mjs",
+    "tests/operation-contract.test.mjs",
+    "tests/advanced-integration.test.mjs",
+    "tests/fitted-surface.test.mjs",
+    "tests/uniform-surface-grid.test.mjs",
+    "tests/parameter-surface.test.mjs",
+    "tests/fair-surface-grid.test.mjs"
   ],
   "verification": {
-    "contract": "not_migrated",
+    "contract": "covered-by-contract-tests",
     "kernel": "See test run report; card generation is not proof of kernel execution."
   },
+  "shapingExamples": [
+    {
+      "op": "fittedSurface",
+      "params": {
+        "points": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              0
+            ]
+          ],
+          [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0.2
+            ],
+            [
+              1,
+              2,
+              0
+            ]
+          ],
+          [
+            [
+              2,
+              0,
+              0
+            ],
+            [
+              2,
+              1,
+              0
+            ],
+            [
+              2,
+              2,
+              0
+            ]
+          ]
+        ],
+        "interpolation": "parameterCubic",
+        "uParameters": [
+          0,
+          0.4,
+          1
+        ],
+        "vParameters": [
+          0,
+          0.6,
+          1
+        ]
+      },
+      "refs": []
+    },
+    {
+      "op": "fittedSurface",
+      "params": {
+        "points": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              0
+            ]
+          ],
+          [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0.2
+            ],
+            [
+              1,
+              2,
+              0
+            ]
+          ],
+          [
+            [
+              2,
+              0,
+              0
+            ],
+            [
+              2,
+              1,
+              0
+            ],
+            [
+              2,
+              2,
+              0
+            ]
+          ]
+        ],
+        "interpolation": "fairCubic",
+        "fairness": 0.1,
+        "lockedNodes": [
+          [
+            1,
+            1
+          ]
+        ],
+        "tolerance": 0.15
+      },
+      "refs": []
+    }
+  ],
   "contract": {
     "purpose": "Fit a single B-spline face to a structured point grid",
     "whenToUse": [
-      "Rectangular grid with consistent row/column correspondence, not unordered point-cloud reconstruction. Verifies point-to-face residuals. uniformCubic requires samples at equally spaced source parameters; it preserves polynomial coordinate fields of degree up to three, but does not promise arbitrary prescribed boundary tangents, absence of overshoot or global error. Output is one face, zero solids; thicken a selected face to obtain a solid."
+      "矩形点阵各轴 3–12 点，行列对应。指定参数时两轴均必填，例如三行 [0,0.3,1]，重复或降序会拒绝。锁点修顺示例为 fairness=0.1、lockedNodes=[[1,1]]，3 行时行号 3 越界。切换模式请只提交目标模式的字段。两种新模式通过 freeformReport 回读放置前的对应误差和有限采样，离散能量不证明连续曲率。uniformCubic requires equally spaced source parameters and preserves polynomial coordinate fields of degree up to three with sufficient samples. No guarantee of prescribed boundary tangents, absence of overshoot or global error. Output is one face, zero solids; thicken a selected face to obtain a solid."
     ],
     "whenNotToUse": [
       {
@@ -334,7 +919,7 @@
     ],
     "params": {
       "points": {
-        "meaning": "points: Fit a single B-spline face to a structured point grid",
+        "meaning": "矩形点阵 points[行 U][列 V] = [X,Y,Z]，放置前坐标，单位 mm。",
         "unit": "mm",
         "range": [
           3,
@@ -342,7 +927,7 @@
         ]
       },
       "tolerance": {
-        "meaning": "Millimetres; default 0.01",
+        "meaning": "公差 0.00001–0.5 mm，默认 0.01 mm。锁点修顺时限制最大对应点位移。",
         "unit": "mm",
         "range": [
           0.00001,
@@ -353,13 +938,53 @@
         }
       },
       "interpolation": {
-        "meaning": "approximate preserves the legacy chord-length fit. uniformCubic interpolates equally spaced row/column parameters with a clamped tensor B-spline of degree up to three.",
+        "meaning": "默认弦长拟合。uniformCubic 等距插值，parameterCubic 指定参数插值，fairCubic 等距锁点修顺。",
         "unit": "none",
         "range": [
           null,
           null
         ],
         "default": "approximate"
+      },
+      "uParameters": {
+        "meaning": "仅 parameterCubic 必填。按行各一项，无单位，从 0 到 1 严格递增，包含两端。",
+        "unit": "1",
+        "range": [
+          3,
+          12
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "vParameters": {
+        "meaning": "仅 parameterCubic 必填。按列各一项，无单位，从 0 到 1 严格递增，包含两端。",
+        "unit": "1",
+        "range": [
+          3,
+          12
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "fairness": {
+        "meaning": "仅 fairCubic，离散二阶差分权重，须大于 0 且不超过 100。",
+        "unit": "1",
+        "range": [
+          0,
+          100
+        ],
+        "default": 0.1
+      },
+      "lockedNodes": {
+        "meaning": "仅 fairCubic，零基 [行,列] 整数对，不重复、不越界。外圈四边始终锁定。",
+        "unit": "1",
+        "range": [
+          null,
+          32
+        ],
+        "default": []
       }
     },
     "refs": {
@@ -385,14 +1010,21 @@
       "geometryType": "brep",
       "exportFormats": [
         "step",
-        "brep",
-        "stl"
+        "brep"
       ],
       "consumesRefs": false,
       "metrics": [
         "bounds",
         "area",
-        "volume (when available)"
+        "faceCount",
+        "solidCount"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      },
+      "resultShapeTypes": [
+        "face"
       ]
     },
     "errors": [
@@ -403,8 +1035,8 @@
       },
       {
         "code": "PARAM_RANGE_INVALID",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "UNKNOWN_OPERATION",
@@ -435,6 +1067,11 @@
         "code": "SIZE_LIMIT",
         "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
         "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "FREEFORM_TOLERANCE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -508,50 +1145,61 @@
                 0
               ],
               [
-                5,
                 0,
+                1,
                 0
               ],
               [
-                10,
                 0,
+                2,
                 0
               ]
             ],
             [
               [
+                1,
                 0,
-                5,
                 0
               ],
               [
-                5,
-                5,
-                0
+                1,
+                1,
+                0.2
               ],
               [
-                10,
-                5,
+                1,
+                2,
                 0
               ]
             ],
             [
               [
+                2,
                 0,
-                10,
                 0
               ],
               [
-                5,
-                10,
+                2,
+                1,
                 0
               ],
               [
-                10,
-                10,
+                2,
+                2,
                 0
               ]
             ]
+          ],
+          "interpolation": "parameterCubic",
+          "uParameters": [
+            0,
+            0.4,
+            1
+          ],
+          "vParameters": [
+            0,
+            0.6,
+            1
           ]
         },
         "refs": []
@@ -559,9 +1207,141 @@
       "invalid": [
         {
           "params": {
-            "__invalid": true
+            "points": [
+              [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  0
+                ]
+              ],
+              [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1,
+                  0.2
+                ],
+                [
+                  1,
+                  2,
+                  0
+                ]
+              ],
+              [
+                [
+                  2,
+                  0,
+                  0
+                ],
+                [
+                  2,
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  2,
+                  0
+                ]
+              ]
+            ],
+            "interpolation": "parameterCubic",
+            "uParameters": [
+              0,
+              0.4,
+              0.8
+            ],
+            "vParameters": [
+              0,
+              0.6,
+              1
+            ]
           },
-          "errorCode": "PARAM_SCHEMA_INVALID"
+          "errorCode": "PARAM_RANGE_INVALID",
+          "explanation": "行参数必须严格递增，首尾为 0、1。"
+        },
+        {
+          "params": {
+            "points": [
+              [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  0
+                ]
+              ],
+              [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1,
+                  0.2
+                ],
+                [
+                  1,
+                  2,
+                  0
+                ]
+              ],
+              [
+                [
+                  2,
+                  0,
+                  0
+                ],
+                [
+                  2,
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  2,
+                  0
+                ]
+              ]
+            ],
+            "interpolation": "fairCubic",
+            "fairness": 0.1,
+            "lockedNodes": [
+              [
+                3,
+                0
+              ]
+            ],
+            "tolerance": 0.15
+          },
+          "errorCode": "PARAM_RANGE_INVALID",
+          "explanation": "锁点行号从 0 开始，必须小于行数。"
         }
       ]
     },
@@ -570,29 +1350,34 @@
       "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
-      "thickenFace",
-      "sewFaces",
-      "surfaceTrim",
-      "extractFaces",
-      "extractShell",
-      "offsetSurface",
-      "offsetSolid",
-      "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "thickenFace",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "fittedSurface",
       "Fit a single B-spline face to a structured point grid",
       "Fit a single B-spline face to a structured point grid",
-      "fitted Surface operation"
+      "fitted Surface operation",
+      "非均匀参数插值",
+      "锁点修顺",
+      "拟合曲面"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/fitted-surface.js",
+      "src/parameter-surface-report.js",
+      "src/uniform-surface-grid.js",
+      "src/fair-surface-grid.js",
+      "src/surface-solve-contract.js"
+    ]
   },
   "purpose": "Fit a single B-spline face to a structured point grid",
   "whenToUse": [
-    "Rectangular grid with consistent row/column correspondence, not unordered point-cloud reconstruction. Verifies point-to-face residuals. uniformCubic requires samples at equally spaced source parameters; it preserves polynomial coordinate fields of degree up to three, but does not promise arbitrary prescribed boundary tangents, absence of overshoot or global error. Output is one face, zero solids; thicken a selected face to obtain a solid."
+    "矩形点阵各轴 3–12 点，行列对应。指定参数时两轴均必填，例如三行 [0,0.3,1]，重复或降序会拒绝。锁点修顺示例为 fairness=0.1、lockedNodes=[[1,1]]，3 行时行号 3 越界。切换模式请只提交目标模式的字段。两种新模式通过 freeformReport 回读放置前的对应误差和有限采样，离散能量不证明连续曲率。uniformCubic requires equally spaced source parameters and preserves polynomial coordinate fields of degree up to three with sufficient samples. No guarantee of prescribed boundary tangents, absence of overshoot or global error. Output is one face, zero solids; thicken a selected face to obtain a solid."
   ],
   "whenNotToUse": [
     {
@@ -604,14 +1389,21 @@
     "geometryType": "brep",
     "exportFormats": [
       "step",
-      "brep",
-      "stl"
+      "brep"
     ],
     "consumesRefs": false,
     "metrics": [
       "bounds",
       "area",
-      "volume (when available)"
+      "faceCount",
+      "solidCount"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    },
+    "resultShapeTypes": [
+      "face"
     ]
   },
   "errors": [
@@ -622,8 +1414,8 @@
     },
     {
       "code": "PARAM_RANGE_INVALID",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "UNKNOWN_OPERATION",
@@ -654,6 +1446,11 @@
       "code": "SIZE_LIMIT",
       "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
       "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "FREEFORM_TOLERANCE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -663,7 +1460,7 @@
   "status": "experimental",
   "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "拟合曲面",
-  "validationMode": "schema-validation-with-kernel-prerequisites",
+  "validationMode": "strict-normalization",
   "documentLimits": {
     "maxFeatures": 2000,
     "maxBytes": 209715200,
@@ -890,12 +1687,16 @@
       "args": "Use callSchema; opVersion/schemaHash filled by run"
     }
   },
+  "docs": "api.freeform-modeling",
+  "relatedDocs": [
+    "api.freeform-modeling"
+  ],
   "runtimeAvailability": "requires_ready_page",
   "additionalDocs": [
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -957,7 +1758,7 @@
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -965,7 +1766,7 @@
       },
       {
         "id": "gordonSurface",
-        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+        "chooseWhen": "依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。"
       },
       {
         "id": "rotationSweep",
@@ -1079,5 +1880,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:dbb0138c22ea94c432bcf3f701b7163cf83a6b3ce6dc7f95cf88052036f185d2"
+  "docsHash": "sha256:30a128b2da50c9247facdf9ac00f9952d2a1e6922fe84e1fb6310f9703433e59"
 }
