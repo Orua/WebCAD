@@ -4177,7 +4177,8 @@
       "sourcePaths": [
         "src/cad-kernel.js",
         "src/operation-catalog.js",
-        "src/operation-registry.js"
+        "src/operation-registry.js",
+        "src/reference-profile-loft.js"
       ],
       "localImpact": "按顺序选择 2–12 个平面闭合截面对象，每个对象仅一个外环，无内孔。复用精确曲线，支持不同位置/尺寸截面；由内核匹配边对应关系，结果须核对截面与外形。可选直纹。保留来源；失败不修改原工程。不保证任意原件完整重建。",
       "servicesImpact": "Shared Services routing and capability checks apply",
@@ -4186,7 +4187,9 @@
       "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
       "cacheImpact": "Feature signature/render cache and static contract hashes",
       "requiredTests": [
-        "tests/operation-contract.test.mjs"
+        "tests/operation-contract.test.mjs",
+        "tests/reference-profiles.test.mjs",
+        "tests/local-checkpoint.test.mjs"
       ],
       "manualChecks": []
     },
@@ -4237,7 +4240,8 @@
       "sourcePaths": [
         "src/cad-kernel.js",
         "src/operation-catalog.js",
-        "src/operation-registry.js"
+        "src/operation-registry.js",
+        "src/reference-profile-loft.js"
       ],
       "localImpact": "Loft 2–12 saved exact sections in explicit order, with new-body or material-operation result",
       "servicesImpact": "Shared Services routing and capability checks apply",
@@ -4246,7 +4250,9 @@
       "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
       "cacheImpact": "Feature signature/render cache and static contract hashes",
       "requiredTests": [
-        "tests/operation-contract.test.mjs"
+        "tests/operation-contract.test.mjs",
+        "tests/reference-profiles.test.mjs",
+        "tests/profile-solid-features.test.mjs"
       ],
       "manualChecks": []
     },

@@ -122,6 +122,22 @@ test('implicit section cap tips and downstream bodies rebuild with their unit no
   }
 });
 
+test('older multi-section ruled reference and profile lofts recheck overlaps on load',()=>{
+  const sections=['a','b','c'].map(id=>({id,op:'sketchProfile',params:{},refs:[]}));
+  const loft={id:'loft',op:'referenceLoft',params:{},refs:[]};
+  const d={imports:{},features:[...sections,loft,{id:'copy',op:'copy',params:{},refs:['loft']}]};
+  for(const [op,ruled,refs,changed] of [
+    ['referenceLoft',true,['a','b','c'],true],['profileLoft',true,['a','b','c'],true],
+    ['referenceLoft',false,['a','b','c'],false],['referenceLoft',true,['a','b'],false],
+  ]){
+    Object.assign(loft,{op,params:{ruled},refs});
+    for(const id of ['a','loft','copy']){
+      const old=contractHash({recipe:geometryRecipeFingerprint(d,id),semanticVersion:LOCAL_REBUILD_SEMANTICS,upstreamArtifacts:[]});
+      assert.equal(localCheckpointFingerprint(d,id)!==old,id!=='a'&&changed);
+    }
+  }
+});
+
 test('pre-revision local BReps and their machined descendants rebuild without invalidating unrelated solids',async()=>{
   const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});
   const a=new CadKernel(oc),b=new CadKernel(oc);

@@ -80,6 +80,33 @@ test('two and three circular sections loft to valid solids', () => {
   }
 });
 
+test('ruled loft rejects overlapping return walls, including on a rotated axis', () => {
+  for (const makeSection of [z => circle(z, 4), z => circle(z, 4).rotate(27, [0, 0, 0], [0, 1, 0]), z => rectangle(z)]) {
+    const sources = [0, 8, 4].map(makeSection), saved = sources.map(shape => shape.serialize());
+    try {
+      assert.throws(() => buildReferenceLoft(sources, { ruled: true }, cad),
+        error => error.code === 'GEOMETRY_INVALID' && /折返.*重叠/.test(error.message));
+      assert.deepEqual(sources.map(shape => shape.serialize()), saved);
+    } finally { sources.forEach(dispose); }
+  }
+});
+
+test('ruled loft keeps disjoint inner return walls, same-height steps and either axial order', () => {
+  for (const [levels, radii, expected] of [
+    [[0, 4, 8], [4, 4, 4], 128 * Math.PI],
+    [[8, 4, 0], [4, 4, 4], 128 * Math.PI],
+    [[0, 8, 6], [7, 7, 4], 330 * Math.PI],
+    [[0, 3.5, 3.5, 9], [3.4, 3.4, 4.6, 4.6], Math.PI * (3.4 ** 2 * 3.5 + 4.6 ** 2 * 5.5)],
+  ]) {
+    const sources = levels.map((z, i) => circle(z, radii[i])); let result;
+    try {
+      result = buildReferenceLoft(sources, { ruled: true }, cad);
+      assert.equal(solids(result), 1);
+      near(volume(result), expected);
+    } finally { [result, ...sources].forEach(dispose); }
+  }
+});
+
 test('rounded exact curves loft without polygon conversion', () => {
   const rounded = (z, width, height, radius) => {
     const drawing = cad.drawRoundedRectangle(width, height, radius), sketch = drawing.sketchOnPlane('XY', [0, 0, z]);

@@ -169,6 +169,8 @@ export function localCheckpointFingerprint(document,featureId,consumerKernelBuil
    Array.isArray(params.faceIds)&&new Set(params.faceIds).size===1);
  const inferredSectionCap=rows.some(({op,params})=>op==='curveSweep'&&params?.pathType==='sections'&&
    [params.startCap,params.endCap].some(cap=>['round','point'].includes(cap?.kind)&&!cap.pointMm));
+ const ruledReferenceLoft=rows.some(({op,params,refs})=>['referenceLoft','profileLoft'].includes(op)&&
+   params?.ruled===true&&refs?.length>=3);
  const solverRevision=rows.some(row=>row.op==='surfaceFill'&&usesUnconstrainedSmoothBoundary(row.params))?'planar-spline-boundary-1':
    needsGeometryChecks(chain)?'geometry-checks-5':
    needsSupportRevision(chain)?'surface-support-4':
@@ -178,6 +180,7 @@ export function localCheckpointFingerprint(document,featureId,consumerKernelBuil
   semanticVersion:LOCAL_REBUILD_SEMANTICS,...(solverRevision?{solverRevision}:{}),
   ...(chain.has('draftByPlane')?{draftApexRevision:1}:{}),
   ...(inferredSectionCap?{sectionCapAxisRevision:1}:{}),
+  ...(ruledReferenceLoft?{ruledLoftOverlapRevision:1}:{}),
   // Analytic cap topology is only known after rebuilding the source body.
   ...(inwardSingleOpening?{shellFloorRevision:1}:{})});
 }
