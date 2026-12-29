@@ -1030,6 +1030,7 @@
     "status": "experimental",
     "sourcePaths": [
       "src/modeling/freeform/bridge-guides.js",
+      "src/modeling/freeform/bridge-regularity.js",
       "src/modeling/freeform/solid-transition.js",
       "src/modeling/freeform/construction.js",
       "src/modeling/freeform/construction-specs.js",
@@ -1570,5 +1571,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8483095edef51c7c63affebb4e3d8f0b12c9050305950cf6cf17d5f7d75b00d0"
+  "docsHash": "sha256:3335a8e2a909925af94cb751260874b9b9a6d8402a349bbd47ba0b74de3f23ff"
 }

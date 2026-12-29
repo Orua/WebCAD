@@ -712,6 +712,7 @@
     "status": "experimental",
     "sourcePaths": [
       "src/modeling/freeform/gordon-checks.js",
+      "src/modeling/surface-area.js",
       "src/modeling/freeform/rotation-sweep.js",
       "src/modeling/freeform/construction.js",
       "src/modeling/freeform/construction-specs.js",
@@ -1251,5 +1252,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:db03057b7818708bbd734d2d926b02385c8ed621150819fb75330214bcac1cfa"
+  "docsHash": "sha256:7dc4a1d6c3792fd140ebc5fd4d4adc89da3ae82ae74c1e0398a95789d164dea3"
 }

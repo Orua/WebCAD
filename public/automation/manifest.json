@@ -1,9 +1,9 @@
 {
   "version": "2.2.0",
-  "buildId": "ee90ac97d115980de2a739b6fe84174cdc71ea24-src-bec104020962c6d0",
+  "buildId": "eaf7fcf68e332823f2e3a57f4b716c5f201f83fa-src-e735d9dfd7801dfb",
   "searchVersion": "2",
-  "catalogHash": "sha256:21309b64651e26f717f22f8156a0dc9a7055eb3dc30168b2e1999c6c4e174cd7",
-  "docsHash": "sha256:422c1959e57fcf46fb76d1473e761ef1674fd686b2aef219e5bd4fe11a40a0c3",
+  "catalogHash": "sha256:16672d97d9ec8cb7200eed5ff9a797259149b7930ea467ebf194b23005d164d7",
+  "docsHash": "sha256:068d023f1b161d87580311326c1fabd86c9c47b139a0d093ebd51765f4c3137c",
   "apiMethods": [
     "inspectStages",
     "inspectMeshReconstruction",
@@ -246,7 +246,7 @@
       "label": "曲线扫掠",
       "category": "creation",
       "version": "legacy-1",
-      "docsHash": "sha256:72f779d3c4b6d335aa06787f530b3a488edf79f2ff838e428c42f10453fe5e62",
+      "docsHash": "sha256:849672b72054f5bdf9ebb41efc7d450dff524158578625148acafacb805f7722",
       "url": "tools/curveSweep.json"
     },
     {
@@ -408,7 +408,7 @@
       "label": "拟合曲面",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:30a128b2da50c9247facdf9ac00f9952d2a1e6922fe84e1fb6310f9703433e59",
+      "docsHash": "sha256:dc0d369286939315bb2381e660a488188b80238c631b5b08f25ea817187feddc",
       "url": "tools/fittedSurface.json"
     },
     {
@@ -426,7 +426,7 @@
       "label": "Gordon 控制网曲面",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:db03057b7818708bbd734d2d926b02385c8ed621150819fb75330214bcac1cfa",
+      "docsHash": "sha256:7dc4a1d6c3792fd140ebc5fd4d4adc89da3ae82ae74c1e0398a95789d164dea3",
       "url": "tools/gordonSurface.json"
     },
     {
@@ -1182,7 +1182,7 @@
       "label": "变张力过渡面",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:8483095edef51c7c63affebb4e3d8f0b12c9050305950cf6cf17d5f7d75b00d0",
+      "docsHash": "sha256:3335a8e2a909925af94cb751260874b9b9a6d8402a349bbd47ba0b74de3f23ff",
       "url": "tools/variableBridge.json"
     },
     {
@@ -3207,7 +3207,7 @@
     },
     {
       "id": "api.guide.path-tools",
-      "docsHash": "sha256:f6b8bbf65602cc53328c437e3dc32c0a4dd469d6e027f38b4c02da0f2e0dcf6c",
+      "docsHash": "sha256:83c263abf46009139a2651ae7e071c6ab4b83c56d9f417f7fa5f2877d9eb73b7",
       "url": "docs/api.guide.path-tools.md"
     },
     {

@@ -66,6 +66,8 @@ Read [references/connection.md](references/connection.md) for installation/updat
 ## 弯带、路径阵列与斜面支座
 先读 api.guide.path-tools 和当前工具卡。curveSweep 的脊线可按弧长布站，非圆恒截面可指定造型坐标路径平面法向。pathPattern 沿线弧排布单一精确来源，以首个路径点为旋转基准。profileExtrude 到面拉伸使用世界平面，沿拉伸方向加余量。用 getState 核对当前修订、报告与画面，再实测截面、位置和材料。
 
+分段扫掠只给 segments。尖角可选 transitionMode 为 right 或 round。恒截面勿传导轨或端帽。单体警告见 bodies[].loftReport.warning 和 envelopeWarning，批次见 results[].result.warnings。改阵列和刀具位置后同时检查旧址、目标孔口和被加工成员，失去唯一引用时重选。
+
 ## 本地编程模型
 通过获授权的浏览器通道将本地 STEP/BRep 字节 files.register 后 files.import。首次插入按世界原点定位。更新前检查 files.capabilities().replaceExactSource 和当前工程实例，传 replaceFeatureId、当前 context、唯一 idempotencyKey，省略 placement。核对 inserted.replacedFeatureId 和渲染修订。有关联加工时停止替换，保留旧模型。getState().selection 读取当前选择。files.export 指定 ids 后 files.read 取回精确几何，使用后 files.release。
 
