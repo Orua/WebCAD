@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import test,{before} from 'node:test';
 import * as cad from 'replicad';
 import init from 'replicad-opencascadejs';
+import {buildFittedSurface} from '../src/fitted-surface.js';
 import {construct} from '../src/modeling/freeform/construction.js';
 import {scope,tuple,validShape} from '../src/modeling/freeform/exact-input.js';
 import {variableBridge} from '../src/modeling/freeform/variable-bridge.js';
@@ -45,6 +46,14 @@ function setup(t){
     };
   }
   return {make,reader,hold,sources};
+}
+
+function flatSupports(hold){
+  const uParameters=[0,.25,.7,1],vParameters=[0,.2,.7,1];
+  return [v=>-4*v,v=>14-6*v].map(y=>hold(buildFittedSurface({
+    points:uParameters.map(u=>vParameters.map(v=>[12*u,y(v),0])),
+    uParameters,vParameters,interpolation:'parameterCubic',tolerance:1e-5
+  },cad)));
 }
 
 function checkPins(face,read,rows){
@@ -188,4 +197,34 @@ test('reject transverse and longitudinal folds even when the hard constraints we
     return e.code==='FREEFORM_TOLERANCE'&&c.minProgress<0&&c.maxMidGuideErrorMm<1e-6&&e.report.seamQuality.reached;
   });
   assert.deepEqual(sources.map(s=>s.serialize()),saved);
+});
+
+test('reject double G2 bridges reversing between V samples on the final guided surface',t=>{
+  const {make,reader,hold}=setup(t),parts=flatSupports(hold),saved=parts.map(s=>s.serialize());
+  const bridge=(k,y)=>make({reverse:false,tensionsA:[k],tensionsB:[k],midGuides:[[.5,6,y,0]]},parts);
+  const method='bridge-progress-bernstein-v1';
+  for(const [k,y] of [[.24,6.2045],[.56,6.3966],[.8,6.3957],[1.2,6.2156]]){
+    assert.throws(()=>bridge(k,y),e=>{
+      assert.equal(e.code,'FREEFORM_TOLERANCE');
+      const c=e.report.controls,g=c.foldGuard;
+      assert.ok(c.minProgress>0&&c.minSignedJacobian>0&&e.report.seamQuality.reached);
+      assert.equal(g.method,method);
+      assert.equal(g.reason,'nonpositive');
+      const {u,v,projectedMm2}=g.witness;
+      assert.ok(projectedMm2<0&&!Number.isInteger(32*v));
+      // Natural cubic through [0, 1, 0] times the exact sextic guide bump.
+      const a=Math.min(u,1-u),shift=(y-4)*(3*a-4*a**3),b=v*v*(1-v)**2;
+      const dy=8*(k+(1-k)*30*b)+192*b*(1-2*v)*shift;
+      near(projectedMm2,8*dy,1e-9);
+      return true;
+    });
+  }
+  const good=bridge(1.2,6.20),read=reader(good),guard=good.freeformReport.controls.foldGuard;
+  checkG2(good);
+  assert.equal(guard.method,method);
+  assert.ok(guard.patches>0&&!guard.reason);
+  near(read.at(.5)[1],6.20);
+  assert.ok(read.jet(.5,.702)[2][1]>0);
+  assert.throws(()=>bridge(1.2,6.23),e=>e.code==='FREEFORM_TOLERANCE'&&e.report.controls.minProgress<0);
+  assert.deepEqual(parts.map(s=>s.serialize()),saved);
 });

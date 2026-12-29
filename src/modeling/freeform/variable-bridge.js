@@ -1,5 +1,6 @@
 import {connectorJet} from './surface-bridge.js';
 import {applyMidGuides,bridgeCheckStations,readMidGuides} from './bridge-guides.js';
+import {bridgeProgressGuard} from './bridge-regularity.js';
 import {bridgeSeamQuality} from './continuity/bridge-seams.js';
 import {interpolateStations} from '../../uniform-surface-grid.js';
 import {makeSurface} from '../../workbench/bspline-solid.js';
@@ -199,6 +200,12 @@ export function variableBridge(p,ctx){
   const seamAngles=seamQuality.edges.map(edge=>edge.maxAngleDeg).filter(Number.isFinite);
   seamQuality.maxAngleDeg=seamAngles.length?Math.max(...seamAngles):null;
   const controlReport=checkControls(face,controlStations,config,seamQuality,ctx,originalEnds);
+  if(guided){
+    controlReport.foldGuard=bridgeProgressGuard(surface,ctx);
+    if(controlReport.foldGuard.reason)throw Object.assign(new Error(
+      '过渡截面可能在采样站之间折返或退化，请调整 midGuides 内点或张力。'),
+      {code:'FREEFORM_TOLERANCE',report:{controls:controlReport,seamQuality}});
+  }
   return {shapes:[face],report:{maxGapMm,
     maxAngleDeg:pureG0?null:maxAngleDeg,
     curvatureErrorPerMm:first.continuity==='G2'||second.continuity==='G2'?curvatureErrorPerMm:null,

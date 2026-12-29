@@ -2462,6 +2462,7 @@
         "src/ui/forms/surface-solve.js",
         "src/ui/forms/freeform-dialog.js",
         "src/modeling/freeform/bridge-guides.js",
+        "src/modeling/freeform/bridge-regularity.js",
         "src/modeling/freeform/solid-transition.js",
         "src/modeling/freeform/construction.js",
         "src/modeling/freeform/construction-specs.js",

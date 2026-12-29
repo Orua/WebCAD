@@ -35,7 +35,10 @@ export function hasSurfaceSolveReport({op,params:p},{freeformReport:r,loftReport
  if(op==='gordonSurface'&&!p.closedU&&!p.closedV)
   return r?.kind===op&&r.weightMode===(p.weightMode??'compatible')&&r.minWeight>0&&Number.isFinite(r.maxDeviationMm)
     &&r.orientationCheck==='adjacent-uv-v1';
- if(op==='variableBridge'&&p.midGuides?.length)
-  return r?.kind===op&&r.controls?.midGuides?.length===p.midGuides.length&&r.seamQuality?.reached===true;
+ if(op==='variableBridge'&&p.midGuides?.length){
+  const guard=r?.controls?.foldGuard;
+  return r?.kind===op&&r.controls?.midGuides?.length===p.midGuides.length&&r.seamQuality?.reached===true
+    &&guard?.method==='bridge-progress-bernstein-v1'&&guard.patches>0&&!guard.reason;
+ }
  return true;
 }
