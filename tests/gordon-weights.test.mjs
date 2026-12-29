@@ -58,6 +58,37 @@ test('opposing parameterizations of a planar frame cannot produce a triply cover
     }
   }finally{close();}
 });
+test('an inverted pocket wholly between Gordon grid samples is rejected in both weight modes',()=>{
+  const {hold,close}=scope();
+  try{
+    function solve(a,b,weightMode,reverse=false,nudge=0,size=120){
+      const edges=[0,1,2,3].map(i=>{
+        // Monotone degree-four parameterizations of the four straight sides.
+        // Tilt and translate the plane so its normal is not a world axis.
+        const pts=[0,1,2,3,4].map(j=>{
+          const t=j/4,x=size*(i%2?t*(1-b)+(j?b:0):t*(1-a)+(j===4?a:0));
+          const h=i%2?size:0,[u,v]=i<2?[x,h]:[h,x];
+          return hold(new oc.gp_Pnt(u+13,v*.6-19,v*.8+4));
+        });
+        if(reverse&&(i===0||i===3))pts.reverse();
+        const curve=hold(new oc.Geom_BSplineCurve(array(oc.NCollection_Array1_gp_Pnt,pts,hold),
+          array(oc.NCollection_Array1_double,[1,1+nudge,1+nudge,1+nudge,1],hold),
+          array(oc.NCollection_Array1_double,[0,1],hold),array(oc.NCollection_Array1_int,[5,5],hold),4,false,true));
+        return edgeOf(curve,{oc,hold,cad});
+      });
+      return hold(run(edges,{...params,uEdges:[0,1].map(ref),vEdges:[2,3].map(ref),weightMode}));
+    }
+    for(const mode of ['compatible','homogeneous']){
+      for(const args of [[.83,.606,mode],[.83,.606,mode,true,1e-5],[.75,.70415,mode,true,0,12]]){
+        assert.throws(()=>solve(...args),e=>e.code==='FREEFORM_NETWORK'&&
+          e.report?.regularity?.method==='surface-jacobian-hull-v1');
+      }
+      const good=solve(.83,.603,mode,true,1e-5);
+      assert.ok(validShape(good,oc)&&good.freeformReport.regularity.patches>1);
+      closeTo(good.freeformReport.areaMm2,14400,.0001);
+    }
+  }finally{close();}
+});
 function guides(hold,heights=[1,2,3],reverse=-1){
   const arcs=heights.map((h,i)=>{
     const x=i===reverse?6:-6,y=i*5;
