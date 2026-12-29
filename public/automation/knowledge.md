@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 2.2.0 · sha256:19e8fa31864397723d6ba61ca040c1908d5721dd6cefa6bf81eef2ed740f60ba
+API 2.2.0 · sha256:c5ca50f5cda391777b3872c081620384e640f47c82401ab52a6793586cfa6e47
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -158889,6 +158889,7 @@ workbench.invokeExtension: contextPolicy=revision
     "tests/operation-registry.test.mjs",
     "tests/tap-tool.test.mjs",
     "tests/tap-contract.test.mjs",
+    "tests/manufacturing-queries.test.mjs",
     "tests/quick-hardware.test.mjs",
     "tests/helical-tools.test.mjs"
   ],
@@ -159566,7 +159567,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:80f7feb6b4a651fbef5b10d2d0e3c6a2ad51052086288cb36a0de9de4e985b29"
+  "docsHash": "sha256:64bc37de447322990fa9992c706c733305916b7f9ba018d6500f0269ab150f65"
 }
 ```
 

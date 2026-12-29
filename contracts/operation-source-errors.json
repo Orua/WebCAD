@@ -266,6 +266,7 @@
     "testIds": [
       "tests/tap-tool.test.mjs",
       "tests/tap-contract.test.mjs",
+      "tests/manufacturing-queries.test.mjs",
       "tests/quick-hardware.test.mjs",
       "tests/helical-tools.test.mjs"
     ],

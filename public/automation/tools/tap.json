@@ -258,6 +258,7 @@
     "tests/operation-registry.test.mjs",
     "tests/tap-tool.test.mjs",
     "tests/tap-contract.test.mjs",
+    "tests/manufacturing-queries.test.mjs",
     "tests/quick-hardware.test.mjs",
     "tests/helical-tools.test.mjs"
   ],
@@ -935,5 +936,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:80f7feb6b4a651fbef5b10d2d0e3c6a2ad51052086288cb36a0de9de4e985b29"
+  "docsHash": "sha256:64bc37de447322990fa9992c706c733305916b7f9ba018d6500f0269ab150f65"
 }
