@@ -57,6 +57,29 @@ test('joining saddle charts rejects a double cover and retains a spatial crease'
     assert.throws(()=>join(fold),e=>e.code==='FREEFORM_TOLERANCE'&&/重叠/.test(e.message));
   }finally{dispose(l,r,crease,fold);}
 });
+test('a three-panel joined surface preserves two creases and their analytic slant areas',()=>{
+  const xs=[-7.2,-2.5,4.1,9.3],slopes=[-.31,.16,-.11],width=8.55,z=[2.4];
+  let area=0;
+  for(const [i,m] of slopes.entries()){
+    const dx=xs[i+1]-xs[i];
+    area+=dx*width*Math.hypot(1,m);
+    z.push(z[i]+dx*m);
+  }
+  const pieces=slopes.map((m,i)=>gridPatch((u,v)=>{
+    const d=u*(xs[i+1]-xs[i]);
+    return [xs[i]+d,v*width,z[i]+m*d];
+  }));
+  let result;
+  try{
+    result=run('joinSurfaces',pieces,{faces:pieces.map((_,i)=>f(i))});
+    near(result.freeformReport.areaMm2,area,1e-6);
+    assert.ok(result.freeformReport.joins.every(row=>row.knotMultiplicity>0));
+    for(const [i,m] of slopes.entries())for(const t of [.01,.5,.99]){
+      const dx=t*(xs[i+1]-xs[i]),v=cad.makeVertex([xs[i]+dx,width/2,z[i]+m*dx]);
+      try{near(cad.measureDistanceBetween(result,v),0,1e-7);}finally{v.delete();}
+    }
+  }finally{dispose(result,...pieces);}
+});
 test('split a saddle along its V isocurve and recover one exact face, including its interior',()=>{
   const pt=(x,y)=>[x,y,.03*x*y],edges=[...[0,10].map(y=>cad.makeLine(pt(0,y),pt(16,y))),...[0,16].map(x=>cad.makeLine(pt(x,0),pt(x,10)))];
   const a=buildNetworkSurface(edges,{uEdges:[e(0),e(1)],vEdges:[e(2),e(3)]},cad);

@@ -3,6 +3,7 @@ import {array,faceOf,need,samples} from './construction.js';
 import {clipped,extractIsoCurve,mappedEdge,targetSurface} from './face-curves.js';
 import {makeSurface} from '../../workbench/bspline-solid.js';
 import {mergeBasis} from './shared-edge-bridge.js';
+import {integratedArea} from '../surface-area.js';
 import {ownNativeBoolean,releaseNativeBoolean} from '../io/native-boolean-lifetime.js';
 
 function sameArea(expected,actual){
@@ -132,8 +133,8 @@ function rectangle(face,{hold,oc,cad}){
   const surface=hold(oc.BRep_Tool.Surface(face.wrapped));
   const make=hold(new oc.BRepBuilderAPI_MakeFace(surface,a,b,c,d,1e-7));
   need(make.IsDone(),'无法建立完整的参数区域。');
-  const area=cad.measureArea(face);
-  sameArea(area,cad.measureArea(hold(cad.cast(make.Face()))));
+  const area=integratedArea(face,oc,true);
+  sameArea(area,integratedArea(hold(cad.cast(make.Face())),oc,true));
   const at=(u,v)=>tuple(hold(surface.Value(u,v)));
   return {a,b,c,d,at,area,type:hold(new oc.BRepAdaptor_Surface(face.wrapped,true)).GetType()};
 }
@@ -202,15 +203,17 @@ function checkChartOverlap(left,right,{oc,cad}){
   }finally{result?.delete();releaseNativeBoolean(common);}
 }
 function joinSurfaces(p,ctx){
-  const faces=p.faces.map(ctx.face),{cad}=ctx,joins=[];
+  const faces=p.faces.map(ctx.face),{oc}=ctx,joins=[];
   let surface=chart(faces[0],ctx);
   for(let i=1;i<faces.length;i++){
     const next=joinPair(surface,chart(faces[i],ctx),ctx);
     for(let j=0;j<i;j++)checkChartOverlap(faces[j],faces[i],ctx);
     surface=next.surface;joins.push({gapMm:next.gap,knotMultiplicity:next.remaining});
   }
-  const result=faceOf(surface,ctx),areaMm2=cad.measureArea(result);
-  const error=sameArea(faces.reduce((a,b)=>a+cad.measureArea(b),0),areaMm2);
+  // Integrate across the actual knot intervals. A fixed quadrature over
+  // a joined spline can straddle both retained creases and bias its area.
+  const result=faceOf(surface,ctx),areaMm2=integratedArea(result,oc,true);
+  const error=sameArea(faces.reduce((a,b)=>a+integratedArea(b,oc,true),0),areaMm2);
   return {shapes:[result],report:{faceCount:1,joins,maxGapMm:Math.max(...joins.map(j=>j.gapMm)),areaMm2,areaErrorMm2:error}};
 }
 function curveOnSurface(p,ctx){
