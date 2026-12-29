@@ -39,6 +39,39 @@ const bowl=(x0,y0)=>{
 };
 const thicken=(face,thickness)=>buildFaceThickness(face,{faceId:0,thickness},cad);
 
+test('a complete tilted torus thickens as two concentric ring boundaries',()=>{
+  const maker=new oc.BRepPrimAPI_MakeTorus(6.2,1.1),source=cad.cast(maker.Shape());
+  const placed=source.clone().rotate(28,[0,0,0],[0,1,0]).translate(12,-2,3);
+  const selected=placed.faces[0],reversed=selected.clone(),before=placed.serialize();
+  reversed.wrapped.Reverse();
+  try{
+    for(const [face,thickness,expectedMinor] of [[selected,.4,1.5],[selected,-.4,.7],[reversed,.4,.7]]){
+      const wall=thicken(face,thickness),parts=wall.solids,faces=wall.faces;
+      const analyzer=new oc.BRepCheck_Analyzer(wall.wrapped,true,false,false);
+      try{
+        assert.equal(parts.length,1);
+        assert.equal(analyzer.IsValid(),true);
+        assert.equal(faces.length,2);
+        assert.ok(faces.every(face=>face.geomType==='TORUS'));
+        const outerAndInner=faces.map(face=>{
+          const adaptor=new oc.BRepAdaptor_Surface(face.wrapped,true),torus=adaptor.Torus(),location=torus.Location();
+          try{
+            assert.ok(Math.abs(torus.MajorRadius()-6.2)<1e-8);
+            assert.ok(Math.hypot(location.X()-12,location.Y()+2,location.Z()-3)<1e-8);
+            return torus.MinorRadius();
+          }finally{[location,torus,adaptor].forEach(item=>item.delete());}
+        }).sort((a,b)=>a-b);
+        for(const [i,radius] of [1.1,expectedMinor].sort((a,b)=>a-b).entries())
+          assert.ok(Math.abs(outerAndInner[i]-radius)<1e-8);
+        const expected=2*Math.PI**2*6.2*Math.abs(expectedMinor**2-1.1**2);
+        assert.ok(Math.abs(cad.measureVolume(wall)-expected)<1e-7);
+      }finally{[analyzer,...faces,...parts,wall].forEach(item=>item.delete());}
+    }
+    for(const thickness of [-1.1,-1.2,5.1,5.2])assert.throws(()=>thicken(selected,thickness),/环面.*半径/);
+    assert.equal(placed.serialize(),before);
+  }finally{[reversed,selected,placed,source,maker].forEach(item=>item.delete());}
+});
+
 test('signed curvature checks the interior, including the opposite saddle corner',()=>{
   const points=grid(stations,stations,(u,v)=>{
     const x=8*u-4;

@@ -166,6 +166,17 @@ test('body outline checkpoints rebuild while face-only outlines keep their finge
   }
 });
 
+test('closed analytic wall validation also covers restored thickened bodies and their dependents',()=>{
+  const d={imports:{},features:[{id:'ring',op:'torus',params:{majorRadius:6.2,minorRadius:1.1},refs:[]},
+    {id:'wall',op:'thickenFace',params:{faceId:0,thickness:.4},refs:['ring']},
+    {id:'copy',op:'copy',params:{},refs:['wall']}]};
+  for(const id of ['ring','wall','copy']){
+    const old=contractHash({recipe:geometryRecipeFingerprint(d,id),semanticVersion:LOCAL_REBUILD_SEMANTICS,
+      upstreamArtifacts:[],...(id==='ring'?{}:{solverRevision:'geometry-checks-5'})});
+    assert.equal(localCheckpointFingerprint(d,id)!==old,id!=='ring');
+  }
+});
+
 test('pre-revision local BReps and their machined descendants rebuild without invalidating unrelated solids',async()=>{
   const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});
   const a=new CadKernel(oc),b=new CadKernel(oc);

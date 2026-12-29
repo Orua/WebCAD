@@ -46,6 +46,41 @@ function sphericalWall(face,thickness,cad){
     return wall.clone();
   }finally{for(const item of owned.reverse())item.delete();}
 }
+
+// A complete torus has two periodic seams and no boundary that needs a wall.
+// Use its exact axis and radii to form the material between the two surfaces.
+function toroidalWall(face,thickness,cad){
+  if(face.geomType!=='TORUS')return null;
+  const {uMin,uMax,vMin,vMax}=face.UVBounds;
+  if([uMax-uMin,vMax-vMin].some(span=>Math.abs(span-2*Math.PI)>1e-8))return null;
+  const oc=cad.getOC(),[hold,release]=cad.localGC();
+  try{
+    if(face.wires.map(hold).length!==1)return null;
+    const surface=hold(new oc.BRepAdaptor_Surface(face.wrapped,true));
+    const torus=hold(surface.Torus()),major=torus.MajorRadius(),minor=torus.MinorRadius();
+    if(!(minor>1e-7&&major-minor>1e-7))return null;
+    const area=4*Math.PI**2*major*minor;
+    if(!(Math.abs(cad.measureArea(face)-area)<=area*1e-8))return null;
+    const other=minor+(face.orientation==='forward'?thickness:-thickness);
+    if(!(other>1e-7&&major-other>1e-7))
+      throw new Error('环面增厚后的管半径必须大于零且小于主半径，请减小厚度。');
+    const axis=hold(torus.Axis());
+    const position=hold(new oc.gp_Ax2(hold(torus.Location()),hold(axis.Direction())));
+    const ring=radius=>{
+      const builder=hold(new oc.BRepPrimAPI_MakeTorus(position,major,radius));
+      return hold(cad.cast(hold(builder.Shape())));
+    };
+    const outer=Math.max(minor,other),inner=Math.min(minor,other);
+    const wall=hold(ring(outer).cut(ring(inner)));
+    const shells=Array.from(cad.iterTopo(wall.wrapped,'shell'),hold);
+    const expected=2*Math.PI**2*major*(outer-inner)*(outer+inner);
+    if(shells.length!==2||!shells.every(shell=>oc.BRep_Tool.IsClosed(shell))||
+        !(Math.abs(cad.measureVolume(wall)-expected)<=Math.max(1e-8,expected*1e-7)))
+      throw new Error('环面增厚未形成符合体积预期的两层闭合边界。');
+    return wall.clone();
+  }finally{release();}
+}
+
 export function buildFaceThickness(source,params,cad) {
   const thickness=params.thickness;
   if(typeof thickness!=='number'||!Number.isFinite(thickness)||!thickness)throw new Error('法向厚度必须是非零有限数值');
@@ -53,8 +88,9 @@ export function buildFaceThickness(source,params,cad) {
   let builder,result,checker;
   try {
     if(!Number.isInteger(params.faceId)||!faces[params.faceId])throw new Error('请选择一张有效面');
-    checkOffsetCurvature(faces[params.faceId],thickness,cad);
-    result=sphericalWall(faces[params.faceId],thickness,cad);
+    const face=faces[params.faceId];
+    checkOffsetCurvature(face,thickness,cad);
+    result=sphericalWall(face,thickness,cad)??toroidalWall(face,thickness,cad);
     if(!result){
       builder=new (cad.getOC().BRepOffsetAPI_MakeThickSolid)();
       builder.MakeThickSolidBySimple(faces[params.faceId].wrapped,thickness);
