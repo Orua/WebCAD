@@ -4563,12 +4563,13 @@
       "localImpact": "Planar-face blind tapping, bore plus exact helical V groove in local WASM; shared internal V-thread uses overlapping one-turn cutters clipped to the global interval to prevent M2 no-cut classification",
       "servicesImpact": "Explicit local-only routing; no Services binaries changed",
       "logoImpact": "none; independent machining tool",
-      "contractImpact": "Strict faceId/point/threadSize/depthMm, UI and public API, threadReport readback",
+      "contractImpact": "Strict faceId/point/threadSize/depthMm in the UI and public API. The read-only tap schematic validates threadSize against the same tool contract. threadReport records the machined geometry.",
       "documentImpact": "Saved feature recipe and ordinary BRep rebuild; no format change",
       "cacheImpact": "New operation and regenerated catalog/docs hashes; changed kernel build identity invalidates computed artifacts; public argument schema unchanged",
       "requiredTests": [
         "tests/tap-tool.test.mjs",
         "tests/tap-contract.test.mjs",
+        "tests/manufacturing-queries.test.mjs",
         "tests/quick-hardware.test.mjs",
         "tests/helical-tools.test.mjs"
       ],

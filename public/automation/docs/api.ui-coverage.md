@@ -17,7 +17,7 @@
       "preview.start"
     ],
     "method": "queryGeometry",
-    "usage": "用唯一平面令牌、孔中心、规格和深度读取攻牙示意尺寸及方向，未校验材料。"
+    "usage": "用唯一平面令牌、孔中心、tap 工具卡支持的规格和深度读取攻牙示意尺寸及方向，未校验材料。"
   },
   "performanceSettings": {
     "tools": [

@@ -208,6 +208,9 @@ export function createCommandService(adapter) {
         object(f,['selectionToken','point','threadSize','depthMm'],'filter');
         const t=token(f.selectionToken,s,input.bodyId,'face');
         if(t.ids.length!==1)fail('AMBIGUOUS_SELECTION','filter.selectionToken','请选择唯一平面');
+        const supportedSizes=getOperation('tap').inputSchema.properties.threadSize.enum;
+        if(!supportedSizes.includes(f.threadSize))
+          fail('PARAM_SCHEMA_INVALID','filter.threadSize',`攻牙规格须为 ${supportedSizes.join('、')}。`);
         let dims;
         try{dims=tapDimensions(f);}catch(error){
           const field=error.code==='TAP_DEPTH_INVALID'?'depthMm':error.code==='TAP_POINT_INVALID'?'point':'threadSize';

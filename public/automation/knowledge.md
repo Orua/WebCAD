@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 2.2.0 · sha256:f557048a5909c3a4b65476a876fb5e1cf2fa408b933d40e98a4285b108159b7e
+API 2.2.0 · sha256:19e8fa31864397723d6ba61ca040c1908d5721dd6cefa6bf81eef2ed740f60ba
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -12888,7 +12888,7 @@ workbench.invokeExtension: contextPolicy=revision
       "preview.start"
     ],
     "method": "queryGeometry",
-    "usage": "用唯一平面令牌、孔中心、规格和深度读取攻牙示意尺寸及方向，未校验材料。"
+    "usage": "用唯一平面令牌、孔中心、tap 工具卡支持的规格和深度读取攻牙示意尺寸及方向，未校验材料。"
   },
   "performanceSettings": {
     "tools": [
@@ -220958,7 +220958,7 @@ workbench.invokeExtension: contextPolicy=revision
     "method": "queryGeometry",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "只读控制笼 queryGeometry({context,bodyId,kind:\"ffdControlEnvelope\"}) 返回世界坐标 boundsMm、frame 和 pointCount，可将 boundsMm 传给 deform 的 lattice。需匹配内核，不支持时保留手填。攻牙快速示意先查询唯一平面，再 queryGeometry({context,bodyId,kind:\"tapSchematic\",filter:{selectionToken,point:[20,15,10],threadSize:\"M3\",depthMm:4}})，返回中心 point、向内方向 inward、公称径 diameterMm、底径 boreDiameterMm、螺距 pitchMm 和深度 depthMm（长度 mm）。两者无分页、无新令牌，不改历史。过期时重读当前修订并重选。materialChecked:false 表示未校验材料或孔位，提交前仍需精确预览。面边查询 queryGeometry({context,bodyId,kind:\"face\"|\"edge\",filter,requireUnique?,expectedCount?,limit?,cursor?,fields?,includeSpline?})。fields 只投影每项返回字段（总是带 kind/topologyId，不改变匹配、计数和令牌）；includeSpline:false 把 spline 摘要缩成 poleCount/poleCountU/poleCountV。列很多截面边时用 fields:[\"startPoint\",\"endPoint\",\"lengthMidpoint\"],includeSpline:false。位置 bounds、边邻面 adjacentSurfaceTypes、当前面环 loopIndex 详见 api.query-geometry。limit 为 1–100。先检查 status 和 error，再读 items。列出圆边候选可用 filter:{curveType:\"circle\"},requireUnique:false；需要下一页用 nextCursor。无筛选时默认 requireUnique:false、limit 100。带 filter 时默认 requireUnique:true；多个匹配返回 AMBIGUOUS_SELECTION，附带本页 items 和 nextCursor（如还有剩余），不生成 selectionToken。列出候选请传 requireUnique:false。fields 未知名会拒绝，不静默丢弃；没有 convexity 字段，用 sharp 与 normalAngleDeg；长度是 lengthMm，圆心或面心是 center（仅圆边和面）。",
+  "description": "只读控制笼 queryGeometry({context,bodyId,kind:\"ffdControlEnvelope\"}) 返回世界坐标 boundsMm、frame 和 pointCount，可将 boundsMm 传给 deform 的 lattice。需匹配内核，不支持时保留手填。攻牙快速示意先查询唯一平面，再 queryGeometry({context,bodyId,kind:\"tapSchematic\",filter:{selectionToken,point:[20,15,10],threadSize:\"M3\",depthMm:4}})，返回中心 point、向内方向 inward、公称径 diameterMm、底径 boreDiameterMm、螺距 pitchMm 和深度 depthMm（长度 mm）。threadSize 取 tap 工具卡 inputSchema 中的规格；不支持的规格在 filter.threadSize 返回 PARAM_SCHEMA_INVALID。两者无分页、无新令牌，不改历史。过期时重读当前修订并重选。materialChecked:false 表示未校验材料或孔位，提交前仍需精确预览。面边查询 queryGeometry({context,bodyId,kind:\"face\"|\"edge\",filter,requireUnique?,expectedCount?,limit?,cursor?,fields?,includeSpline?})。fields 只投影每项返回字段（总是带 kind/topologyId，不改变匹配、计数和令牌）；includeSpline:false 把 spline 摘要缩成 poleCount/poleCountU/poleCountV。列很多截面边时用 fields:[\"startPoint\",\"endPoint\",\"lengthMidpoint\"],includeSpline:false。位置 bounds、边邻面 adjacentSurfaceTypes、当前面环 loopIndex 详见 api.query-geometry。limit 为 1–100。先检查 status 和 error，再读 items。列出圆边候选可用 filter:{curveType:\"circle\"},requireUnique:false；需要下一页用 nextCursor。无筛选时默认 requireUnique:false、limit 100。带 filter 时默认 requireUnique:true；多个匹配返回 AMBIGUOUS_SELECTION，附带本页 items 和 nextCursor（如还有剩余），不生成 selectionToken。列出候选请传 requireUnique:false。fields 未知名会拒绝，不静默丢弃；没有 convexity 字段，用 sharp 与 normalAngleDeg；长度是 lengthMm，圆心或面心是 center（仅圆边和面）。",
   "synonyms": [
     "queryGeometry",
     "几何查询",
@@ -220968,7 +220968,7 @@ workbench.invokeExtension: contextPolicy=revision
     "自动包络",
     "攻牙示意"
   ],
-  "inputContract": "只读控制笼 queryGeometry({context,bodyId,kind:\"ffdControlEnvelope\"}) 返回世界坐标 boundsMm、frame 和 pointCount，可将 boundsMm 传给 deform 的 lattice。需匹配内核，不支持时保留手填。攻牙快速示意先查询唯一平面，再 queryGeometry({context,bodyId,kind:\"tapSchematic\",filter:{selectionToken,point:[20,15,10],threadSize:\"M3\",depthMm:4}})，返回中心 point、向内方向 inward、公称径 diameterMm、底径 boreDiameterMm、螺距 pitchMm 和深度 depthMm（长度 mm）。两者无分页、无新令牌，不改历史。过期时重读当前修订并重选。materialChecked:false 表示未校验材料或孔位，提交前仍需精确预览。面边查询 queryGeometry({context,bodyId,kind:\"face\"|\"edge\",filter,requireUnique?,expectedCount?,limit?,cursor?,fields?,includeSpline?})。fields 只投影每项返回字段（总是带 kind/topologyId，不改变匹配、计数和令牌）；includeSpline:false 把 spline 摘要缩成 poleCount/poleCountU/poleCountV。列很多截面边时用 fields:[\"startPoint\",\"endPoint\",\"lengthMidpoint\"],includeSpline:false。位置 bounds、边邻面 adjacentSurfaceTypes、当前面环 loopIndex 详见 api.query-geometry。limit 为 1–100。先检查 status 和 error，再读 items。列出圆边候选可用 filter:{curveType:\"circle\"},requireUnique:false；需要下一页用 nextCursor。无筛选时默认 requireUnique:false、limit 100。带 filter 时默认 requireUnique:true；多个匹配返回 AMBIGUOUS_SELECTION，附带本页 items 和 nextCursor（如还有剩余），不生成 selectionToken。列出候选请传 requireUnique:false。fields 未知名会拒绝，不静默丢弃；没有 convexity 字段，用 sharp 与 normalAngleDeg；长度是 lengthMm，圆心或面心是 center（仅圆边和面）。",
+  "inputContract": "只读控制笼 queryGeometry({context,bodyId,kind:\"ffdControlEnvelope\"}) 返回世界坐标 boundsMm、frame 和 pointCount，可将 boundsMm 传给 deform 的 lattice。需匹配内核，不支持时保留手填。攻牙快速示意先查询唯一平面，再 queryGeometry({context,bodyId,kind:\"tapSchematic\",filter:{selectionToken,point:[20,15,10],threadSize:\"M3\",depthMm:4}})，返回中心 point、向内方向 inward、公称径 diameterMm、底径 boreDiameterMm、螺距 pitchMm 和深度 depthMm（长度 mm）。threadSize 取 tap 工具卡 inputSchema 中的规格；不支持的规格在 filter.threadSize 返回 PARAM_SCHEMA_INVALID。两者无分页、无新令牌，不改历史。过期时重读当前修订并重选。materialChecked:false 表示未校验材料或孔位，提交前仍需精确预览。面边查询 queryGeometry({context,bodyId,kind:\"face\"|\"edge\",filter,requireUnique?,expectedCount?,limit?,cursor?,fields?,includeSpline?})。fields 只投影每项返回字段（总是带 kind/topologyId，不改变匹配、计数和令牌）；includeSpline:false 把 spline 摘要缩成 poleCount/poleCountU/poleCountV。列很多截面边时用 fields:[\"startPoint\",\"endPoint\",\"lengthMidpoint\"],includeSpline:false。位置 bounds、边邻面 adjacentSurfaceTypes、当前面环 loopIndex 详见 api.query-geometry。limit 为 1–100。先检查 status 和 error，再读 items。列出圆边候选可用 filter:{curveType:\"circle\"},requireUnique:false；需要下一页用 nextCursor。无筛选时默认 requireUnique:false、limit 100。带 filter 时默认 requireUnique:true；多个匹配返回 AMBIGUOUS_SELECTION，附带本页 items 和 nextCursor（如还有剩余），不生成 selectionToken。列出候选请传 requireUnique:false。fields 未知名会拒绝，不静默丢弃；没有 convexity 字段，用 sharp 与 normalAngleDeg；长度是 lengthMm，圆心或面心是 center（仅圆边和面）。",
   "outputContract": "精确 B-Rep 候选项、surfaceClass、pointOnFace/closestPoint、歧义信息、快照绑定的 selectionToken 与当前 context；expectedCount 不符时不生成令牌。刻字落点用 pointOnFace，不要用柱面 center。柱面 pointOnFace 若落在周期接缝上会改到面参数中点，并带 periodicSeamAvoided。边的 periodicSeam 标出接缝。singleFace 等深可以沿周期接缝分成两侧再偏移；跨真实边界仍拒绝。connectedFaces 只做凹刻。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
@@ -221070,7 +221070,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:88918f40ea169ac809c91d4322d21ff625f4e23fe0cf393d76bb3fe49967117d"
+  "docsHash": "sha256:217b3cd87fc6871e5f557a75a7c7d5679a93241c5779b3603ff2e67be098ad38"
 }
 ```
 

@@ -35,6 +35,18 @@ test('read-only FFD and tap queries bind results to the original revision and fa
     assert.equal(tap.inward[2],-1);
     assert.equal(tap.pitchMm,.5);
     assert.equal(tap.boreDiameterMm,2.46);
+    for(const [threadSize,pitch] of [['M2',.4],['M2.5',.45]]){
+      const supported=await query('tapSchematic',{filter:{...filter,threadSize}});
+      assert.equal(supported.pitchMm,pitch);
+      assert.equal(supported.materialChecked,false);
+    }
+    for(const threadSize of ['M1.6','M4','M5','M6','M8','M10']){
+      const unsupported=await query('tapSchematic',{filter:{...filter,threadSize}});
+      assert.equal(unsupported.error.code,'PARAM_SCHEMA_INVALID');
+      assert.equal(unsupported.error.path,'filter.threadSize');
+      assert.match(unsupported.error.message,/M2、M2\.5、M3/);
+    }
+    assert.equal(revision,1);
     assert.equal((await query('tapSchematic',{filter:{...filter,depthMm:0}})).error.path,'filter.depthMm');
     assert.equal((await query('tapSchematic',{filter:{...filter,selectionToken:'expired'}})).error.code,'STALE_REFERENCE');
     changeDuringRead=true;
