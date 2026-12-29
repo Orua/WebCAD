@@ -41,6 +41,24 @@ test('a tiny window is still a hole when joining surfaces or developing a cylind
     }
   }finally{dispose(base,...faces,cyl,left,right);}
 });
+test('an open edge notch cannot be filled by a join or a cylindrical development',()=>{
+  const saddle=x0=>gridPatch((u,v)=>[x0+90*u,80*v,.0015*(x0+90*u-45)*(80*v-40)]);
+  const left=saddle(0),right=saddle(90),cyl=cad.makeCylinder(24,80),faces=cyl.faces;
+  const wall=faces.find(x=>x.geomType==='CYLINDRE'),base=left.faces[0];
+  try{
+    for(const join of [true,false]){
+      const tool=join?cad.makeBox([44.975,-.025,-20],[45.025,.025,20]):cad.makeBox([-27,-.025,-.025],[-21,.025,.025]);
+      const part=surfaceTrim({face:join?base:wall,tool,mode:'cut'},cad),wires=part.wires;
+      const probe=cad.makeVertex(join?[45,.0125,0]:[-24,0,.0125]);
+      try{
+        assert.equal(wires.length,1);
+        assert.throws(()=>join?run('joinSurfaces',[part,right],{faces:[f(0),f(1)]}):
+          run('flattenFace',[part],{target:f(0)}),e=>e.code==='FREEFORM_TOLERANCE'&&/缺口/.test(e.message));
+        near(cad.measureDistanceBetween(part,probe),.0125,1e-6);
+      }finally{dispose(...wires,part,tool,probe);}
+    }
+  }finally{dispose(base,...faces,cyl,left,right);}
+});
 test('joining saddle charts rejects a double cover and retains a spatial crease',()=>{
   const patch=(x0,x1,slope=0)=>gridPatch((u,v)=>{
     const x=x0+(x1-x0)*u,y=v*30;

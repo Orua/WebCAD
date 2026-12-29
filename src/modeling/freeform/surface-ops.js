@@ -130,13 +130,24 @@ function rectangle(face,{hold,oc,cad}){
   // the integration error of the enclosing surface and is still a hole.
   need(face.wires.map(hold).length===1,'完整参数区域必须只有一条外环，不能包含孔或内环。','FREEFORM_TOLERANCE');
   const {UMin:a,UMax:b,VMin:c,VMax:d}=oc.BRepTools.UVBounds(face.wrapped);
+  // A single wire can run into a very narrow notch. Its pcurves must
+  // stay on the perimeter, even when an outer side consists of many edges.
+  // A periodic seam may occur only once in the unique 3D edge list.
+  const adaptor=hold(new oc.BRepAdaptor_Surface(face.wrapped,true));
+  const onSide=(lo,hi,start,end,eps)=>[start,end].some(t=>Math.max(Math.abs(lo-t),Math.abs(hi-t))<=eps);
+  const du=adaptor.UResolution(1e-7),dv=adaptor.VResolution(1e-7);
+  for(const edge of face.edges.map(hold)){
+    const {UMin:u0,UMax:u1,VMin:v0,VMax:v1}=oc.BRepTools.UVBounds(face.wrapped,edge.wrapped,0,0,0,0);
+    need(onSide(u0,u1,a,b,du)||onSide(v0,v1,c,d,dv),
+      '曲面外边界存在缺口或非矩形修剪，不能按完整参数矩形重建。','FREEFORM_TOLERANCE');
+  }
   const surface=hold(oc.BRep_Tool.Surface(face.wrapped));
   const make=hold(new oc.BRepBuilderAPI_MakeFace(surface,a,b,c,d,1e-7));
   need(make.IsDone(),'无法建立完整的参数区域。');
   const area=integratedArea(face,oc,true);
   sameArea(area,integratedArea(hold(cad.cast(make.Face())),oc,true));
   const at=(u,v)=>tuple(hold(surface.Value(u,v)));
-  return {a,b,c,d,at,area,type:hold(new oc.BRepAdaptor_Surface(face.wrapped,true)).GetType()};
+  return {a,b,c,d,at,area,type:adaptor.GetType()};
 }
 function chart(face,ctx){
   const {hold,oc,cad}=ctx,{a,b,c,d,at,type}=rectangle(face,ctx);
