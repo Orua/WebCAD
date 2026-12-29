@@ -3,8 +3,11 @@ import {curveReader,distance,dot,fail,joinMm,scale,sub,tuple,unit} from './exact
 
 // Extrema alone cannot distinguish a shared interval from isolated intersections.
 export function overlapLength(a,b,{oc,hold,cad}){
-  const common=ownNativeBoolean(new oc.BRepAlgoAPI_Common(a.wrapped,b.wrapped),hold);
-  if(!common.IsDone())fail('FREEFORM_CURVE','无法核对两条边的公共区间。');
+  const args=hold(new oc.NCollection_List_TopoDS_Shape()),tools=hold(new oc.NCollection_List_TopoDS_Shape());
+  args.Append(a.wrapped);tools.Append(b.wrapped);
+  const common=ownNativeBoolean(new oc.BRepAlgoAPI_Common(),hold);
+  common.SetArguments(args);common.SetTools(tools);common.SetNonDestructive(true);common.Build();
+  if(!common.IsDone()||common.HasErrors())fail('FREEFORM_CURVE','无法核对两条边的公共区间。');
   const result=hold(cad.cast(common.Shape()));
   return result.edges.map(hold).reduce((sum,e)=>sum+e.length,0);
 }

@@ -45,7 +45,8 @@ function extendCurve(p,ctx){
   }
   const error=Math.abs(length-extra.length);
   need(error<=Math.max(1e-5,length*1e-6),'延伸长度复核失败。','FREEFORM_TOLERANCE');
-  const result=p.output==='extension'?{shapes:[extra],report:{lengthMm:extra.length}}:joinSplines(p.end==='start'?[extra,edge]:[edge,extra],ctx);
+  const result=p.output==='extension'?{shapes:[extra],report:{lengthMm:extra.length}}:
+    joinSplines(p.end==='start'?[extra,edge]:[edge,extra],ctx,'strict');
   Object.assign(result.report,{extensionMm:extra.length,mode:p.mode});
   return result;
 }

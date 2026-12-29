@@ -171,9 +171,24 @@ test('closed analytic wall validation also covers restored thickened bodies and 
     {id:'wall',op:'thickenFace',params:{faceId:0,thickness:.4},refs:['ring']},
     {id:'copy',op:'copy',params:{},refs:['wall']}]};
   for(const id of ['ring','wall','copy']){
-    const old=contractHash({recipe:geometryRecipeFingerprint(d,id),semanticVersion:LOCAL_REBUILD_SEMANTICS,
-      upstreamArtifacts:[],...(id==='ring'?{}:{solverRevision:'geometry-checks-5'})});
+    const base={recipe:geometryRecipeFingerprint(d,id),semanticVersion:LOCAL_REBUILD_SEMANTICS,
+      upstreamArtifacts:[],...(id==='ring'?{}:{solverRevision:'geometry-checks-5'})};
+    const old=contractHash(base);
     assert.equal(localCheckpointFingerprint(d,id)!==old,id!=='ring');
+    if(id!=='ring')assert.notEqual(localCheckpointFingerprint(d,id),contractHash({...base,closedAnalyticThicknessRevision:1}));
+  }
+});
+
+test('joined curve extensions and dependent checkpoints revalidate overlap on reopen',()=>{
+  const extension={id:'extension',op:'extendCurve',params:{output:'joined'},refs:['profile']};
+  const d={imports:{},features:[{id:'profile',op:'sketchProfile',params:{},refs:[]},extension,
+    {id:'copy',op:'copy',params:{},refs:['extension']}]};
+  for(const output of ['joined','extension']){
+    extension.params.output=output;
+    for(const id of ['profile','extension','copy']){
+      const old=contractHash({recipe:geometryRecipeFingerprint(d,id),semanticVersion:LOCAL_REBUILD_SEMANTICS,upstreamArtifacts:[]});
+      assert.equal(localCheckpointFingerprint(d,id)!==old,id!=='profile'&&output==='joined');
+    }
   }
 });
 

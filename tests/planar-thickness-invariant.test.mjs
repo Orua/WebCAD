@@ -72,6 +72,21 @@ test('a complete tilted torus thickens as two concentric ring boundaries',()=>{
   }finally{[reversed,selected,placed,source,maker].forEach(item=>item.delete());}
 });
 
+test('the revolved torus operation uses its outward face normal for signed thickening',async()=>{
+  const kernel=new CadKernel(oc),ring={op:'torus',id:'ring',params:{majorRadius:6.2,minorRadius:1.1},refs:[]};
+  const doc=thickness=>({version:2,imports:{},features:[ring,
+    {op:'thickenFace',id:'wall',params:{faceId:0,thickness},refs:['ring']}]});
+  try{
+    for(const thickness of [.4,-.4]){
+      await kernel.rebuild(doc(thickness),{headless:true});
+      const expected=2*Math.PI**2*6.2*Math.abs((1.1+thickness)**2-1.1**2);
+      assert.ok(Math.abs(cad.measureVolume(kernel.activeShape('wall'))-expected)<1e-7);
+    }
+    for(const thickness of [-1.1,5.1])await assert.rejects(kernel.rebuild(doc(thickness),{headless:true}),
+      {code:'GEOMETRY_INVALID',message:/环面.*半径/});
+  }finally{kernel.dispose();}
+});
+
 test('signed curvature checks the interior, including the opposite saddle corner',()=>{
   const points=grid(stations,stations,(u,v)=>{
     const x=8*u-4;

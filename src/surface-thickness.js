@@ -1,6 +1,7 @@
 // Turn a selected open face into a solid using an actual normal offset.
 import { planarFace } from './reference-profile-wires.js';
 import { checkOffsetCurvature } from './modeling/offset-curvature.js';
+import { dot, scale, sub, tuple, unit } from './modeling/freeform/exact-input.js';
 
 // A planar normal offset must preserve its footprint. Imported trimmed faces can
 // pass BRepCheck while their 3D curves and surface trimming disagree. Validate a
@@ -61,13 +62,19 @@ function toroidalWall(face,thickness,cad){
     if(!(minor>1e-7&&major-minor>1e-7))return null;
     const area=4*Math.PI**2*major*minor;
     if(!(Math.abs(cad.measureArea(face)-area)<=area*1e-8))return null;
-    const other=minor+(face.orientation==='forward'?thickness:-thickness);
+    const axis=hold(torus.Axis()),center=hold(torus.Location()),direction=hold(axis.Direction());
+    const n=tuple(direction),sample=hold(face.pointOnSurface(.25,.25)),position=sub(sample.toTuple(),tuple(center));
+    const radial=unit(sub(position,scale(n,dot(position,n))));
+    const outward=radial&&unit(sub(position,scale(radial,major)));
+    const normal=unit(hold(face.normalAt(sample)).toTuple());
+    const sense=outward&&normal?dot(normal,outward):0;
+    if(Math.abs(sense)<1-1e-7)throw new Error('无法确定完整环面的选面法向。');
+    const other=minor+thickness*Math.sign(sense);
     if(!(other>1e-7&&major-other>1e-7))
       throw new Error('环面增厚后的管半径必须大于零且小于主半径，请减小厚度。');
-    const axis=hold(torus.Axis());
-    const position=hold(new oc.gp_Ax2(hold(torus.Location()),hold(axis.Direction())));
+    const frame=hold(new oc.gp_Ax2(center,direction));
     const ring=radius=>{
-      const builder=hold(new oc.BRepPrimAPI_MakeTorus(position,major,radius));
+      const builder=hold(new oc.BRepPrimAPI_MakeTorus(frame,major,radius));
       return hold(cad.cast(hold(builder.Shape())));
     };
     const outer=Math.max(minor,other),inner=Math.min(minor,other);

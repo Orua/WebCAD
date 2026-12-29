@@ -46,3 +46,24 @@ test('G2 circular extension, reversed joins and exact intersection split',()=>{
   assert.throws(()=>run('splitCurve',[a],{source:e(0),positions:[.5,.5],unit:'fraction'}),/重复/);
   dispose(a,b,parts,more);
 });
+
+test('G2 joined extensions may close a full circle but cannot overlap the source arc',()=>{
+  const radius=3,circumference=2*Math.PI*radius;
+  const point=deg=>[radius*Math.cos(deg*Math.PI/180),radius*Math.sin(deg*Math.PI/180),0];
+  for(const [angle,end,overlap] of [[110,'end',.3],[165,'start',.02]]){
+    const source=cad.makeThreePointArc(point(0),point(angle/2),point(angle)),saved=source.serialize();
+    const params={source:e(0),mode:'G2',end,output:'joined'},rest=circumference-source.length;
+    try{
+      assert.throws(()=>run('extendCurve',[source],{...params,lengthMm:rest+overlap}),
+        {code:'FREEFORM_CURVE',message:/重叠/});
+      const closed=run('extendCurve',[source],{...params,lengthMm:rest});
+      const segment=run('extendCurve',[source],{...params,lengthMm:rest+overlap,output:'extension'});
+      try{
+        assert.ok(closed.isClosed);
+        near(closed.length,circumference);
+        near(segment.length,rest+overlap);
+        assert.equal(source.serialize(),saved);
+      }finally{dispose(closed,segment);}
+    }finally{dispose(source);}
+  }
+});

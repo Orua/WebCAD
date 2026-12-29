@@ -183,7 +183,8 @@ export function localCheckpointFingerprint(document,featureId,consumerKernelBuil
   ...(ruledReferenceLoft?{ruledLoftOverlapRevision:3}:{}),
   ...(chain.has('rotationSweep')?{rotationSweepAxisRevision:1}:{}),
   ...(rows.some(({op,params})=>op==='reflectLines'&&params?.scope!=='face')?{bodyOutlineRevision:1}:{}),
-  ...(chain.has('thickenFace')?{closedAnalyticThicknessRevision:1}:{}),
+  ...(chain.has('thickenFace')?{closedAnalyticThicknessRevision:2}:{}),
+  ...(rows.some(({op,params})=>op==='extendCurve'&&params?.output!=='extension')?{joinedCurveExtensionRevision:1}:{}),
   // Analytic cap topology is only known after rebuilding the source body.
   ...(inwardSingleOpening?{shellFloorRevision:1}:{})});
 }
