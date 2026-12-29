@@ -6,6 +6,17 @@ import {markTopologySemantics} from '../src/legacy-topology-policy.js';
 import {rebuildWithPool} from '../src/rebuild-dispatch.js';
 import {CadKernel} from '../src/cad-kernel.js';
 import {encodeProjectV4,decodeProject} from '../src/project-container.js';
+import {hasSurfaceSolveReport} from '../src/local-checkpoint-reports.js';
+test('spine checkpoints must match the rail solver and prove continuous rail coverage',()=>{
+  const p={pathType:'spine',spine:{kind:'bspline',pointsMm:[[0,0,0],[3,1,0],[6,0,0]]},
+    stations:{count:9,distribution:'arcLength'},widthLaw:1,depthLaw:.5};
+  const keep=(params,diagnostics)=>hasSurfaceSolveReport({op:'curveSweep',params},{loftReport:{diagnostics}});
+  assert.equal(keep(p,{}),false);
+  assert.equal(keep(p,{spineCovered:true}),false);
+  assert.equal(keep(p,{spineCovered:true,construction:'spine-pipe'}),true);
+  assert.equal(keep({...p,loftDegree:2},{spineCovered:true}),true);
+  assert.equal(keep({...p,stations:{count:9}}),true);
+});
 test('local checkpoints persist exact geometry and invalidate dependent recipes',async()=>{
   const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))}),a=new CadKernel(oc),b=new CadKernel(oc);
   const doc={version:2,imports:{},features:[{id:'a',op:'box',params:{width:10,depth:8,height:6},refs:[]},{id:'b',op:'transform',params:{x:2},refs:['a']},{id:'c',op:'transform',params:{z:3},refs:['b']}]};

@@ -5,6 +5,10 @@ import init from 'replicad-opencascadejs';
 import * as cad from 'replicad';
 import {buildSpineLoft} from '../src/loft-spine.js';
 import {extractPlaneSection} from '../src/reference-curves.js';
+import {CadKernel} from '../src/cad-kernel.js';
+import {decodeProject,encodeProjectV4} from '../src/project-container.js';
+import {validateProject} from '../src/document-validation.js';
+import {checksSpineCoverage,usesSpinePipe} from '../src/spine-pipe-policy.js';
 
 const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});
 cad.setOC(oc);
@@ -207,5 +211,101 @@ test('omission, uniform and legacy curvature retain the old parameter domain and
         sectionAt(shape,15,3.465042541083844);
       }
     });
+  }
+});
+
+const tightBend={
+  ...base,spine:{kind:'bspline',pointsMm:[[0,0,0],[.8,.12,.04],[3,.9,.23],[9,2.8,1.12],
+    [16,3.1,2.7],[28,-.7,3.3],[41,-1.9,1.8]]},
+  stations:{count:9,distribution:'arcLength'},widthLaw:.9,depthLaw:.55,loftDegree:3,tolerance:.001
+};
+function materialInterval(shape,origin,direction,reach){
+  const at=t=>origin.map((x,i)=>x+direction[i]*t);
+  const line=cad.makeLine(at(-reach),at(reach));
+  let cut,edges;
+  try{
+    cut=shape.intersect(line);edges=cut.edges;
+    const hits=edges.map(e=>{
+      const a=e.startPoint,b=e.endPoint;
+      try{return [a,b].map(p=>p.toTuple().reduce((d,x,i)=>d+(x-origin[i])*direction[i],0)).sort((x,y)=>x-y);}
+      finally{a.delete();b.delete();}
+    }).filter(([lo,hi])=>-reach<lo&&lo<0&&hi>0&&hi<reach);
+    assert.equal(hits.length,1,'Expected bounded material bracketing '+origin);
+    return hits[0];
+  }finally{edges?.forEach(e=>e.delete());cut?.delete();line.delete();}
+}
+
+test('the full fitted axis remains in the nine-section sweep in either direction',()=>{
+  // Independent chord-length integration (16384 chords). At s=13/16
+  // the old loft missed the rail, despite matching all nine stations.
+  const witness=[37.4125185268447,-9.45648783015989,.101939770334917];
+  const station=[40.0240738745107,-8.22444815153378,.16585349086185];
+  for(const reverse of [false,true]){
+    const params=structuredClone(tightBend);
+    if(reverse)params.spine.pointsMm.reverse();
+    check(params,({spineSampling,spineFrames,diagnostics,stationsResolved,ratio},shape)=>{
+      assert.equal(diagnostics.construction,'spine-pipe');
+      assert.equal(diagnostics.spineCovered,true);
+      assert.ok(diagnostics.pipeErrorMm<=params.tolerance);
+      assert.equal(spineSampling.requestedCount,9);
+      assert.equal(spineSampling.generatedCount,9);
+      assert.equal(stationsResolved.length,9);
+      assert.ok(stationsResolved.every(s=>s.directionSign===1));
+      const center=spineFrames[reverse?1:7].centerMm;
+      center.forEach((x,i)=>near(x,station[i],1e-6));
+      for(const xyz of [witness,station]){
+        const [lo,hi]=materialInterval(shape,xyz,[0,0,1],20);
+        assert.ok(lo<-.2&&hi>.2);
+      }
+      near(cad.measureVolume(shape),53.1096969*Math.PI*.45*.275,.002);
+      near(ratio,1,.0001);
+    });
+  }
+  assert.throws(()=>buildSpineLoft({...tightBend,loftDegree:2,volumeCheck:'off'},cad),
+    e=>e.code==='GEOMETRY_INVALID'&&e.report?.diagnostics?.phase==='spine-coverage');
+});
+
+test('curve edits and V4 preserve actual rolled widths and depths without changing the station budget',async()=>{
+  const pointsMm=[[0,0,0],[1,.2,0],[6,1.2,0],[12,3.7,0],[21,7.5,0],[31,9.8,0],[42,11,0]];
+  const p={...tightBend,spine:{kind:'bspline',pointsMm},widthLaw:2,depthLaw:1,rollLawDeg:13};
+  const doc={version:4,documentId:'spine-history',imports:{},binaryAssets:{},
+    features:[{op:'curveSweep',name:'Sweep',id:'s',refs:[],params:p}]};
+  const k=new CadKernel(oc),cold=new CadKernel(oc);
+  async function inspect(kernel,document,width,depth,pipe){
+    await kernel.rebuild(document,{headless:true});
+    const s=kernel.activeShape('s'),r=s.loftReport;
+    assert.equal(r.diagnostics.spineCovered,true);
+    assert.equal(r.diagnostics.construction==='spine-pipe',pipe);
+    assert.equal(r.spineFrames.length,9);
+    const {centerMm:center,normal:n,widthDirection:w}=r.spineFrames[4];
+    const d=n.map((_,i)=>n[(i+1)%3]*w[(i+2)%3]-n[(i+2)%3]*w[(i+1)%3]);
+    for(const [axis,size] of [[w,width],[d,depth]]){
+      const [lo,hi]=materialInterval(s,center,axis,4);
+      near(lo,-size/2,.001);near(hi,size/2,.001);
+    }
+    return cad.measureVolume(s);
+  }
+  try{
+    await inspect(k,doc,2,1,true);
+    const edited=structuredClone(doc);
+    Object.assign(edited.features[0].params,{widthLaw:law([[0,2],[.5,2.2],[1,2]]),
+      depthLaw:law([[0,1],[.5,.85],[1,1]]),rollLawDeg:law([[0,12],[.5,23],[1,8]])});
+    const volume=await inspect(k,edited,2.2,.85,false);
+    const opened=await decodeProject(encodeProjectV4(edited));validateProject(opened);
+    near(await inspect(cold,opened,2.2,.85,false),volume,.00001);
+  }finally{k.dispose();cold.dispose();}
+});
+
+test('only supported oriented elliptical splines select the pipe builder',()=>{
+  assert.ok(usesSpinePipe(tightBend));
+  for(const options of [{loftDegree:2},{autoAlign:true},{rollMode:'incremental',rollLawDeg:5},
+      {widthLaw:law([[0,1],[1,2]])},{rollLawDeg:law([[0,0],[1,22]])}]){
+    assert.ok(checksSpineCoverage({...tightBend,...options}));
+    assert.ok(!usesSpinePipe({...tightBend,...options}));
+  }
+  for(const options of [{stations:{count:9}},{stations:{count:9,distribution:'curvature'}},
+      {spine:polyline(6)},{endCap:{kind:'round',lengthMm:2}},{depthLaw:law([[0,1],[1,0]])},
+      {profileLaw:[[0,{kind:'ellipse'}],[1,{kind:'superellipse'}]]}]){
+    assert.ok(!checksSpineCoverage({...tightBend,...options}));
   }
 });

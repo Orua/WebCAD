@@ -1,6 +1,7 @@
 import {buildSectionCurveLoft} from './section-curve-loft.js';
 import {spineLawKnots} from './spine-law-sampling.js';
 import {sampleSplineByLength} from './arc-length.js';
+import {checksSpineCoverage,usesSpinePipe} from './spine-pipe-policy.js';
 
 const norm=v=>Math.hypot(...v), dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -154,7 +155,8 @@ export function buildSpineLoft(params,cad){
  // Native compatibility can reorder twisting ellipses or fail during Build.
  const orderedEllipses=arc&&(params.profileLaw===undefined||params.profileLaw.every(([,p])=>p.kind==='ellipse'));
  const autoAlign=orderedEllipses&&params.autoAlign===undefined?false:params.autoAlign;
- const result=buildSectionCurveLoft({...params,...tipCaps,pathType:'sections',stations,autoAlign},cad);
+ const rail=checksSpineCoverage(params)?{edge:spineEdge,lengthMm:arc.totalLengthMm,pipe:usesSpinePipe(params)}:null;
+ const result=buildSectionCurveLoft({...params,...tipCaps,pathType:'sections',stations,autoAlign},cad,rail);
  result.loftReport={...result.loftReport,
   spineFrames:stations.map((s,i)=>({i,t:s.t,...(arc?{distanceMm:s.t*arc.totalLengthMm}:{}),
    centerMm:s.centerMm,widthMm:s.widthMm,depthMm:s.depthMm,normal:s.normal,widthDirection:s.widthDirection})),

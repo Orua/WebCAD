@@ -1,5 +1,6 @@
 // Ordered, orientation-aware solid lofts. All generated profiles use a stable
 // cyclic correspondence so OpenCascade cannot silently rotate a section seam.
+import {ownNativeBoolean} from './modeling/io/native-boolean-lifetime.js';
 const dispose=v=>{try{v?.delete?.()}catch{}};
 const point=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
 const norm=v=>Math.hypot(...v);
@@ -119,7 +120,27 @@ export function loftEnvelopeWarning(envelope,bounds,degree){
  if(!(worst>toleranceMm))return null;
  return {code:'LOFT_ENVELOPE_EXCEEDED',degree,overshootMm,maxOvershootMm:worst,toleranceMm,stationEnvelope:envelope,resultBounds:{min:bMin,max:bMax},suggestion:degree>2?'loftDegree:2 通常可去掉截面之间的外鼓；或在外鼓处加密截面。':'在外鼓处加密截面或检查截面顺序。'};
 }
-export function buildSectionCurveLoft(params,cad){
+// A point-to-boundary distance does not tell whether the point is inside.
+// Subtract the finished solid from the fitted rail; any remaining span is
+// missing material, independently of the optional volume/envelope warnings.
+function checkSpineCoverage(edge,solid,cad,hold){
+ const oc=cad.getOC();
+ const paths=hold(new oc.NCollection_List_TopoDS_Shape()),bodies=hold(new oc.NCollection_List_TopoDS_Shape());
+ paths.Append(edge.wrapped);bodies.Append(solid.wrapped);
+ const outside=ownNativeBoolean(new oc.BRepAlgoAPI_Cut(),hold);
+ outside.SetArguments(paths);outside.SetTools(bodies);
+ outside.SetNonDestructive(true);outside.SetRunParallel(false);outside.SetToFillHistory(false);
+ outside.Build();
+ if(!outside.IsDone()||outside.HasErrors())fail('GEOMETRY_INVALID','无法核对脊线在成品中的覆盖，请检查脊线和截面。');
+ const rest=hold(outside.Shape());
+ if(rest.IsNull())fail('GEOMETRY_INVALID','脊线覆盖检查未返回结果。');
+ for(const raw of cad.iterTopo(rest,'edge')){
+  hold(raw);
+  fail('GEOMETRY_INVALID','成品在站间偏离脊线，未生成实体。请检查脊线的折返，增加站数或调整放样次数。');
+ }
+}
+export function buildSectionCurveLoft(params,cad,rail=null){
+ const pipe=rail?.pipe===true;
  let stations=params.stations;
  if(!Array.isArray(stations)||stations.length<2||stations.length>64)throw new Error('多截面模式需要 2–64 个有序截面');
  if(params.closed===true)throw Object.assign(new Error('多截面模式不支持 closed:true。开放 stations 可以提交。近似闭环请让首尾截面重合且 closed:false（伪闭）。恒径闭环用 segments；开放变径用 spine；闭合变径可将两个开放 sections 求并，再实测接头。'),{code:'PARAM_SCHEMA_INVALID',path:'params.closed'});
@@ -132,7 +153,9 @@ export function buildSectionCurveLoft(params,cad){
  const prepared=stations.map((s,i)=>{
   if(!point(s.centerMm)||!point(s.normal)||!point(s.widthDirection))throw new Error(`截面 ${i} 的中心、法向及料宽方向必须是有限 XYZ`);
   if(!(Number.isFinite(s.widthMm)&&s.widthMm>0&&Number.isFinite(s.depthMm)&&s.depthMm>0))throw new Error(`截面 ${i} 的宽深必须为正`);
-  let normal=unit(s.normal);const directionSign=priorNormal&&dot(normal,priorNormal)<0?-1:1;if(directionSign<0)normal=normal.map(v=>-v);priorNormal=normal;
+  // A fitted rail defines *oriented* tangents. Adjacent tangents may turn
+  // through more than 90 degrees without the profile actually reversing.
+  let normal=unit(s.normal);const directionSign=!pipe&&priorNormal&&dot(normal,priorNormal)<0?-1:1;if(directionSign<0)normal=normal.map(v=>-v);priorNormal=normal;
   const raw=unit(s.widthDirection),cos=dot(normal,raw),correction=Math.asin(Math.min(1,Math.abs(cos)))*180/Math.PI;
   if(correction>5)throw new Error(`截面 ${i} 法向与料宽方向偏差 ${correction.toFixed(3)}°，超过 5°`);
   const widthDirection=unit(raw.map((v,j)=>v-cos*normal[j]));if(correction>1e-6)orthogonalizedStations.push({i,correctionDeg:correction});
@@ -160,8 +183,22 @@ export function buildSectionCurveLoft(params,cad){
   diagnostics.correspondence=orderedProfiles?'ordered-parametric-vertices':nativeCompatibility?'native-compatibility':'explicit-order';
   diagnostics.profileEdgeCounts=edgeCounts;diagnostics.nativeCompatibility=nativeCompatibility;
   mark('builder');
-  const builder=hold(new (cad.getOC().BRepOffsetAPI_ThruSections)(true,false,1e-6));builder.SetMaxDegree(degree);
-  if(typeof builder.CheckCompatibility==='function')builder.CheckCompatibility(nativeCompatibility);
+  const oc=cad.getOC();
+  let builder;
+  if(pipe){
+   // Build against the same fitted edge that supplied the arc-length
+   // stations. The solver can refine its spline spans, never the stations.
+   diagnostics.construction='spine-pipe';
+   const path=hold(cad.assembleWire([rail.edge]));
+   builder=hold(new oc.BRepOffsetAPI_MakePipeShell(path.wrapped));
+   builder.SetMode(false);
+   builder.SetMaxSegments(256);
+   builder.SetTolerance(1e-6,1e-6,1e-5);
+  }else{
+   builder=hold(new oc.BRepOffsetAPI_ThruSections(true,false,1e-6));
+   if(typeof builder.CheckCompatibility==='function')builder.CheckCompatibility(nativeCompatibility);
+  }
+  builder.SetMaxDegree(degree);
   const addPoint=(side)=>{
     const source=side==='start'?stations[0]:stations.at(-1),cap=capShape(params[`${side}Cap`]);
     const sign=side==='start'?-1:1,roundLength=cap.kind==='round'?cap.lengthMm:0,step=roundLength||Math.max(1e-4,Math.hypot(...stations.at(side==='start'?1:-2).centerMm.map((v,i)=>v-source.centerMm[i]))*.5);
@@ -173,7 +210,7 @@ export function buildSectionCurveLoft(params,cad){
   mark('start-cap');
   if(['point','round'].includes(capShape(params.startCap).kind))addPoint('start');
   mark('add-wires');
-  wires.forEach(w=>builder.AddWire(w.wrapped));
+  wires.forEach(w=>pipe?builder.Add(w.wrapped,false,false):builder.AddWire(w.wrapped));
   mark('end-cap');
   if(['point','round'].includes(capShape(params.endCap).kind))addPoint('end');
   mark('build');builder.Build();diagnostics.buildElapsedMs=performance.now()-phaseStarted;
@@ -186,6 +223,12 @@ export function buildSectionCurveLoft(params,cad){
    const reason=String(status).endsWith('_ProfilesInconsistent')?'截面顶点或边的对应关系不一致':String(status).endsWith('_NotSameTopology')?'截面开闭或拓扑类型不一致':String(status).endsWith('_WrongUsage')?'点截面的使用顺序不满足内核要求':null;
    fail('LOFT_BUILD_FAILED',`多截面放样构造未完成${reason?`：${reason}`:''}；原模型保持。${status!==undefined?`内核状态：${status}。`:'内核未提供可读状态。'}具体截面位置尚未确认。`);
   }
+  if(pipe){
+   diagnostics.pipeErrorMm=builder.ErrorOnSurface();
+   if(!Number.isFinite(diagnostics.pipeErrorMm)||diagnostics.pipeErrorMm<0||diagnostics.pipeErrorMm>(params.tolerance??.01))
+    fail('LOFT_BUILD_FAILED','脊线扫掠拟合误差超过公差，原模型保持。');
+   if(!builder.MakeSolid())fail('LOFT_BUILD_FAILED','脊线扫掠无法生成封闭实体，原模型保持。');
+  }
   mark('shape');const raw=hold(builder.Shape());
   if(raw.IsNull())fail('LOFT_SHAPE_EMPTY','放样构造返回空形状；原模型保持。');
   result=cad.cast(raw);
@@ -193,14 +236,32 @@ export function buildSectionCurveLoft(params,cad){
   const analyzer=hold(new (cad.getOC().BRepCheck_Analyzer)(result.wrapped,true,false,false));if(!analyzer.IsValid())throw new Error('多截面放样拓扑无效，请检查截面顺序、自交及宽深');
   diagnostics.valid=true;mark('solids');
   const solids=result.solids;let volume;try{diagnostics.solidCount=solids.length;if(solids.length!==1)throw new Error('多截面放样须得到一个实体');mark('volume');volume=cad.measureVolume(result);diagnostics.volumeMm3=volume;if(!Number.isFinite(volume)||volume<=1e-9)throw new Error('多截面放样须得到一个正体积实体');}finally{solids.forEach(dispose)}
+  if(rail){
+   mark('spine-coverage');
+   checkSpineCoverage(rail.edge,result,cad,hold);
+   diagnostics.spineCovered=true;
+  }
   mark('volume-estimate');
-  let estimate=0;for(let i=0;i<resolved.length-1;i++){const a=sampled[i],b=sampled[i+1],dist=Math.hypot(...resolved[i+1].centerMm.map((v,j)=>v-resolved[i].centerMm[j]));const tangent=unit(resolved[i+1].centerMm.map((v,j)=>v-resolved[i].centerMm[j]));const projected=Math.abs(dot(tangent,unit(resolved[i].normal.map((v,j)=>v+resolved[i+1].normal[j]))));estimate+=(areaOf(a)+areaOf(b))/2*dist*Math.max(projected,.05);}
+  let estimate=0;
+  for(let i=0;i<resolved.length-1;i++){
+   const a=resolved[i],b=resolved[i+1];
+   if(pipe){
+    // The chord underestimates sharp bends. Here t is a fraction of the
+    // measured arc length and the two section areas are analytic.
+    estimate+=Math.PI/8*(a.widthMm*a.depthMm+b.widthMm*b.depthMm)*rail.lengthMm*(b.t-a.t);
+   }else{
+    const delta=b.centerMm.map((v,j)=>v-a.centerMm[j]);
+    const projected=Math.abs(dot(unit(delta),unit(a.normal.map((v,j)=>v+b.normal[j]))));
+    estimate+=(areaOf(sampled[i])+areaOf(sampled[i+1]))/2*norm(delta)*Math.max(projected,.05);
+   }
+  }
   const ratio=estimate>1e-12?volume/estimate:null;let suspectStations=[];
   if(resolved.length>2){const turns=resolved.slice(1,-1).map((s,j)=>{const a=unit(resolved[j+1].centerMm.map((v,k)=>v-resolved[j].centerMm[k])),b=unit(resolved[j+2].centerMm.map((v,k)=>v-resolved[j+1].centerMm[k]));return {i:j+1,angleDeg:Math.acos(Math.max(-1,Math.min(1,dot(a,b))))*180/Math.PI};}).sort((a,b)=>b.angleDeg-a.angleDeg);suspectStations=turns.slice(0,3).filter(x=>x.angleDeg>0).map(x=>x.i);}
   const mismatch=ratio!==null&&(ratio<.85||ratio>1.15),report={volumeMm3:volume,estimatedVolumeMm3:estimate,ratio,suspectStations,stationsResolved:resolved.map((s,i)=>({i,startAngleDeg:s.startAngleDeg,directionSign:s.directionSign,profileKind:s.profile?.kind??'ellipse',profileSampleCount:sampled[i].length,preservesPolylineVertices:s.profile?.kind==='spline'&&s.profile.interpolation==='polyline'})),orthogonalizedStations,autoAlign:params.autoAlign!==false,warning:resolved.length>=32?{code:'LOFT_COMPLEXITY',stationCount:resolved.length,degree}:null};
   if(mismatch){report.warning={code:'LOFT_VOLUME_MISMATCH',ratio,estimatedVolumeMm3:estimate,volumeMm3:volume,suspectStations};if((params.volumeCheck??'warn')==='error')fail('LOFT_VOLUME_MISMATCH',`放样体积与截面估算不一致（ratio=${ratio.toFixed(3)}）`,report);}
   if(params.volumeCheck==='off')report.warning=null;
   mark('envelope');try{const box=hold(result.boundingBox);report.envelopeWarning=loftEnvelopeWarning(stationEnvelope(resolved,sampled,capPoints),box.bounds,degree);}catch{report.envelopeWarning=null;report.envelopeCheck='unavailable';}
+  if(pipe&&report.envelopeWarning)report.envelopeWarning.suggestion='参考脊线本身也可能超出离散截面的包络。请检查拟合路径在站间的走势。';
   mark('complete');report.diagnostics={...diagnostics,phase:'complete',elapsedMs:performance.now()-started};
   result.loftReport=report;const complete=result;result=null;return complete;
  }catch(error){

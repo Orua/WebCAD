@@ -1,4 +1,5 @@
 import {binaryHash} from './contracts/operation-schema.js';
+import {checksSpineCoverage,usesSpinePipe} from './spine-pipe-policy.js';
 const REPORTS=['detailReport','resizeReport','alignmentReport','ellipsoidReport','loftReport','pathPatternReport','threadReport','projectedGrooveReport','guidedLoftReport','variationReport','booleanReport','blendRadiusReport','radiusSearchReport','sourceFreeJunctionReport','sourceJunctionReport','subdApproximation','chainReport','workbenchReport','freeformReport','surfaceFairingReport','surfaceSculptReport','surfaceFillReport','warnings'];
 const TOPOLOGY=new Set(['edgeId','edgeIds','faceId','faceIds','entryFaceId','fromFaceId','toFaceId','resolvedEdgeIds','resolvedFaceIds','limitingEdgeIds','selectedEdgeIds','selectedFaceIds']);
 const digest=reports=>binaryHash(new TextEncoder().encode(JSON.stringify(reports)));
@@ -22,7 +23,11 @@ export function restoreCheckpointReports(shape,bundle){
 
 // A bare BRep cannot recover the measured deviations to the original
 // samples or guides. Only the explicit new modes require these witnesses.
-export function hasSurfaceSolveReport({op,params:p},{freeformReport:r}){
+export function hasSurfaceSolveReport({op,params:p},{freeformReport:r,loftReport}){
+ if(op==='curveSweep'&&checksSpineCoverage(p)){
+  const d=loftReport?.diagnostics;
+  return d?.spineCovered===true && (!usesSpinePipe(p)||d.construction==='spine-pipe');
+ }
  if(op==='fittedSurface'&&['parameterCubic','fairCubic','uniformCubic'].includes(p.interpolation))
   return r?.kind===op&&r.interpolation===p.interpolation&&Number.isFinite(r.maxCorrespondenceErrorMm)
     &&r.regularity?.method==='tensor-jacobian-v1';
