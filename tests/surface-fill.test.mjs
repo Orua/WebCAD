@@ -69,10 +69,48 @@ test('an exact guide and a selected edge endpoint both constrain the patch',() =
     expectValid(face,cad.Face);
     assert.equal(face.surfaceFillReport.guideCount,1);
     assert.ok(face.surfaceFillReport.guideDeviationMm<0.01);
+    assert.equal(face.surfaceFillReport.initialGuideDeviationMm,undefined);
     assert.ok(face.surfaceFillReport.pointDeviationMm<0.01);
     assert.throws(()=>buildSurfaceFill([ridge],{...params,points:[{...vertex,nearMm:[1,1,1]}]},cad),
       {code:'SURFACE_FILL_REFERENCE'});
   } finally {face.delete();ridge.delete();}
+});
+
+test('guide deviations between the original stations trigger a tighter fit before normal thickening',()=>{
+  const guide=[[-7,-.5,.4],[0,0,1.65],[8,.65,.38]];
+  const params={
+    boundary:{kind:'points',curve:'smooth',points:[[-10,-5,0],[-2,-7,0],[8,-6,0],[12,0,0],[7,7,0],[-3,8,0],[-11,3,0]]},
+    points:[{refIndex:0,edgeId:0,nearMm:guide[0]},[.6,-2.3,1.2]],
+    guideEdges:[{refIndex:0,edgeId:0}],toleranceMm:.01,output:{kind:'surface'},
+  };
+  const [hold,release]=cad.localGC();
+  try {
+    const ridge=hold(cad.makeThreePointArc(...guide));
+    const face=hold(buildSurfaceFill([ridge],params,cad));
+    const solid=hold(buildSurfaceFill([ridge],{...params,output:{kind:'thickened',thicknessMm:-.68}},cad));
+    expectValid(face,cad.Face);
+    expectValid(solid,cad.Solid);
+    for(const {surfaceFillReport:r} of [face,solid]){
+      assert.ok(r.initialGuideDeviationMm>.014);
+      assert.ok(r.guideCheckSamples>25);
+      assert.ok(r.guideDeviationMm<=params.toleranceMm);
+    }
+    const query=hold(new cad.DistanceQuery(face));
+    for(let i=0;i<=256;i++){
+      const point=hold(ridge.pointAt(i/256)),vertex=hold(cad.makeVertex(point.toTuple()));
+      assert.ok(query.distanceTo(vertex)<=params.toleranceMm,'guide sample '+i);
+    }
+    for (const [u,v] of [[.36,.45],[.48,.53],[.61,.58],[.71,.51]]) {
+      const p=hold(face.pointOnSurface(u,v)).toTuple(),n=hold(face.normalAt(p)).toTuple();
+      const normal=hold(cad.makeLine(p.map((x,i)=>x-2*n[i]),p.map((x,i)=>x+2*n[i])));
+      const edges=hold(solid.intersect(normal)).edges.map(hold);
+      assert.equal(edges.length,1);
+      assert.ok(Math.abs(edges[0].length-.68)<1e-4);
+    }
+    // A surface extension outside the trim cannot satisfy the guide.
+    const outside=hold(cad.makeThreePointArc(guide[0],guide[1],[14,.65,.38]));
+    assert.throws(()=>buildSurfaceFill([outside],params,cad),{code:'SURFACE_FILL_TOLERANCE'});
+  } finally {release();}
 });
 
 test('a selected G2 seam matches actual surface derivatives and an open boundary is rejected',() => {

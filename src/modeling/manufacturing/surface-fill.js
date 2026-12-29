@@ -70,6 +70,50 @@ function maxDistance(points, shape, cad) {
   } finally {query.delete();}
 }
 
+// Distance to a trimmed face is 1-Lipschitz in world space. At a point
+// with gap d, OCCT's edge resolution for (limit - d) gives us a parameter
+// neighbourhood that is still within tolerance. Bisect only uncovered
+// intervals. A fixed set of stations can miss a peak between samples.
+function checkGuideEdges(guides, face, toleranceMm, cad, oc) {
+  const query = new cad.DistanceQuery(face), p = new oc.gp_Pnt();
+  let peak = 0, samples = 0;
+  try {
+    for (const edge of guides) {
+      const curve = new oc.BRepAdaptor_Curve(edge.wrapped);
+      try {
+        const first = curve.FirstParameter(), span = curve.LastParameter()-first;
+        function probe(t) {
+          if (++samples>32768) fail('SURFACE_FILL_TOLERANCE','未能在检查预算内确认导向边全程满足公差，请拆分曲面。');
+          curve.D0(t,p);
+          const vertex = cad.makeVertex(coordinates(p));
+          let gap;
+          try {gap=query.distanceTo(vertex);}
+          finally {vertex.delete();}
+          if (!Number.isFinite(gap)) fail('SURFACE_FILL_TOLERANCE','无法核实导向边到成品面的距离。');
+          peak = Math.max(peak,gap);
+          const radius = gap<toleranceMm?curve.Resolution(toleranceMm-gap):0;
+          if (!Number.isFinite(radius) || radius<0) fail('SURFACE_FILL_TOLERANCE','无法确定导向边的参数分辨率。');
+          return {t,radius};
+        }
+        // Include the original stations and their midpoints first. This
+        // catches large excursions before spending the refinement budget.
+        const stations = Array.from({length:25},(_,i)=>probe(first+span*i/24));
+        const pending = stations.slice(1).map((b,i)=>[stations[i],b]);
+        while (pending.length && peak<=toleranceMm) {
+          const [a,b] = pending.pop();
+          if (a.radius+b.radius>=b.t-a.t) continue;
+          const t = (a.t+a.radius+b.t-b.radius)/2;
+          if (!(a.t<t && t<b.t)) fail('SURFACE_FILL_TOLERANCE','导向误差接近公差极限，无法确认全段满足要求。');
+          const m = probe(t);
+          pending.push([a,m],[m,b]);
+        }
+        if (peak>toleranceMm) break;
+      } finally {curve.delete();}
+    }
+    return {peak,samples};
+  } finally {p.delete();query.delete();}
+}
+
 function measureSeams(ordered, face, oc, toleranceMm, hold) {
   const seams = ordered.filter(item => item.support);
   let angleRad = 0, curvatureError = 0;
@@ -204,12 +248,11 @@ export function buildSurfaceFill(sources, params, cad, {endpointTolerance=JOIN_M
     // constraint order (0, 1, 2). GeomAbs_C1 is the binding's value for 2.
     const orders = {G0:order.GeomAbs_C0,G1:order.GeomAbs_G1,G2:order.GeomAbs_C1};
     const degree = ordered.some(item => item.kind==='G2') ? 4 : 3;
-    const samples = ordered.length===1 ? 36 : 16;
+    let samples = ordered.length===1 ? 36 : 16;
     const sourceWire = hold(cad.assembleWire(ordered.map(item => item.edge)));
     let solverDeviationMm=0;
-    if(ellipse){
-      face=cad.makeFace(sourceWire);
-    }else{
+    function fit() {
+      if (ellipse) return cad.makeFace(sourceWire);
       const builder = hold(new oc.BRepOffsetAPI_MakeFilling(
         degree,samples,3,false,1e-5,toleranceMm/4,ANGLE_RAD,CURVATURE_PER_MM,8,12,
       ));
@@ -221,12 +264,25 @@ export function buildSurfaceFill(sources, params, cad, {endpointTolerance=JOIN_M
       points.forEach(point => builder.Add(hold(new oc.gp_Pnt(...point))));
       builder.Build(hold(new oc.Message_ProgressRange()));
       if (!builder.IsDone()) fail('SURFACE_FILL_SOLVER','无法在这些约束下生成曲面，请检查边界形状和导向位置。');
-      face=cad.cast(builder.Shape());
       solverDeviationMm=builder.G0Error();
+      return cad.cast(builder.Shape());
     }
-    const check = hold(new oc.BRepCheck_Analyzer(face.wrapped,true,false,false));
-    if (!(face instanceof cad.Face) || !check.IsValid() || !(cad.measureArea(face)>1e-8)) {
-      fail('SURFACE_FILL_SOLVER','约束生成的面无效，请检查边界是否交叉或有过急的起伏。');
+    let guideCheck, initialGuideDeviationMm;
+    for (let pass=0;pass<2;pass++) {
+      face = fit();
+      const check = hold(new oc.BRepCheck_Analyzer(face.wrapped,true,false,false));
+      if (!(face instanceof cad.Face) || !check.IsValid() || !(cad.measureArea(face)>1e-8)) {
+        fail('SURFACE_FILL_SOLVER','约束生成的面无效，请检查边界是否交叉或有过急的起伏。');
+      }
+      if (!guides.length) break;
+      guideCheck = checkGuideEdges(guides,face,toleranceMm,cad,oc);
+      if (guideCheck.peak<=toleranceMm || pass===1) break;
+      // Refine the original filling constraints once. Keep the requested
+      // tolerance and validate the replacement face before any thickening.
+      initialGuideDeviationMm = guideCheck.peak;
+      face.delete();
+      face = null;
+      samples *= 2;
     }
     const trim = hold(new cad.Wire(oc.BRepTools.OuterWire(face.wrapped)));
     const trimEdges = trim.edges.map(hold);
@@ -236,7 +292,7 @@ export function buildSurfaceFill(sources, params, cad, {endpointTolerance=JOIN_M
       maxDistance(curvePoints(trimEdges),sourceWire,cad),
     );
     const pointDeviationMm = maxDistance(points,face,cad);
-    const guideDeviationMm = maxDistance(curvePoints(guides),face,cad);
+    const guideDeviationMm = guideCheck?.peak ?? 0;
     const {angleRad,curvatureError} = measureSeams(ordered,face,oc,toleranceMm,hold);
     const deviation = Math.max(boundaryDeviationMm,pointDeviationMm,guideDeviationMm,solverDeviationMm);
     if (!Number.isFinite(deviation) || deviation>toleranceMm) {
@@ -256,6 +312,8 @@ export function buildSurfaceFill(sources, params, cad, {endpointTolerance=JOIN_M
       g1EdgeCount:ordered.filter(c => c.kind==='G1').length,
       g2EdgeCount:ordered.filter(c => c.kind==='G2').length,
       toleranceMm, boundaryDeviationMm, pointDeviationMm, guideDeviationMm, solverDeviationMm,
+      ...(guideCheck?{guideCheckSamples:guideCheck.samples,fitSamplesPerCurve:samples}:{}),
+      ...(initialGuideDeviationMm!==undefined?{initialGuideDeviationMm}:{}),
       maxNormalAngleDeg:angleRad*180/Math.PI, curvatureErrorPerMm:curvatureError,
       output:output.kind, ...(solid?{thicknessMm:output.thicknessMm}:{}),
     };
