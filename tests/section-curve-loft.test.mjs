@@ -53,6 +53,25 @@ function cutSize(shape,x){
     return [max[1]-min[1],max[2]-min[2]];
   }finally{bounds.delete();cut.delete();}
 }
+test('periodic loft volume is checked against the interpolated section, not its fit polygon',()=>{
+  for(const profile of [
+    {...diamond,interpolation:'polyline'},
+    {...diamond,interpolation:'periodicSpline'},
+    {...diamond,interpolation:'periodicSpline',coordinateMode:'normalized'}
+  ]){
+    const shape=buildSectionCurveLoft({stations:axial(profile),loftDegree:2,volumeCheck:'error'},cad);
+    const faces=shape.faces;
+    try{
+      const ends=faces.filter(f=>f.geomType==='PLANE');
+      assert.equal(ends.length,2);
+      const {estimatedVolumeMm3,volumeMm3,ratio,warning}=shape.loftReport;
+      for(const end of ends)assert.ok(Math.abs(cad.measureArea(end)*40-estimatedVolumeMm3)<.002);
+      if(!profile.coordinateMode)assert.ok(Math.abs(volumeMm3-(profile.interpolation==='polyline'?160:256))<1e-5);
+      assert.ok(Math.abs(ratio-1)<1e-6);
+      assert.equal(warning,null);
+    }finally{faces.forEach(f=>f.delete());shape.delete();}
+  }
+});
 test('both round ends scale literal and normalized sections exactly once',()=>{
   const round={kind:'round',lengthMm:8};
   for(const profile of [

@@ -1,6 +1,8 @@
 // Ordered, orientation-aware solid lofts. All generated profiles use a stable
 // cyclic correspondence so OpenCascade cannot silently rotate a section seam.
 import {ownNativeBoolean} from './modeling/io/native-boolean-lifetime.js';
+import {integratedArea} from './modeling/surface-area.js';
+import {measureSignedVolume} from './signed-volume.js';
 const dispose=v=>{try{v?.delete?.()}catch{}};
 const point=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
 const norm=v=>Math.hypot(...v);
@@ -87,6 +89,15 @@ function resampleClosed(points,count){
  return Array.from({length:count},(_,i)=>{let target=total*i/count,j=0;while(target>lengths[j])target-=lengths[j++];const a=pts[j],b=pts[(j+1)%pts.length],f=target/lengths[j];return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];});
 }
 function areaOf(points){let a=0;for(let i=0;i<points.length;i++){const p=points[i],q=points[(i+1)%points.length];a+=p[0]*q[1]-q[0]*p[1];}return Math.abs(a)/2;}
+const isPeriodic=s=>s.profile?.kind==='spline'&&s.profile.interpolation==='periodicSpline';
+function sectionArea(station,wire,samples,cad){
+ if(!isPeriodic(station))return areaOf(samples);
+ // Interpolation points define a periodic curve, not its polygonal boundary.
+ // Integrate the actual station wire after normalization and cap scaling.
+ const face=cad.makeFace(wire);
+ try{return integratedArea(face,cad.getOC(),true);}
+ finally{dispose(face);}
+}
 function makeWire(station,points,cad,held){
  const plane=held(new cad.Plane(station.centerMm,station.widthDirection,station.normal));
  const pen=held(cad.draw(points[0]));for(let i=1;i<points.length;i++)pen.lineTo(points[i]);
@@ -181,7 +192,7 @@ export function buildSectionCurveLoft(params,cad,rail=null){
  try{
   const sampled=resolved.map(s=>profilePoints(s));
   mark('wires');
-  const wires=resolved.map((s,i)=>(s.profile?.kind??'ellipse')==='ellipse'?makeEllipseWire(s,cad,hold):s.profile?.kind==='spline'&&s.profile.interpolation==='periodicSpline'?makePeriodicWire(s,cad,hold):makeWire(s,sampled[i],cad,hold));
+  const wires=resolved.map((s,i)=>(s.profile?.kind??'ellipse')==='ellipse'?makeEllipseWire(s,cad,hold):isPeriodic(s)?makePeriodicWire(s,cad,hold):makeWire(s,sampled[i],cad,hold));
   // These generated profiles already share the same angular vertex order.
   // Native compatibility remaps/splits their vertices and can destroy that
   // correspondence as aspect ratios change. Keep it only for other profiles.
@@ -244,13 +255,21 @@ export function buildSectionCurveLoft(params,cad,rail=null){
   mark('validity');
   const analyzer=hold(new (cad.getOC().BRepCheck_Analyzer)(result.wrapped,true,false,false));if(!analyzer.IsValid())throw new Error('多截面放样拓扑无效，请检查截面顺序、自交及宽深');
   diagnostics.valid=true;mark('solids');
-  const solids=result.solids;let volume;try{diagnostics.solidCount=solids.length;if(solids.length!==1)throw new Error('多截面放样须得到一个实体');mark('volume');volume=cad.measureVolume(result);diagnostics.volumeMm3=volume;if(!Number.isFinite(volume)||volume<=1e-9)throw new Error('多截面放样须得到一个正体积实体');}finally{solids.forEach(dispose)}
+  const solids=result.solids;let volume;
+  try{
+   diagnostics.solidCount=solids.length;if(solids.length!==1)throw new Error('多截面放样须得到一个实体');
+   mark('volume');
+   volume=resolved.some(isPeriodic)?measureSignedVolume(result,cad).volumeMm3:cad.measureVolume(result);
+   diagnostics.volumeMm3=volume;
+   if(!Number.isFinite(volume)||volume<=1e-9)throw new Error('多截面放样须得到一个正体积实体');
+  }finally{solids.forEach(dispose)}
   if(rail){
    mark('spine-coverage');
    checkSpineCoverage(rail.edge,result,cad,hold);
    diagnostics.spineCovered=true;
   }
   mark('volume-estimate');
+  const areas=resolved.map((s,i)=>sectionArea(s,wires[i],sampled[i],cad));
   let estimate=0;
   for(let i=0;i<resolved.length-1;i++){
    const a=resolved[i],b=resolved[i+1];
@@ -261,7 +280,7 @@ export function buildSectionCurveLoft(params,cad,rail=null){
    }else{
     const delta=b.centerMm.map((v,j)=>v-a.centerMm[j]);
     const projected=Math.abs(dot(unit(delta),unit(a.normal.map((v,j)=>v+b.normal[j]))));
-    estimate+=(areaOf(sampled[i])+areaOf(sampled[i+1]))/2*norm(delta)*Math.max(projected,.05);
+    estimate+=(areas[i]+areas[i+1])/2*norm(delta)*Math.max(projected,.05);
    }
   }
   const ratio=estimate>1e-12?volume/estimate:null;let suspectStations=[];
