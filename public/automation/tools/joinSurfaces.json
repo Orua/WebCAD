@@ -456,6 +456,7 @@
       "src/modeling/freeform/construction-specs.js",
       "src/modeling/freeform/face-curves.js",
       "src/modeling/freeform/shared-edge-bridge.js",
+      "src/modeling/surface-area.js",
       "src/modeling/freeform/exact-input.js"
     ]
   },
@@ -989,5 +990,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:759b517ac3f46b4ecf3cb3fae5e3a34df90a6ffc7874af42d95aab7a6438c7b6"
+  "docsHash": "sha256:20d7de6ba0fb9ce3568e1547d32a72aace8792b72974406f1b28f0729f792ab2"
 }

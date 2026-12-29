@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 2.2.0 · sha256:9d42e495c5ffe3ffdf57db975ac39a4f237bc51b11fa6c3a58cfad41a44ef12b
+API 2.2.0 · sha256:abb06fb9042dd8f7e35af97824b5246a4a18dd67046a808423fc88352a7cb536
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -62618,6 +62618,7 @@ workbench.invokeExtension: contextPolicy=revision
       "src/modeling/freeform/construction-specs.js",
       "src/modeling/freeform/face-curves.js",
       "src/modeling/freeform/shared-edge-bridge.js",
+      "src/modeling/surface-area.js",
       "src/modeling/freeform/exact-input.js"
     ]
   },
@@ -63151,7 +63152,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ef2088daf971555c48c2b7af22fe92e36a99bd12d1a130d9c4dd83fdfd5e99a9"
+  "docsHash": "sha256:aaa2959bd5d077b8bff539817fa60d9985f71293a0963f70391afa91499cecf5"
 }
 ```
 
@@ -72752,7 +72753,8 @@ workbench.invokeExtension: contextPolicy=revision
   "recipes": [],
   "testIds": [
     "tests/operation-registry.test.mjs",
-    "tests/curve-construction.test.mjs"
+    "tests/curve-construction.test.mjs",
+    "tests/freeform-editor-references.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -72976,6 +72978,7 @@ workbench.invokeExtension: contextPolicy=revision
     "sourcePaths": [
       "src/modeling/freeform/face-curves.js",
       "src/modeling/freeform/freeform-contracts.js",
+      "src/modeling/feature-references/sheet-support.js",
       "src/modeling/freeform/exact-input.js"
     ]
   },
@@ -73500,7 +73503,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:eeee5da29cadb48ee0adcd1dfabb666962d0b72de9c84f72b3e55df21a3c8884"
+  "docsHash": "sha256:b1848c7a890c858c6ea36a10ed20d956c3c3ae9100beb65195fe63d7dbb65070"
 }
 ```
 
@@ -74985,6 +74988,7 @@ workbench.invokeExtension: contextPolicy=revision
       "src/modeling/freeform/construction-specs.js",
       "src/modeling/freeform/face-curves.js",
       "src/modeling/freeform/shared-edge-bridge.js",
+      "src/modeling/surface-area.js",
       "src/modeling/freeform/exact-input.js"
     ]
   },
@@ -75518,7 +75522,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:759b517ac3f46b4ecf3cb3fae5e3a34df90a6ffc7874af42d95aab7a6438c7b6"
+  "docsHash": "sha256:20d7de6ba0fb9ce3568e1547d32a72aace8792b72974406f1b28f0729f792ab2"
 }
 ```
 

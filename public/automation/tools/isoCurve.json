@@ -246,7 +246,8 @@
   "recipes": [],
   "testIds": [
     "tests/operation-registry.test.mjs",
-    "tests/curve-construction.test.mjs"
+    "tests/curve-construction.test.mjs",
+    "tests/freeform-editor-references.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -470,6 +471,7 @@
     "sourcePaths": [
       "src/modeling/freeform/face-curves.js",
       "src/modeling/freeform/freeform-contracts.js",
+      "src/modeling/feature-references/sheet-support.js",
       "src/modeling/freeform/exact-input.js"
     ]
   },
@@ -994,5 +996,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:eeee5da29cadb48ee0adcd1dfabb666962d0b72de9c84f72b3e55df21a3c8884"
+  "docsHash": "sha256:b1848c7a890c858c6ea36a10ed20d956c3c3ae9100beb65195fe63d7dbb65070"
 }

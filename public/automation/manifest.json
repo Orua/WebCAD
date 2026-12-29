@@ -1,9 +1,9 @@
 {
   "version": "2.2.0",
-  "buildId": "8e22959c16cdb232863b75ef8bd81a8c132c9c15-src-9e6083bffa3b8e2d",
+  "buildId": "d99f42e17e38cd668e14a46bde7a1bc7a3dcb1ac-src-ddfea18cb320574b",
   "searchVersion": "2",
-  "catalogHash": "sha256:9d42e495c5ffe3ffdf57db975ac39a4f237bc51b11fa6c3a58cfad41a44ef12b",
-  "docsHash": "sha256:7fa95837f755dcf46768390af394dadf4bf9c46e0f60cb965fba1a9666936471",
+  "catalogHash": "sha256:abb06fb9042dd8f7e35af97824b5246a4a18dd67046a808423fc88352a7cb536",
+  "docsHash": "sha256:2fc06116b81479a20c2ca81320bade6f45ffcbb1554d3fe9072029464e3a142d",
   "apiMethods": [
     "inspectStages",
     "inspectMeshReconstruction",
@@ -417,7 +417,7 @@
       "label": "柱锥面展开",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:ef2088daf971555c48c2b7af22fe92e36a99bd12d1a130d9c4dd83fdfd5e99a9",
+      "docsHash": "sha256:aaa2959bd5d077b8bff539817fa60d9985f71293a0963f70391afa91499cecf5",
       "url": "tools/flattenFace.json"
     },
     {
@@ -516,7 +516,7 @@
       "label": "曲面等参线",
       "category": "reference",
       "version": "1.0.0",
-      "docsHash": "sha256:eeee5da29cadb48ee0adcd1dfabb666962d0b72de9c84f72b3e55df21a3c8884",
+      "docsHash": "sha256:b1848c7a890c858c6ea36a10ed20d956c3c3ae9100beb65195fe63d7dbb65070",
       "url": "tools/isoCurve.json"
     },
     {
@@ -534,7 +534,7 @@
       "label": "合并样条面",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:759b517ac3f46b4ecf3cb3fae5e3a34df90a6ffc7874af42d95aab7a6438c7b6",
+      "docsHash": "sha256:20d7de6ba0fb9ce3568e1547d32a72aace8792b72974406f1b28f0729f792ab2",
       "url": "tools/joinSurfaces.json"
     },
     {
