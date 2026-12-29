@@ -107,6 +107,30 @@ test('placed profile travels along saved +X to a fixed world plane', async () =>
   } finally { kernel.dispose(); }
 });
 
+test('equivalent remote plane anchors preserve both local thickness and material', async () => {
+  const kernel = new CadKernel(oc);
+  const vertices = [[0,0],[19,0],[19,11],[0,11]];
+  const rectangle = {...sketch, params:{
+    ...profile, entities:vertices.map((startMm,i)=>({...lines[i],startMm,endMm:vertices[(i+1)%4]})),
+    loops:[profile.loops[0]], regions:[{...profile.regions[0],holeLoopIds:[]}],
+  }};
+  const t = 2**54;
+  try {
+    // Every anchor lies on z = 5 + x/4 + y/2. The last two also exercise
+    // cancellation between large products when the normal is rescaled.
+    for (const [x,y,scale] of [[0,0,1],[2**32,0,1],[t,0,1],[2**53+2,0,-3],[t,-t/2,11]]) {
+      const planePoint = [x,y,x/4+y/2+5];
+      const planeNormal = [-.25*scale,-.5*scale,scale];
+      const result = await build(kernel,rectangle,extrude({planePoint,planeNormal}));
+      const body = result.bodies.find(item=>item.id==='solid');
+      assert.equal(body.solidCount,1);
+      close(body.volume,19*11*(5+9.5/4+5.5/2),1e-5);
+      close(kernel.inspectThickness({bodyId:'solid',point:[4,3,0],direction:[0,0,1]}).thicknessMm,7.5);
+    }
+    await rejectUnchanged(kernel,[rectangle,extrude({planePoint:[t,0,t/4-1],planeNormal:[-.25,-.5,1]})],/局部行程/);
+  } finally {kernel.dispose();}
+});
+
 async function rejectUnchanged(kernel, features, message) {
   const before = [...kernel.active.keys()].map(id => {
     const shape = kernel.activeShape(id);

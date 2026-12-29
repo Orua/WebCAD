@@ -5,6 +5,32 @@ const dispose = value => { try { value?.delete?.(); } catch {} };
 const fail = message => { throw Object.assign(new Error(message), { code: 'PROFILE_EXTRUDE_INVALID' }); };
 const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
 
+// A point on an infinite plane may be far outside the model. Subtracting
+// the profile center first loses local detail, and the large products in
+// n·point may also cancel. Sum both dot products in exact binary64 units
+// (2^-1074 per input); the common scale cancels in the ratio.
+function planeTravel(point, origin, normal, direction) {
+  const view = new DataView(new ArrayBuffer(8));
+  function units(x) {
+    if (!Number.isFinite(x)) fail('平面求交需要有限坐标与方向');
+    view.setFloat64(0, x);
+    const bits = view.getBigUint64(0), exponent = (bits >> 52n) & 2047n;
+    const leading = 1n << 52n, fraction = bits & (leading - 1n);
+    const value = exponent ? (leading + fraction) << (exponent - 1n) : fraction;
+    return x < 0 ? -value : value;
+  }
+  let offset = 0n, slope = 0n;
+  for (let i = 0; i < 3; i++) {
+    const n = units(normal[i]);
+    offset += n * (units(point[i]) - units(origin[i]));
+    slope += n * units(direction[i]);
+  }
+  if (!slope) fail('拉伸方向与目标平面平行，无法到达');
+  // Keep 80 fractional bits before rounding to Number, including at the
+  // minimum supported travel of 1e-7 mm. Range checks remain at the caller.
+  return Number((offset << 80n) / slope) / 2 ** 80;
+}
+
 // In the target frame the remaining travel is -Z / (n·d). Its extrema
 // occur on the trimming wires, including along curved edges between vertices.
 function obliqueDepth(faces, plane, cosine, cad) {
@@ -89,7 +115,7 @@ function buildIsolatedProfileExtrude(shapes, params, cad, savedPlaneNormal) {
       const denominator = dot(vector, planeNormal), cosine = Math.abs(denominator) / norm;
       if (!Number.isFinite(cosine) || cosine < 1e-6) fail('拉伸方向与目标平面平行或近似平行，无法到达');
       const outward = planeNormal.map(v => Math.sign(denominator) * v / norm);
-      distance = dot(at.map((value,i) => value-origin[i]), planeNormal) / denominator + allowance;
+      distance = planeTravel(at, origin, planeNormal, vector) + allowance;
       if (!Number.isFinite(distance) || distance <= 1e-7 || distance > 1e6) fail('目标平面与余量使拉伸方向无法到达有效正距离');
       if (Math.hypot(...outward.map((v,i) => v-vector[i])) > 1e-12) {
         // Anchor near the profile, even if the supplied world point is far away.
