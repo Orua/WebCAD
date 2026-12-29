@@ -13,7 +13,7 @@ const identity={point:v=>v,direction:v=>v};
 const patterns=new Set(['linearPattern','circularPattern','pathPattern']);
 const subtractive=new Set(['hole','cut','multiPocket','faceHole']);
 const carriers=new Set(['transform','copy','mirror','union',...subtractive]);
-export const isPatternSource=op=>patterns.has(op)||carriers.has(op)||op==='sketchProfile'||op==='profileExtrude';
+export const isPatternSource=op=>patterns.has(op)||carriers.has(op)||op==='box'||op==='sketchProfile'||op==='profileExtrude';
 
 // Only follow operations whose unchanged primitives can be checked against the
 // actual intermediate BReps. A union can carry a pattern on *either* side.
@@ -198,6 +198,17 @@ export function patternRoles(geometry,shape,cad,source,inputs,history){
       const keys=actual.map(describe=>describe&&JSON.stringify(describe(identity)));
       const present=new Map(),index=new Map();
       keys.forEach((key,i)=>present.set(key,present.has(key)?null:items[i]));
+      if(seed&&feature.op==='box'){
+        // The unplaced box has one material face for each signed normal.
+        // A height edit moves its cap; a radial transform moves the seed.
+        // At every transfer below still match the *actual* placed faces.
+        const normals=actual.map(describe=>describe?.(identity)?.[2]);
+        const ok=!feature.placement&&items.length===6&&items.every(e=>e.geomType==='PLANE')&&
+          new Set(normals.map(n=>JSON.stringify(n))).size===6;
+        const data={items,actual,roles:normals.map(n=>ok?contractHash(['box-plane',n]):undefined)};
+        memo.set(feature,data);
+        return data;
+      }
       if(seed&&feature.op==='profileExtrude'){
         const names=profileLineNames(feature,history,inputs,hold);
         const data={items,actual,roles:keys.map(key=>names.has(key)&&!present.get(key)?null:names.get(key))};
@@ -213,14 +224,15 @@ export function patternRoles(geometry,shape,cad,source,inputs,history){
         const base=inputs?.get(id),parent=history?.get(id);
         if(!base?.wrapped)return {items,actual,roles:keys.map(()=>null)};
         const patterned=patternLineage(parent,history);
-        const traceSeed=kind==='edges'&&(seed||feature.op==='pathPattern')&&
-          (parent?.op==='profileExtrude'||carriers.has(parent?.op)&&!subtractive.has(parent.op));
+        const rigid=carriers.has(parent?.op)&&!subtractive.has(parent.op);
+        const traceSeed=kind==='edges'?(seed||feature.op==='pathPattern')&&(parent?.op==='profileExtrude'||rigid):
+          !patterned&&(parent?.op==='box'||rigid);
         const prior=patterned||traceSeed?derive(parent,base,!patterned):null;
         const raw=prior?.items??base[kind].map(hold);
         const prototypes=prior?.actual??raw.map(item=>descriptor(item,cad));
         const allowMerge=!patterned&&kind==='edges'&&feature.op==='pathPattern'&&feature.params.outputMode==='fuse';
         prototypes.forEach((describe,j)=>{
-          if(!describe||(seed&&raw[j].geomType!=='LINE'))return;
+          if(!describe||(seed&&kind==='edges'&&raw[j].geomType!=='LINE'))return;
           // Undefined means an ordinary, unnamed seed primitive. Null marks a
           // conflict and must never be promoted back into a coordinate key.
           let primitive=prior?.roles[j];

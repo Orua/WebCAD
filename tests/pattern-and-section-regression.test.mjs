@@ -267,6 +267,25 @@ check('a path follows the named extruded line through a union and seed shift, bu
     valid(k,k.activeShape('end'));
   }
 });
+check('a unique exterior boss on a pattern carries its drill along the normal but cannot switch sources',async k=>{
+  const fs=[...linear(),f('boss','box',{width:2,depth:1.4,height:2}),
+    f('placed','transform',{x:2,y:2,z:5.9},['boss']),f('joint','union',{},['arr','placed']),
+    f('pre','transform',{z:0},['joint'])];
+  await commit(k,doc(fs));
+  const faceId=geom(k,'pre').faces.find(row=>Math.abs(row.center[2]-7.9)<1e-6).id;
+  const d=await commit(k,doc([...fs,f('drill','faceHole',{faceId,point:[3,2.7,7.9],radius:.32,depth:.6,followFace:true},['pre'])]));
+  const higher=await edit(k,d,rows=>rows.find(r=>r.id==='boss').params.height=2.8);
+  near(higher.features.at(-1).params.point[2],8.7);
+  const moved=await edit(k,higher,rows=>rows.find(r=>r.id==='pre').params.z=1.2);
+  near(moved.features.at(-1).params.point[2],9.9);
+  const original=k.activeShape('drill');
+  valid(k,original);
+  await assert.rejects(edit(k,moved,rows=>{
+    rows.find(r=>r.id==='boss').id='other';
+    rows.find(r=>r.id==='placed').refs=['other'];
+  }),{code:'STALE_REFERENCE'});
+  assert.equal(k.activeShape('drill'),original);
+});
 check('a repeated boss retains the selected top face on both groove and extrusion',async k=>{
   for(const op of ['faceGroove','faceExtrude']){
     const fs=linear(14,true);

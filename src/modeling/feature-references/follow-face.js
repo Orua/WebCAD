@@ -38,7 +38,8 @@ function faceBinding(feature, record) {
   const [binding] = record.bindings;
   const [anchor] = binding.selection.anchors;
   if (binding.path.length !== 1 || binding.path[0] !== 'faceId' ||
-      typeof anchor.role !== 'string' || !anchor.role.startsWith('plane:')) return null;
+      typeof anchor.role !== 'string' ||
+      !(anchor.role.startsWith('plane:')||followHole&&anchor.role.startsWith('pattern:'))) return null;
   return { sourceFeatureId, selection: binding.selection, anchor };
 }
 
@@ -48,6 +49,8 @@ function supportedPlane(geometry, id, role) {
   if (matches.length !== 1) return null;
   const [face] = matches;
   if (face.id !== id || face.type !== 'PLANE' || !face.extreme || !coordinates(face.center) || !coordinates(face.normal)) return null;
+  if (role.startsWith('pattern:') && geometry.faces.some(f=>f!==face&&
+      f.extreme?.key===face.extreme.key&&f.extreme.side===face.extreme.side)) return null;
   const length = Math.hypot(...face.normal);
   if (!Number.isFinite(length) || length < 1e-12) return null;
   return { ...face, direction: face.normal.map(value => value / length) };
@@ -66,9 +69,11 @@ function boundCoordinate(feature, axis) {
 export function capturePlanePointSupport(feature, geometry, record) {
   const binding = faceBinding(feature, record);
   const frame = frameOf(feature), point = feature.params?.point;
-  if (!binding || frame === undefined || !coordinates(point) || geometry?.topologyGuard !== binding.selection.topologyGuard) return null;
+  if (!binding || frame === undefined || !coordinates(point) || !geometry) return null;
   const plane = supportedPlane(geometry, binding.anchor.id, binding.anchor.role);
   if (!plane || plane.exact !== binding.anchor.exact || !frameMatchesNormal(frame, plane.direction)) return null;
+  const guard=plane.role.startsWith('pattern:')?plane.selectionGuard:geometry.topologyGuard;
+  if (!guard||guard!==binding.selection.topologyGuard) return null;
   if (Math.abs(dot(minus(pointInWorld(frame, point), plane.center), plane.direction)) > planeToleranceMm) return null;
   return { version: 1, role: plane.role, normal: plane.direction, planePoint: [...plane.center], point: [...point], frame };
 }
