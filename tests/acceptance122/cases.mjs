@@ -28,14 +28,36 @@ export function recipes(cards) {
     ly = seg([0, 0, 0], [0, 10, 0]),
     lz = seg([0, 0, 0], [0, 0, 12]);
   const a = op('sketchProfile');
-  // Each reference is a new construction. Two identical recipes can have different active IDs.
+  // Only reviewed fixtures may use the tool example unchanged. New cards must
+  // acquire a fixture explicitly, even if they happen to take zero references.
   const cases = {};
-  for (const [id, e] of Object.entries(examples))
-    cases[id] = op(id, {}, ...e.refs.map((_, i) => (i === 0 ? box : cyl)));
-  const put = (id, ...args) => (cases[id] = op(id, ...args));
+  const register = (recipe) => {
+    if (Object.hasOwn(cases, recipe.op)) throw Error('Duplicate fixture: ' + recipe.op);
+    cases[recipe.op] = recipe;
+  };
+  const put = (id, ...args) => register(op(id, ...args));
+  for (const id of [
+    'advancedLoft', 'arcProfile', 'box', 'coil', 'cone', 'curveSweep', 'cylinder', 'ellipsoid',
+    'extrude', 'fittedSurface', 'guidedLoft', 'helix', 'loft', 'meshHeightfieldRelief',
+    'meshReliefPlate', 'revolve', 'scultaPart', 'sketchProfile', 'spatialSpline', 'sphere',
+    'subdBody', 'surfaceFill', 'sweep', 'torus', 'vectorProfile',
+  ]) put(id, {});
+  for (const id of [
+    'copy', 'draftByPlane', 'draftFaces', 'extendCurve', 'extractFaces', 'extractShell',
+    'extractSolid', 'faceBoundary', 'faceExtrude', 'holeWizard', 'offsetSolid', 'offsetSurface',
+    'planeSection', 'remove', 'shell', 'split', 'transform',
+  ]) put(id, {}, box);
   for (const id of ['union', 'cut', 'intersect', 'groupedCut']) put(id, {}, box, cyl);
   put('meshBoolean', {}, box, shift(cyl, 18));
   for (const id of ['linearPattern', 'circularPattern', 'mirror']) put(id, {}, shift(small, 12));
+  // 12 mm pitch leaves the five 8 × 6 × 4 seeds disjoint, including at the turn.
+  put('pathPattern', {
+    count: 5, closed: false, orientation: 'fixed', outputMode: 'compound',
+    segments: [
+      { type: 'line', points: [[0, 0, 0], [24, 0, 0]] },
+      { type: 'line', points: [[24, 0, 0], [24, 24, 0]] },
+    ],
+  }, small);
   for (const id of ['outerTurn', 'innerTurn']) put(id, { faceId: 1 }, cyl);
   for (const id of ['tap', 'faceGroove', 'badge']) put(id, { faceId: 5 }, box);
   for (const id of ['autoRound', 'fillet', 'chamfer', 'round', 'boundedFillet', 'rounding'])
@@ -132,11 +154,11 @@ export function recipes(cards) {
   );
   put('smoothTransition', { faceIds: [0, 2] }, box);
   put('replaceSurfacePatch', {}, box, op('extractFaces', { faceIds: [0] }, box));
-  cases.patchOpening = exact(
+  register(exact(
     'patchOpening',
     { mode: 'polygon', boundary: [1, 5, 9, 11].map((edgeId) => ({ sourceIndex: 0, edgeId })) },
     box,
-  );
+  ));
   const source = {
     profileVersion: 1,
     output: 'wire',
@@ -192,7 +214,6 @@ export function recipes(cards) {
     },
     op('box', { width: 8, depth: 4, height: 2 }),
   );
-  put('surfaceSculpt', { scope: { kind: 'point', pointMm: [5, 5, 0.25] } }, bend());
   put(
     'roundEnd',
     { axis: 'Z', profileAxis: 'X', direction: 1, edgeIds: [0], depthMm: 2 },
@@ -239,7 +260,7 @@ export function recipes(cards) {
     shift(op('sphere', { radius: 2.5 }), 0, 0, 2),
   );
   const file = (file) => ({ op: 'import', file, params: {}, refs: [] });
-  cases.import = file('box.step');
+  register(file('box.step'));
   put('refineShape', {}, file('split-stock.step'));
   put(
     'meshReconstruct',
@@ -281,10 +302,17 @@ export function recipes(cards) {
     { faceId: 4, point: [0, 50.2525, 7] },
     { op: 'open', file: 'source.webcad', refs: [] },
   );
-  cases.jsWorkbenchSolid = exact('jsWorkbenchSolid', {
+  register(exact('jsWorkbenchSolid', {
     source:
       "defineWorkbench({apiVersion:1,fields(){return []},build(v,cad){cad.output({key:'main',shape:cad.model('cylinder',{center:[0,0,0],direction:[0,0,1],radius:4,height:7})});}});",
-  });
+  }));
   put('group', {}, box, shift(cyl, 32));
-  return cases;
+  // Preserve the existing registry traversal order while detecting missing
+  // and obsolete declarations before any page or output directory is touched.
+  if (cards.length !== Object.keys(examples).length) throw Error('Duplicate operation ID');
+  for (const {id} of cards)
+    if (!Object.hasOwn(cases, id)) throw Error('Missing fixture: ' + id);
+  for (const id of Object.keys(cases))
+    if (!Object.hasOwn(examples, id)) throw Error('Unexpected fixture: ' + id);
+  return Object.fromEntries(cards.map(({id}) => [id, cases[id]]));
 }

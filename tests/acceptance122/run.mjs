@@ -1,13 +1,67 @@
 // Use a new, disposable localhost page only. This driver creates and replaces many documents.
 import { recipes } from './cases.mjs';
 import { browserCases } from './browser.mjs';
-import { listOperations } from '../../src/operation-registry.js';
+import { listOperations, validateOperationExample, validateOperationRefs } from '../../src/operation-registry.js';
+import { readFileSync } from 'node:fs';
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 
 const blocked = ['*/cadservices/*', '*/v1/compute/*', '*/v1/jobs/*', '*/v1/capabilities*'];
+const accepted = JSON.parse(
+  readFileSync(new URL('../../contracts/accepted-capabilities.json', import.meta.url)),
+).operations;
+
+function validateRecipe(recipe, ids) {
+  const { op, params, refs, file } = recipe;
+  assert.ok(Array.isArray(refs), 'Missing references for ' + op);
+  if (file) {
+    assert.ok(op === 'import' || op === 'open', 'Unexpected file fixture for ' + op);
+    assert.equal(refs.length, 0);
+    return;
+  }
+  assert.ok(ids.has(op), 'Unknown fixture operation: ' + op);
+  validateOperationRefs(op, refs.map((_, i) => 'ref' + i));
+  // The workbench obtains its runtime IDs only after putScript and preview.
+  if (op === 'jsWorkbenchSolid') assert.ok(params.source?.trim(), 'Missing workbench script');
+  else validateOperationExample(op, params);
+  for (const ref of refs) validateRecipe(ref, ids);
+}
+
+export function prepareMatrix(cards = listOperations()) {
+  const cases = recipes(cards);
+  const ids = new Set(cards.map(c => c.id));
+  for (const id of accepted) assert.ok(ids.has(id), 'Missing accepted operation: ' + id);
+  for (const [key, recipe] of Object.entries(cases)) {
+    assert.match(key, /^[a-zA-Z]+$/);
+    assert.equal(recipe.op, key);
+    validateRecipe(recipe, ids);
+  }
+  return cases;
+}
+
+export function checkMatrixResult(cases, result) {
+  assert.ok(!result.error, result.error);
+  assert.deepEqual(result.network, []);
+  const ids = Object.keys(cases).sort();
+  assert.deepEqual(Object.keys(result.rows).sort(), ids);
+  const files = [];
+  for (const name of ids) {
+    const row = result.rows[name];
+    assert.equal(row.name, name);
+    assert.equal(row.stage, 'done', name + ' ' + row.error);
+    assert.ok(row.undoRedo, name);
+    files.push(name + '.webcad');
+    if (name !== 'remove') {
+      const format = name.startsWith('mesh') && name !== 'meshReconstruct' ? 'stl' : 'step';
+      assert.equal(row.file?.format, format, name);
+      files.push(name + '.' + format);
+    }
+  }
+  assert.deepEqual([...result.files].sort(), files.sort());
+}
+
 function instrument() {
   window.kernelTrace = [];
   window.pageRequests = [];
@@ -64,10 +118,7 @@ export async function runGeometryMatrix(page, site, destination) {
   assert.equal(u.origin, 'http://localhost');
   assert.ok(u.pathname.startsWith('/webcad/') && !u.search && !u.hash);
   assert.equal(await page.url(), 'about:blank', 'Only a fresh test tab may run this suite');
-  const cards = listOperations(),
-    cases = recipes(cards);
-  assert.equal(cards.length, 122);
-  assert.deepEqual(Object.keys(cases).sort(), cards.map((c) => c.id).sort());
+  const cases = prepareMatrix();
   await mkdir(destination);
   for (const folder of ['data', 'step']) await mkdir(path.join(destination, folder));
   const sources = {},
@@ -106,6 +157,7 @@ export async function runGeometryMatrix(page, site, destination) {
     entry: location.pathname,
     bundle: document.querySelector('script[type=module]')?.src,
   }));
+  result.operationIds = Object.keys(cases);
   await writeFile(path.join(destination, 'matrix.json'), JSON.stringify(result, null, 2));
   for (const name of result.files) {
     assert.match(name, /^[a-zA-Z]+\.(step|webcad|stl)$/);
@@ -126,12 +178,6 @@ export async function runGeometryMatrix(page, site, destination) {
       );
     await writeFile(path.join(destination, isProject ? 'data' : 'step', name), bytes);
   }
-  assert.deepEqual(result.network, []);
-  assert.equal(result.files.length, 243);
-  for (const key of Object.keys(cases)) {
-    const r = result.rows[key];
-    assert.equal(r.stage, 'done', key + ' ' + r.error);
-    assert.ok(r.undoRedo);
-  }
-  return { count: cards.length, files: result.files.length, trace: result.trace };
+  checkMatrixResult(cases, result);
+  return { count: result.operationIds.length, files: result.files.length, trace: result.trace };
 }

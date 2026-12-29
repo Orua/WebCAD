@@ -134,7 +134,10 @@ def contact(k, s):
 def step(f):
     r = STEPControl_Reader()
     assert r.ReadFile(str(f)) == IFSelect_RetDone and r.TransferRoots() > 0
-    s = r.OneShape()
+    return measure_shape(r.OneShape(), f.stem)
+
+
+def measure_shape(s, name):
 
     def count(t):
         m = TopTools_IndexedMapOfShape()
@@ -154,12 +157,12 @@ def step(f):
     a.SelfInterMode = True
     a.Perform()
     touches = (
-        contact(f.stem, s)
-        if f.stem
+        contact(name, s)
+        if name
         in ["faceBoundary", "planeSection", "splitCurve", "splitSurface", "split"]
         else None
     )
-    return {
+    result = {
         "verifiedContact": touches,
         "solids": count(TopAbs_SOLID),
         "faces": count(TopAbs_FACE),
@@ -177,6 +180,14 @@ def step(f):
         "selfIntersections": a.GetCheckResult().Size(),
         "faults": [str(x.GetCheckStatus()) for x in a.GetCheckResult()][:4],
     }
+    if name == "pathPattern":
+        centers = []
+        for solid in members(s, TopAbs_SOLID):
+            props = GProp_GProps()
+            BRepGProp.VolumeProperties_s(solid, props)
+            centers.append(list(props.CentreOfMass().Coord()))
+        result["centers"] = centers
+    return result
 
 
 def stl(f):
@@ -248,7 +259,7 @@ def matches_shape(k, b):
         return b["kind"] == "rawMesh" and b["triangles"] > 0 and b["volume"] > 0
     return (
         b["solids"]
-        == {"group": 2, "split": 2, "linearPattern": 3, "circularPattern": 3}.get(k, 1)
+        == {"group": 2, "split": 2, "linearPattern": 3, "circularPattern": 3, "pathPattern": 5}.get(k, 1)
         and b["volume"] > 0
     )
 
@@ -287,6 +298,7 @@ def design_checks(k, info, v):
         "copy": 12000,
         "circularPattern": 576,
         "linearPattern": 576,
+        "pathPattern": 5 * 8 * 6 * 4,
         "blendSolid": 8 * 6 * 14,
         "outerTurn": (25 * 9 + 9 * 5) * pi,
         "innerTurn": (350 - 20) * pi,
@@ -361,13 +373,21 @@ def design_checks(k, info, v):
             and info["faces"] == 7
         )
         checks.append("adjustment applied")
-    if k in ["copy", "transform", "mirror", "rodJunction", "meshReliefEdit"]:
+    if k == "pathPattern":
+        centers = info["centers"]
+        expected = [(0, 0, 2), (12, 0, 2), (24, 0, 2), (24, 12, 2), (24, 24, 2)]
+        assert len(centers) == len(expected)
+        for point in expected:
+            assert sum(math.dist(point, c) < 1e-5 for c in centers) == 1, (point, centers)
+        checks.append({"centers": expected})
+    if k in ["copy", "transform", "mirror", "rodJunction", "meshReliefEdit", "pathPattern"]:
         expect = {
             "copy": [-10, -15, 0, 30, 15, 10],
             "transform": [-10, -15, 0, 30, 15, 10],
             "mirror": [-16, -3, 0, -8, 3, 4],
             "rodJunction": [-25, -15, -2, 25, 15, 2],
             "meshReliefEdit": [-15, -10, -2, 15, 10, 0.8],
+            "pathPattern": [-4, -3, 0, 28, 27, 4],
         }[k]
         assert max(abs(x - y) for x, y in zip(info["bounds"], expect)) < 1e-5
         checks.append({"bounds": expect})
@@ -430,6 +450,31 @@ def check_result(root, k, v, reuse):
     return info
 
 
+def unique_fields(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("Duplicate JSON key in matrix or fixture")
+    return obj
+
+
+def check_inventory(matrix, cases):
+    ids = matrix["operationIds"]
+    floor = Path(__file__).resolve().parents[2] / "contracts/accepted-capabilities.json"
+    accepted = json.loads(floor.read_text(encoding="utf-8-sig"))["operations"]
+    assert len(ids) == len(set(ids)), "Duplicate registry ID"
+    assert set(accepted) <= set(ids), sorted(set(accepted) - set(ids))
+    assert set(ids) == set(cases) == set(matrix["rows"]), "Incomplete or unexpected operation IDs"
+    required = []
+    for k in ids:
+        assert k.isascii() and k.isalpha() and cases[k]["op"] == k
+        required.append(k + ".webcad")
+        if k != "remove":
+            fmt = "stl" if k.startswith("mesh") and k != "meshReconstruct" else "step"
+            assert matrix["rows"][k]["file"]["format"] == fmt, k
+            required.append(k + "." + fmt)
+    assert sorted(matrix["files"]) == sorted(required), "Incomplete or unexpected files"
+
+
 def main():
     if not __debug__:
         raise RuntimeError("Assertions must be enabled")
@@ -442,16 +487,13 @@ def main():
     )
     args = parser.parse_args()
     root = args.receipt.parent
-    matrix = json.loads(args.receipt.read_text(encoding="utf-8-sig"))
-    assert (
-        len(matrix["rows"]) == 122
-        and not matrix.get("error")
-        and matrix["network"] == []
-    )
+    matrix = json.loads(args.receipt.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_fields)
+    cases = json.loads((root / "inputs.json").read_text(encoding="utf-8-sig"), object_pairs_hook=unique_fields)
+    assert not matrix.get("error") and matrix["network"] == []
+    check_inventory(matrix, cases)
     assert any("replicad_single" in p for p in matrix["workerAndPage"])
     results = {}
     for k, v in matrix["rows"].items():
-        assert k.isascii() and k.isalpha()
         try:
             info = check_result(root, k, v, args.reuse)
         except (

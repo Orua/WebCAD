@@ -8,6 +8,69 @@ import {CadKernel} from '../src/cad-kernel.js';
 import {describeWorkbenchOutput} from '../src/ui/forms/workbench-panel.js';
 import init from 'replicad-opencascadejs';
 import {assertAcceptedCapabilities, currentCapabilities} from '../scripts/accepted-capabilities.mjs';
+import {prepareMatrix, checkMatrixResult} from './acceptance122/run.mjs';
+import {listOperations} from '../src/operation-registry.js';
+import {createReferenceSystem, newFeaturePlacement, resolvePlacement} from '../src/work-frame.js';
+import {createKernel, measureExact} from './freeform-exchange.mjs';
+
+test('geometry matrix requires explicit operation fixtures and exact rows and filenames', () => {
+  const cards = listOperations(), cases = prepareMatrix(cards);
+  const ids = cards.map(c => c.id);
+  assert.deepEqual(Object.keys(cases), ids);
+  assert.throws(() => prepareMatrix([...cards, cards[0]]), /Duplicate/);
+  assert.throws(() => prepareMatrix(cards.filter(c => c.id !== 'pathPattern')), /pathPattern/);
+  assert.throws(() => prepareMatrix([...cards, {...cards[0], id:'untested'}]), /Missing fixture: untested/);
+  const invalid = structuredClone(cards);
+  invalid.find(c => c.id === 'box').minimalExample.params.width = -1;
+  assert.throws(() => prepareMatrix(invalid), {code:'PARAM_RANGE_INVALID', path:'params.width'});
+  const rows = {}, files = [];
+  for (const name of ids) {
+    rows[name] = {name, stage:'done', undoRedo:true};
+    files.push(name + '.webcad');
+    if (name === 'remove') continue;
+    const format = ['meshBoolean','meshReliefEdit','meshReliefPlate','meshHeightfieldRelief'].includes(name)
+      ? 'stl' : 'step';
+    rows[name].file = {format};
+    files.push(name + '.' + format);
+  }
+  const result = {rows, files, network:[]};
+  checkMatrixResult(cases, result);
+  assert.throws(() => checkMatrixResult(cases, {...result, files:files.map(f =>
+    f === 'pathPattern.step' ? 'box.step' : f)}));
+  const {pathPattern, ...partial} = rows;
+  assert.throws(() => checkMatrixResult(cases, {...result, rows:{...partial, untested:pathPattern}}));
+});
+
+test('geometry matrix path pattern uses five disjoint solids on both legs', async () => {
+  const {pathPattern} = prepareMatrix(), [seed] = pathPattern.refs;
+  const system = createReferenceSystem();
+  const request = newFeaturePlacement(undefined, system, seed.op);
+  const placement = resolvePlacement(request, system, seed.op, seed.params);
+  const kernel = await createKernel();
+  try {
+    await kernel.rebuild({version:4, documentId:'pattern-matrix', imports:{}, binaryAssets:{}, features:[
+      {...seed, id:'seed', placement, semanticsVersion:2},
+      {...pathPattern, id:'pattern', refs:['seed']},
+    ]}, {headless:true});
+    const shape = kernel.activeShape('pattern');
+    const m = measureExact(kernel, shape);
+    assert.ok(m.valid && m.closed);
+    assert.equal(m.solidCount, 5);
+    assert.ok(Math.abs(m.volume - 960) < 1e-6);
+    const solids = shape.solids;
+    try {
+      const points = solids.map(s => {
+        const box = s.boundingBox;
+        try {
+          const [min,max] = box.bounds;
+          return min.map((x,i)=>(x+max[i])/2);
+        } finally { box.delete(); }
+      });
+      for (const [x,y] of [[0,0],[12,0],[24,0],[24,12],[24,24]])
+        assert.equal(points.filter(([a,b,c]) => Math.hypot(a-x,b-y,c-2)<1e-5).length,1);
+    } finally { solids.forEach(s=>s.delete()); }
+  } finally { kernel.dispose(); }
+});
 
 test('accepted inventory checks coordinated removals and mismatched routes independently of generated docs', () => {
   const live = currentCapabilities();
