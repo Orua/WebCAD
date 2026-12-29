@@ -4387,7 +4387,9 @@
       "sourcePaths": [
         "src/cad-kernel.js",
         "src/operation-catalog.js",
-        "src/operation-registry.js"
+        "src/operation-registry.js",
+        "src/modeling/manufacturing/face-machining-contracts.js",
+        "src/page-api-docs.js"
       ],
       "localImpact": "Mill a rectangular recess from a selected planar face",
       "servicesImpact": "Local execution; no Services algorithm change",
@@ -4396,7 +4398,8 @@
       "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
       "cacheImpact": "Feature signature/render cache and static contract hashes",
       "requiredTests": [
-        "tests/operation-contract.test.mjs"
+        "tests/operation-contract.test.mjs",
+        "tests/face-machining.test.mjs"
       ],
       "manualChecks": []
     },

@@ -1,9 +1,9 @@
 {
   "version": "2.2.0",
-  "buildId": "d1b94249943f7c57e925d8c0fb9bfea99a8b7f95-src-477dc331ad316a3c-working",
+  "buildId": "0b6d99d47480f1a7bd97e7735e2e03e504913914-src-d7d377d4fe23449f-working",
   "searchVersion": "2",
-  "catalogHash": "sha256:de972499ab8a7e1d47597b481dfcc7aa8733e72e2b81f942ed3c93acb1bfcf69",
-  "docsHash": "sha256:04cc133bf4ee377d579dd05ca85f5fb3a829b2bfdb6f1850f22a108837552917",
+  "catalogHash": "sha256:4c1b6a9892c38bfc653bd9081801ce75f1966b67a71ff7bea743450d61b139cd",
+  "docsHash": "sha256:587332154f530514480f5b3bb14186431f6cf95ac2434b06dff2d76b0fca94f3",
   "apiMethods": [
     "inspectStages",
     "inspectMeshReconstruction",
@@ -381,7 +381,7 @@
       "label": "锣槽",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:8be079c358af03d01ce48345a2574ee0453b9f0b0388d9e1024a8dedbbc84cde",
+      "docsHash": "sha256:25f8836de27c00a6d064778474c366f63c0aac1afef2151717e3fef9b6733be2",
       "url": "tools/faceGroove.json"
     },
     {
@@ -3607,7 +3607,7 @@
     },
     {
       "id": "api.quick-hardware",
-      "docsHash": "sha256:341802ece44af2d6a45f946b8d57e093aee87057140de7664ec0294028027da1",
+      "docsHash": "sha256:30284af8af09c889d23f0404c534ecfe514839938fd732afceba9d72a17cf4e4",
       "url": "docs/api.quick-hardware.md"
     },
     {
