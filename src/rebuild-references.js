@@ -1,6 +1,7 @@
 import {captureSurfaceBridgeReferences,inspectSurfaceBridgeReferences,rebindSurfaceBridgeReferences} from './modeling/feature-references/bridge.js';
 import {legacyChamferEdges} from './modeling/feature-references/contract.js';
 import {patternRoles,patternLineage} from './modeling/feature-references/pattern-roles.js';
+import {sheetSupportRoles} from './modeling/feature-references/sheet-support.js';
 import {revolutionRoles,extrudedRimRoles,cutRimRoles,draftedStockRoles,inspectReferenceGeometry,
   staleTopology,withDrillPlaneRoles,withEndPlaneGuards} from './modeling/feature-references/geometry.js';
 import {captureExtendedReferences,captureFeatureReferences,featureReferencesCover,rebindExtendedReferences,rebindFeatureReferences,supportedReferencePaths} from './modeling/feature-references/feature.js';
@@ -167,6 +168,7 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture,history
         geometry.faces=[{...face,role:`single-spline-sheet:${face.orientation}`}];
       }
     }
+    geometry=sheetSupportRoles(geometry,shape,cad,feature,source,history);
     geometry=patternRoles(geometry,shape,cad,source,inputs,history);
     const saved=feature.op==='faceHole'?record?.bindings[0].selection:null;
     const scoped=typeof saved?.topologyGuard==='string'&&saved.topologyGuard.startsWith(drillBasePrefix);

@@ -15,6 +15,7 @@ import {
 } from '../src/modeling/feature-references/geometry.js';
 import { SUBD_EXAMPLE } from '../src/subd-contract.js';
 import {createReferenceSystem,resolvePlacement} from '../src/work-frame.js';
+import {normalizeOperationParams} from '../src/operation-registry.js';
 
 const oc = await init({ wasmBinary: fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm', import.meta.url)) });
 const documentFor = features => ({ version: 2, features, imports: {} });
@@ -31,6 +32,69 @@ const capture = (geometry, operation) => captureFeatureReferences(geometry, {
 });
 const bind = (geometry, operation, references) => rebindFeatureReferences(geometry, references, {
   sourceFeatureId: operation.refs[0], params: operation.params,
+});
+
+test('a single Gordon support keeps its trim, wall and isocurve through guide and bore edits',async()=>{
+  const kernel=new CadKernel(oc),cold=new CadKernel(oc),referenceSystem=createReferenceSystem();
+  const wire=(id,entity)=>feature(id,'sketchProfile',normalizeOperationParams('sketchProfile',{
+    profileVersion:1,output:'wire',entities:[{id:'edge',...entity}],loops:[],regions:[],
+    chains:[{id:'path',edges:[{entityId:'edge',reversed:false}]}]}));
+  const arcs=[1.6,-1.2,2.5].map((rise,i)=>{
+    const arc=wire('u'+i,{type:'arc3',startMm:[-8,0],midMm:[0,rise],endMm:[8,0]});
+    const q=Math.SQRT1_2;
+    return {...arc,semanticsVersion:2,placement:resolvePlacement({version:1,frame:{
+      kind:'snapshot',origin:[0,[0,3,12][i],0],quaternion:[q,0,0,q]},sourceAnchor:{kind:'model-origin'}},
+    referenceSystem,arc.op,arc.params)};
+  });
+  const rails=[-8,8].map((x,i)=>wire('v'+i,{type:'line',startMm:[x,0],endMm:[x,12]}));
+  const edge=refIndex=>({refIndex,edgeId:0});
+  const gordon=feature('form','gordonSurface',normalizeOperationParams('gordonSurface',{
+    uEdges:[0,1,2].map(edge),vEdges:[3,4].map(edge),closedU:false,closedV:false,
+    toleranceMm:.001,weightMode:'homogeneous'}),[...arcs,...rails].map(f=>f.id));
+  const doc={version:4,documentId:'gordon',referenceSystem,imports:{},binaryAssets:{},features:[
+    ...arcs,...rails,gordon,feature('tool','cylinder',{radius:1.4,height:14}),
+    feature('move','transform',{x:0,y:6,z:-6},['tool']),
+    feature('trim','surfaceTrim',{faceId:0,mode:'cut'},['form','move']),
+    feature('wall','thickenFace',{faceId:0,thickness:.2},['trim']),
+    feature('iso','isoCurve',normalizeOperationParams('isoCurve',{target:{refIndex:0,faceId:0},axis:'U',positions:[.5]}),['trim'])]};
+  const commit=async(engine,d)=>{
+    const r=await engine.rebuild(d,{headless:true,captureReferences:true});
+    const next=applyReferenceUpdates(d,r.referenceUpdates);
+    engine.adoptHistorySignature(next);
+    return next;
+  };
+  const changed=(d,id,fn)=>{const next=structuredClone(d);fn(next.features.find(f=>f.id===id));return next;};
+  try{
+    const baseline=await commit(kernel,doc);
+    for(const f of baseline.features.slice(-3))assert.match(f.topologyReferences.bindings[0].selection.anchors[0].role,/^gordon-sheet:/);
+    const legacy=structuredClone(baseline);
+    for(const f of legacy.features.slice(-3))f.topologyReferences.bindings[0].selection.anchors[0].role=null;
+    const restored=await commit(cold,await decodeProject(encodeProjectV4(legacy)));
+    for(const [engine,d] of [[kernel,baseline],[cold,restored]]){
+      for(const [id,edit,volume] of [
+        ['u1',f=>f.params.entities[0].midMm[1]=-2.2,43.528295],
+        ['tool',f=>f.params.radius=2.15,39.261143],
+      ]){
+        await commit(engine,changed(d,id,edit));
+        const wall=engine.shapes.get('wall'),wires=engine.shapes.get('trim').wires;
+        try{
+          assert.ok(near(engine.exactMassProperties(wall,1).volume,volume));
+          assert.equal(wires.length,2);
+          assert.ok(wires.every(wire=>oc.BRep_Tool.IsClosed(wire.wrapped)));
+          assert.deepEqual(engine.shapes.get('iso').freeformReport.segments,[2]);
+        }finally{wires.forEach(w=>w.delete());}
+        await commit(engine,d);
+      }
+    }
+    const replacement=changed(baseline,'tool',f=>f.id='other');
+    replacement.features.find(f=>f.id==='move').refs[0]='other';
+    for(const bad of [replacement,changed(baseline,'move',f=>f.params.x=7.5),
+      changed(baseline,'trim',f=>f.params.mode='intersect'),changed(baseline,'u0',f=>f.params.entities[0].midMm[1]=2.1)]){
+      const wall=kernel.shapes.get('wall');
+      await assert.rejects(commit(kernel,bad),{code:'STALE_REFERENCE'});
+      assert.equal(kernel.shapes.get('wall'),wall);
+    }
+  }finally{kernel.dispose();cold.dispose();}
 });
 
 test('a circular cut rim follows its cylinder across moves and exact exchanges, never a replacement cutter',async()=>{
