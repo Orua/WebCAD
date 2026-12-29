@@ -17,6 +17,11 @@ function edgeCurves(edges,hidden,project=xy){
  }
  const seen=new Set();return out.filter(p=>{const key=JSON.stringify(p,(_k,v)=>typeof v==='number'?Math.round(v*1e6)/1e6:v);if(seen.has(key))return false;seen.add(key);return true;});
 }
+function projectedCurveKey(curve){
+ const coordinate=point=>point.map(value=>Math.round(value*1e6)).join(',');
+ if(curve.kind==='circle')return `circle:${coordinate(curve.center)}:${Math.round(curve.radius*1e6)}`;
+ return `line:${[coordinate(curve.a),coordinate(curve.b)].sort().join('|')}`;
+}
 function boundsOf(edges){
  const bounds=edges.map(e=>{const b=e.boundingBox;try{return b.bounds;}finally{b.delete();}});
  if(!bounds.length)fail('投影没有可见轮廓','GEOMETRY_INVALID');
@@ -45,7 +50,17 @@ export function createTechnicalDrawing(shapes,{projection='first',sections=[],hi
  const owned=shapes.map(s=>cad.deserializeShape(s.serialize())),compound=cad.makeCompound(owned),views=[];
  try{
   const defs=[['front','FRONT',[0,-1,0],[1,0,0]],['top','TOP',[0,0,1],[1,0,0]],projection==='first'?['side','LEFT',[-1,0,0],[0,-1,0]]:['side','RIGHT',[1,0,0],[0,1,0]]];
-  for(const [id,label,normal,x]of defs){const camera=new cad.ProjectionCamera([0,0,0],normal,x);let p;try{p=cad.makeProjectedEdges(compound,camera,hiddenLines);const bounds=boundsOf(p.visible);views.push({id,label,bounds,curves:edgeCurves([...p.visible],false).concat(edgeCurves(p.hidden,true))});}finally{camera.delete();if(p)[...p.visible,...p.hidden].forEach(dispose);}}
+  for(const [id,label,normal,x]of defs){
+   const camera=new cad.ProjectionCamera([0,0,0],normal,x);
+   let p;
+   try{
+    p=cad.makeProjectedEdges(compound,camera,hiddenLines);
+    const bounds=boundsOf(p.visible),visible=edgeCurves(p.visible,false);
+    const visibleKeys=new Set(visible.map(projectedCurveKey));
+    const hidden=edgeCurves(p.hidden,true).filter(curve=>!visibleKeys.has(projectedCurveKey(curve)));
+    views.push({id,label,bounds,curves:visible.concat(hidden)});
+   }finally{camera.delete();if(p)[...p.visible,...p.hidden].forEach(dispose);}
+  }
   for(const [i,s]of sections.entries()){
    const section=extractPlaneSection(compound,s,cad);const edges=section.edges;
    try{const project=p=>s.plane==='XY'?[p[0],p[1]]:s.plane==='XZ'?[p[0],p[2]]:[p[1],p[2]],curves=edgeCurves(edges,false,project),box=section.boundingBox;let bounds;try{bounds={min:project(box.bounds[0]),max:project(box.bounds[1])};}finally{box.delete();}views.push({id:`section${i}`,label:`SECTION ${String.fromCharCode(65+i)}-${String.fromCharCode(65+i)}  ${s.plane} @ ${fmt(s.offset)}`,bounds,curves,section:{...s}});}finally{edges.forEach(dispose);section.delete();}

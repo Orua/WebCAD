@@ -14,3 +14,21 @@ test('true HLR views and section retain source and identify dimensions on a plat
   fs.mkdirSync('agent/output/quick-workbench-20261002',{recursive:true});for(const [ext,data]of [['svg',drawingSVG(scene)],['pdf',drawingPDF(scene)],['dxf',dxf],['json',JSON.stringify(result,null,2)]])fs.writeFileSync(`agent/output/quick-workbench-20261002/two-hole-plate.${ext}`,data);
  }finally{[shape,s1,h1,h2,box].forEach(s=>s.delete());}
 });
+
+test('a visible drawing edge takes precedence over a coincident hidden edge',()=>{
+ const box=cad.makeBox([0,0,0],[24,21,16]),sphere=cad.makeSphere(4.5).translate([12,10.5,8]);
+ const body=box.cut(sphere),lineKey=({a,b})=>[a,b].map(point=>point.map(v=>Math.round(v*1e6)).join(',')).sort().join('|');
+ try{
+  const options={projection:'third',sections:[{plane:'YZ',offset:12}]};
+  const hidden=createTechnicalDrawing([body],{...options,hiddenLines:true});
+  const visible=createTechnicalDrawing([body],{...options,hiddenLines:false});
+  for(const [i,view] of hidden.views.entries()){
+   const solid=view.curves.filter(curve=>!curve.hidden);
+   const outlines=new Set(solid.filter(curve=>curve.kind==='line').map(lineKey));
+   assert.deepEqual(solid,visible.views[i].curves);
+   assert.equal(view.curves.filter(curve=>curve.hidden&&curve.kind==='line'&&outlines.has(lineKey(curve))).length,0);
+  }
+  const top=hidden.views.find(view=>view.id==='top');
+  assert.ok(top.curves.some(curve=>curve.hidden&&curve.kind==='circle'&&Math.abs(curve.radius-4.5)<1e-6));
+ }finally{[body,sphere,box].forEach(shape=>shape.delete());}
+});
