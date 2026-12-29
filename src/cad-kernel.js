@@ -610,27 +610,28 @@ export class CadKernel {
         } catch(error){dispose(result);throw error;}finally{[info.face,tool,vertex,bbox].forEach(dispose);}
       }
       case 'logo': {
-        const shape=source();
-        if(p.targetFaceSignature){const faceId=remapSignedFace(shape,p,cad);if(faceId!==p.faceId)p={...p,faceId};}
+        // A Boolean can renumber an unchanged face. Resolve only for this
+        // execution, leaving the recorded selector and placement intact.
+        const shape=source(),faceId=remapSignedFace(shape,p,cad);
         if(p.projectionMode==='connectedFaces'&&p.placementVersion!==2)throw new Error('跨相连面投影需要 placementVersion:2 和明确放置点');
         if(p.placementVersion===2){
           const faces=shape.faces;
           let type,area,center,signature;
           try{
-            if(!Number.isInteger(p.faceId)||!faces[p.faceId])throw new Error('目标面已失效，请重新选面');
-            type=faces[p.faceId].geomType;
-            area=cad.measureArea(faces[p.faceId]);
-            const c=faces[p.faceId].center;try{center=c.toTuple();}finally{dispose(c);}
-            signature=logoFaceSignature(faces[p.faceId],cad);
+            if(!Number.isInteger(faceId)||!faces[faceId])throw new Error('目标面已失效，请重新选面');
+            type=faces[faceId].geomType;
+            area=cad.measureArea(faces[faceId]);
+            const c=faces[faceId].center;try{center=c.toTuple();}finally{dispose(c);}
+            signature=logoFaceSignature(faces[faceId],cad);
           }finally{faces.forEach(dispose);}
           if(p.targetSurfaceType&&!sameSurfaceType(p.targetSurfaceType,type))throw new Error('目标面类型已改变，请重新选面');
           if(p.targetFaceArea!==undefined&&Math.abs(area-p.targetFaceArea)>Math.max(1e-5,area*1e-7))throw new Error('目标面面积已改变，请重新选面');
           if(p.targetFaceCenter&&Math.hypot(...center.map((v,i)=>v-p.targetFaceCenter[i]))>1e-5)throw new Error('目标面位置已改变，请重新选面');
           if(p.targetFaceSignature&&signature!==p.targetFaceSignature)throw new Error('目标面几何已改变，请重新选面');
-          if(p.projectionMode==='connectedFaces')return buildProjectedLogo(shape,p,cad);
-          if(type!=='PLANE')return buildCurvedLogo(shape,p,cad);
+          if(p.projectionMode==='connectedFaces')return buildProjectedLogo(shape,{...p,faceId},cad);
+          if(type!=='PLANE')return buildCurvedLogo(shape,{...p,faceId},cad);
         }
-        const info=this.planarFace(shape,p.faceId);let prism,vector,anchor,query;
+        const info=this.planarFace(shape,faceId);let prism,vector,anchor,query;
         try {
           const n=info.normal,seed=p.frameX|| (Math.abs(n[0])<.9?[1,0,0]:[0,1,0]);
           if(p.frameNormal&&p.frameNormal.reduce((sum,v,i)=>sum+v*n[i],0)<1-1e-6)throw Object.assign(new Error('工作基准法向与目标面外法向不一致'),{code:'FRAME_SURFACE_MISMATCH'});
@@ -648,7 +649,7 @@ export class CadKernel {
           const depth=positive(p,'depth');
           vector=new cad.Vector(n.map(v=>v*depth*(p.mode==='engrave'?-1:1)));
           prism=cad.basicFaceExtrusion(info.face,vector);
-          return buildLogoOnPlane(shape,{...p,depth,scale:positive(p,'scale',1),angle:finite(p,'angle'),x:origin[0],y:origin[1],z:origin[2],faceX:x,faceNormal:n},cad,prism);
+          return buildLogoOnPlane(shape,{...p,faceId,depth,scale:positive(p,'scale',1),angle:finite(p,'angle'),x:origin[0],y:origin[1],z:origin[2],faceX:x,faceNormal:n},cad,prism);
         } finally {[info.face,prism,vector,anchor,query].forEach(dispose);}
       }
       case 'faceExtrude': {

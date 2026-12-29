@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import init from 'replicad-opencascadejs';
+import * as cad from 'replicad';
 import { CadKernel } from '../src/cad-kernel.js';
+import {createReferenceSystem,newFeaturePlacement,resolvePlacement} from '../src/work-frame.js';
+import {measureExact} from './freeform-exchange.mjs';
 
 const kernel = new CadKernel(await init({ wasmBinary: fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm', import.meta.url)) }));
 const feature = (id, op, params = {}, refs = []) => ({ id, op, params, refs, name: id });
@@ -40,6 +43,56 @@ test('CadKernel logo engraves selected top and side faces using their real local
   const side = await run([box, logo('sideLogo', 'box', sideId, 'engrave', [{ outer: [[-5, -1], [5, -1], [5, 1], [-5, 1]], holes: [] }])]);
   assert.ok(Math.abs(volume(side, 'sideLogo') - (12000 - 20)) < 1e-5);
   assert.ok(Math.abs(initial.stats.volume-12000)<1e-5);
+});
+
+test('signed logo follows a renumbered top after a blind cut from below without rewriting the recipe', async () => {
+  const sys=createReferenceSystem(),box=feature('stock','box',{width:40,depth:30,height:10});
+  box.semanticsVersion=2;
+  box.placement=resolvePlacement(newFeaturePlacement(undefined,sys,'box'),sys,'box',box.params);
+  const hole=feature('under','hole',{axis:'Z',direction:1,x:12,y:8,z:-1,radius:1.5,depth:4},['stock']);
+  const rebuild=features=>kernel.rebuild({version:4,documentId:'logo-reindex',imports:{},binaryAssets:{},features},{headless:true});
+  const top=info=>info.normal[2]>.999&&Math.abs(info.origin[2]-10)<1e-7;
+  await rebuild([box]);
+  const faceId=findPlane('stock',top),target=await kernel.logoTarget('stock',faceId);
+  const mark=feature('mark','logo',{
+    placementVersion:2,projectionMode:'singleFace',faceId,point:[5,5,10],mode:'engrave',draftAngle:0,
+    regions:[{outer:[[-1,-1],[1,-1],[0,1]]}],source:{kind:'reviewed-contours',reviewed:true},
+    machiningIntent:{version:1,requestedGeometry:'constantDepthContours',sourceInterpretation:'reviewedVectors',userIntentEvidence:'Test triangle on top'},
+    depthMm:.2,schemaVersion:2,targetFaceSignature:target.stableFaceSignature,
+  },['under']);
+  const saved=structuredClone(mark);
+  await rebuild([box,hole]);
+  const current=findPlane('under',top);
+  assert.notEqual(current,faceId);
+  assert.equal((await kernel.logoTarget('under',current)).stableFaceSignature,mark.params.targetFaceSignature);
+  const source=kernel.activeShape('under'),sourceBytes=source.serialize();
+  const expected=40*30*10-Math.PI*1.5**2*3-2*.2;
+  function check(shape) {
+    const m=measureExact(kernel,shape);
+    assert.ok(m.valid&&m.closed&&m.solidCount===1);
+    assert.ok(Math.abs(m.volume-expected)<1e-7);
+    const faces=shape.faces;
+    try {
+      assert.ok(faces.some(face=>{
+        const c=face.center;
+        try{return Math.hypot(c.x-5,c.y-14/3,c.z-9.8)<1e-7&&Math.abs(cad.measureArea(face)-2)<1e-7;}
+        finally{c.delete();}
+      }),'triangular floor on the original top');
+    } finally {faces.forEach(face=>face.delete());}
+  }
+  const apply=body=>kernel.operation(mark,new Map([['under',body]]),{},[box,hole]);
+  const direct=await apply(source);
+  try{check(direct);}finally{direct.delete();}
+  const changed=cad.makeBox([-20,-15,0],[20,15,11]);
+  const repeated=cad.makeCompound([cad.deserializeShape(sourceBytes),cad.deserializeShape(sourceBytes)]);
+  try {
+    await assert.rejects(apply(changed),{code:'STALE_REFERENCE',message:/已改变/});
+    await assert.rejects(apply(repeated),{code:'STALE_REFERENCE',message:/不唯一/});
+  } finally {changed.delete();repeated.delete();}
+  assert.equal(source.serialize(),sourceBytes);
+  await rebuild([box,hole,mark]);
+  check(kernel.activeShape('mark'));
+  assert.deepEqual(mark,saved);
 });
 
 test('unified logo v2 dispatches exact planar and curved BRep faces and rejects stale or unsupported modes', async () => {
