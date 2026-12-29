@@ -113,7 +113,7 @@ check('removing a selected instance cannot transfer its fillet to a coincident r
 // x=53 is member 3 at 14 mm pitch, then member 2 at 21 mm pitch. Either
 // feature can remain geometrically valid, so inspect both physical rims.
 check('a carrier preserves the machined member through movement, reflection and either side of a union',async k=>{
-  for(const variant of ['transform','copy','mirror','union','nested','hole','cut','multiPocket']){
+  for(const variant of ['transform','copy','mirror','union','nested','hole','cut','multiPocket','slot','holeWizard','multiHole']){
     const seed=f('base','hole',{axis:'Z',x:11,y:5,z:7,direction:-1,radius:2,depth:9},['stock']);
     const arr=f('arr','pathPattern',{segments:[{type:'line',points:[[0,0,0],[42,0,0]]}],count:4,outputMode:'fuse'},['base']);
     const fs=[f('stock','box',{width:22,depth:10,height:6}),seed,arr];
@@ -123,6 +123,13 @@ check('a carrier preserves the machined member through movement, reflection and 
         f('carrier','union',{},['move','arr']));
     }else if(variant==='hole'){
       fs.push(f('carrier','hole',{x:4,y:3,z:7,radius:1,depth:3,axis:'Z',direction:-1},['arr']));
+    }else if(variant==='slot'){
+      fs.push(f('carrier','slot',{x:4,y:3,z:6,axis:'Z',direction:-1,depth:1.3,width:2.2,length:4.8,angle:32},['arr']));
+    }else if(variant==='holeWizard'){
+      fs.push(f('carrier','holeWizard',{kind:'counterbore',diameterMm:1.5,recessDiameterMm:3.2,recessDepthMm:.95,
+        through:true,x:4,y:3,z:6,direction:-1,axis:'Z'},['arr']));
+    }else if(variant==='multiHole'){
+      fs.push(f('carrier','multiHole',{points:[[4,3,6],[4,7,6]],radius:.9,depth:2.25,axis:'Z',direction:-1},['arr']));
     }else if(variant==='cut'){
       fs.push(f('tool','box',{width:2,depth:2,height:5}),f('move','transform',{x:3,y:2,z:3},['tool']),
         f('carrier','cut',{},['arr','move']));
@@ -143,6 +150,13 @@ check('a carrier preserves the machined member through movement, reflection and 
     await commit(k,doc(fs));
     const edgeIds=[rim('carrier',53)];
     assert.ok(edgeIds[0]>=0,variant);
+    if(['holeWizard','multiHole'].includes(variant)){
+      const made=edgeAt(k,'carrier',4,3,6,variant==='multiHole'?.9:1.6);
+      const fresh=captureViewportSelectionReferences(k.activeShape('carrier'),cad,
+        {bodyId:'carrier',kind:'edge',ids:[made]},k);
+      assert.equal(fresh.status,'captured');
+      assert.deepEqual(resolveViewportSelectionReferences(k.activeShape('carrier'),cad,fresh,k).selection.ids,[made]);
+    }
     const ticket=captureViewportSelectionReferences(k.activeShape('carrier'),cad,
       {bodyId:'carrier',kind:'edge',ids:edgeIds},k);
     assert.equal(ticket.status,'captured',variant);

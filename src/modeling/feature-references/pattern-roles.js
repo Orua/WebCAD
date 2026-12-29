@@ -11,7 +11,8 @@ const cross=(a,b)=>a.map((_,i)=>a[(i+1)%3]*b[(i+2)%3]-a[(i+2)%3]*b[(i+1)%3]);
 const zero=[0,0,0];
 const identity={point:v=>v,direction:v=>v};
 const patterns=new Set(['linearPattern','circularPattern','pathPattern']);
-const subtractive=new Set(['hole','cut','multiPocket','faceHole']);
+const localMachining=new Set(['hole','faceHole','multiPocket','multiHole','slot','holeWizard']);
+const subtractive=new Set(['cut',...localMachining]);
 const carriers=new Set(['transform','copy','mirror','union',...subtractive]);
 export const isPatternSource=op=>patterns.has(op)||carriers.has(op)||op==='box'||op==='sketchProfile'||op==='profileExtrude';
 
@@ -250,6 +251,17 @@ export function patternRoles(geometry,shape,cad,source,inputs,history){
             }
           });
         });
+      }
+      // A new pocket or bore on the array is owned by the machining
+      // operation, never by a nearby station. Only assign a fresh identity
+      // to a unique edge absent from the incoming stock. Do not promote
+      // ambiguous input edges or match across a change of machining recipe.
+      if(kind==='edges'&&localMachining.has(feature.op)&&refs.length===1){
+        const recipe=contractHash([feature.op,refs[0],feature.params,feature.placement??null]);
+        for(const [key,item] of present){
+          if(key&&item&&!index.has(key))
+            index.set(key,{role:'pattern:'+contractHash(['machined',recipe,key])});
+        }
       }
       const roles=keys.map(key=>index.get(key)?.role),seen=new Set(),duplicates=new Set();
       for(const role of roles){
