@@ -10,6 +10,25 @@ function exactCenterMaterialDepth(shape,cad,start,axis){
   const box=shape.boundingBox;let line,common;
   try{const [min,max]=box.bounds,length=Math.hypot(...max.map((v,i)=>v-min[i]))*2+10;line=cad.makeLine(start,pointOnRay(start,axis,length));common=shape.intersect(line);const edges=common.edges,intervals=[];try{for(const edge of edges){const a=edge.startPoint,b=edge.endPoint;try{const ta=dot(a.toTuple().map((v,i)=>v-start[i]),axis),tb=dot(b.toTuple().map((v,i)=>v-start[i]),axis);intervals.push([Math.min(ta,tb),Math.max(ta,tb)]);}finally{dispose(a);dispose(b);}}}finally{edges.forEach(dispose);}const entry=intervals.find(([lo,hi])=>Math.abs(lo)<1e-5&&hi>1e-5);if(!entry)throw new Error('孔中心未从选定位置进入连续材料');return {firstDepth:entry[1],throughDepth:Math.max(...intervals.map(([,hi])=>hi))};}finally{[box,line,common].forEach(dispose);}
 }
+// A center ray does not see the low side of a sloped exit or a nearby
+// cavity. Test the complete finite cutter against the trimmed stock faces.
+// The entry surface may touch the shank, but never the bottom or the tip
+// (a curved entry and exit can be part of the same face).
+function requireBlindWall(shape,tool,tip,cad,start,axis,depth,label){
+  const [hold,release]=cad.localGC();
+  try{
+    const floor=tip||tool.faces.map(hold).find(face=>face.geomType==='PLANE'&&
+      dot(hold(face.center).toTuple().map((v,i)=>v-start[i]),axis)>depth/2);
+    if(!floor)throw new Error('无法核对孔底形状');
+    const envelope=hold(new cad.DistanceQuery(tool)),entry=hold(new cad.DistanceQuery(hold(cad.makeVertex(start))));
+    const bottom=hold(new cad.DistanceQuery(floor));
+    for(const face of shape.faces.map(hold)){
+      if(envelope.distanceTo(face)>1e-5)continue;
+      if(entry.distanceTo(face)<=1e-7&&bottom.distanceTo(face)>1e-5)continue;
+      throw new Error(label+'到达或穿过局部材料边界，请缩短孔深或减小直径');
+    }
+  }finally{release();}
+}
 function frustum(cad,point,axis,largeRadius,smallRadius,depth){const r=radial(axis),at=(radius,z)=>pointOnRay(pointOnRay(point,axis,z),r,radius),points=[point,at(largeRadius,0),at(smallRadius,depth)];if(smallRadius>0)points.push(pointOnRay(point,axis,depth));const face=cad.makePolygon(points);try{return cad.revolution(face,point,axis,360);}finally{dispose(face);}}
 export function buildHoleWizard(shape,p,cad,frame){
   const kind=p.kind||'plain';if(!['plain','counterbore','countersink'].includes(kind))throw new Error('未知孔型');
@@ -36,11 +55,13 @@ export function buildHoleWizard(shape,p,cad,frame){
   try{
     small=cad.makeCylinder(diameter/2,cylinderDepth,start,axis);
     if(tipLength){tip=frustum(cad,pointOnRay(start,axis,cylinderDepth),axis,diameter/2,0,tipLength);cutter=small.fuse(tip);}
+    if(!through)requireBlindWall(shape,cutter||small,tip,cad,start,axis,cylinderDepth,'盲孔深度（含钻尖）');
     first=shape.cut(cutter||small);
     const before=Math.abs(cad.measureVolume(shape)),afterSmall=first.isNull?0:Math.abs(cad.measureVolume(first));
     if(before-afterSmall<=Math.max(1e-8,before*1e-12))throw Object.assign(new Error('小孔未切入材料'),{code:'NO_MATERIAL_REMOVED'});
     if(kind==='plain'){result=first;first=null;return result;}
     large=kind==='counterbore'?cad.makeCylinder(largeDiameter/2,recessDepth,start,axis):frustum(cad,start,axis,largeDiameter/2,diameter/2,recessDepth);
+    requireBlindWall(shape,large,null,cad,start,axis,recessDepth,'沉孔/沉头');
     result=first.cut(large);const after=result.isNull?0:Math.abs(cad.measureVolume(result));
     if(afterSmall-after<=Math.max(1e-8,before*1e-12))throw Object.assign(new Error('沉孔/沉头没有去除额外材料'),{code:'NO_MATERIAL_REMOVED'});
     return result;

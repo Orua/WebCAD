@@ -7,6 +7,37 @@ import {CadKernel} from '../src/cad-kernel.js';
 const base={version:2,features:[{id:'box',op:'box',params:{width:30,depth:30,height:10},refs:[]}],imports:{}};
 const common={diameterMm:4,depthMm:6,through:false,x:15,y:15,z:10,axis:'Z',direction:-1};
 
+const wedge=[
+  {id:'section',op:'sketchProfile',refs:[],params:{profileVersion:1,output:'face',
+    entities:[{id:'p',type:'rectangle',originMm:[0,0],widthMm:38,heightMm:26}],
+    loops:[{id:'loop',edges:[{entityId:'p',reversed:false}]}],
+    regions:[{id:'stock',outerLoopId:'loop',holeLoopIds:[]}]}},
+  {id:'stock',op:'profileExtrude',refs:['section'],params:{operation:'newBody',extent:'toPlane',
+    direction:1,planePoint:[0,0,8],planeNormal:[-.9,0,1],allowanceMm:0}},
+];
+const drillOnSlope=params=>({...base,features:[...wedge,
+  {id:'bore',op:'holeWizard',refs:['stock'],params:{...common,x:20,y:8,z:0,direction:1,kind:'plain',diameterMm:6,...params}}]});
+
+test('blind hole and recess must retain material over the complete tool on a sloped exit',async()=>{
+  const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))}),k=new CadKernel(oc);
+  try{
+    const drill=p=>k.rebuild(drillOnSlope(p),{headless:true});
+    // Center depth 26, first flat-end contact at 26 - 3 * .9 = 23.3.
+    await drill({depthMm:23});
+    const good=k.activeShape('bore'),saved=good.serialize();
+    assert.ok(Math.abs(k.measure('bore').volume-(38*26*25.1-9*Math.PI*23))<1e-5);
+    for(const depthMm of [23.3,25]){
+      await assert.rejects(drill({depthMm}),/盲孔深度/);
+      assert.equal(k.activeShape('bore'),good);
+      assert.equal(good.serialize(),saved);
+    }
+    await assert.rejects(drill({kind:'counterbore',depthMm:23,recessDepthMm:22,recessDiameterMm:10}),/沉孔/);
+    // A cone can safely extend past the flat end's contact depth.
+    await drill({depthMm:23,drillPoint:'angled',drillPointAngleDeg:118});
+    await assert.rejects(drill({depthMm:23.4,drillPoint:'angled',drillPointAngleDeg:118}),/盲孔深度/);
+  }finally{k.dispose();}
+});
+
 test('hole wizard cuts one exact blind or through feature and rejects accidental breakthrough',async()=>{
   const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))}),kernel=new CadKernel(oc);
   const run=async params=>{
