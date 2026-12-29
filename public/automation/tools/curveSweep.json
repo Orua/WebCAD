@@ -1235,7 +1235,8 @@
     "tests/path-tools-history.test.mjs",
     "tests/operation-contract.test.mjs",
     "tests/local-checkpoint.test.mjs",
-    "tests/rebuild-pool.test.mjs"
+    "tests/rebuild-pool.test.mjs",
+    "tests/robust-union.test.mjs"
   ],
   "verification": {
     "contract": "not_migrated",
@@ -2411,5 +2412,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:849672b72054f5bdf9ebb41efc7d450dff524158578625148acafacb805f7722"
+  "docsHash": "sha256:c91e5f6b9fe2510a677d6b65f5990ff1963d56631d9f16a073addda32ff4027e"
 }
