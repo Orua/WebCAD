@@ -15,6 +15,23 @@ test('batch spherical bumps fuse and blend only their actual source seams',async
   }finally{kernel.dispose();}
 });
 
+test('a failed edge bump blend reports that the original stock was retained',async()=>{
+  const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});
+  const kernel=new CadKernel(oc),stock={id:'stock',op:'box',params:{width:15,depth:10,height:3},refs:[]};
+  try{
+    const base={version:2,imports:{},features:[stock]};
+    await kernel.rebuild(base,{headless:true});
+    const before=kernel.shapes.get('stock').serialize();
+    for(const blendRadiusMm of [.07,{maxMm:3.2,minMm:.07,stepRatio:.42,maxAttempts:6}]){
+      const bump={id:'bump',op:'bumpSet',refs:['stock'],params:{blendRadiusMm,requireConnected:true,
+        requireExposed:true,bumps:[{centerMm:[13.45,5,2.15],radiusMm:1.67}]}};
+      await assert.rejects(kernel.rebuild({...base,features:[stock,bump]},{headless:true}),
+        {code:'BLEND_BUILD_FAILED',message:/本次融合未提交.*原模型保留/});
+      assert.equal(kernel.shapes.get('stock').serialize(),before);
+    }
+  }finally{kernel.dispose();}
+});
+
 test('ellipsoid bumps use exact three-axis geometry in the same one-pass pipeline',async()=>{
   const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))}),kernel=new CadKernel(oc),params={bumps:[{centerMm:[4.9,0,0],radiiMm:[1,.8,.6]}],blendRadiusMm:.05};
   try{

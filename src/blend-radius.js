@@ -45,5 +45,6 @@ export function buildBlendRadius(shape,{selector,context,radiusMm,blendLaw}={}){
 export function attemptBlendRadius(shape,params={}){
   try{return {shape:buildBlendRadius(shape,params),warning:null,report:{status:'applied'}};}
   catch(error){if(String(error?.code||'').startsWith('SELECTOR_')||error?.code==='PARAM_RANGE_INVALID')throw error;
-    return {shape:null,warning:{code:'BLEND_SKIPPED',message:`圆角未应用，保留原布尔结果：${String(error?.message||error)}`},report:{status:'skipped',cause:error?.code||'GEOMETRY_INVALID'}};}
+    const failureReason=String(error?.message||error);
+    return {shape:null,failureReason,warning:{code:'BLEND_SKIPPED',message:`圆角未应用，保留原布尔结果：${failureReason}`},report:{status:'skipped',cause:error?.code||'GEOMETRY_INVALID'}};}
 }

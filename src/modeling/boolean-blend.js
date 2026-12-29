@@ -21,10 +21,10 @@ export function finishBooleanBlend(shape,params,sourceIds,{sourceGroups=sourceId
   if(typeof params.blendRadiusMm==='object'){
     if(params.blendLaw){shape.delete();throw Object.assign(new Error('范围搜索不能同时传入变半径规律'),{code:'PARAM_SCHEMA_INVALID'});}
     search=probeBlendRadius(shape,{selector,context,...params.blendRadiusMm});
-    if(search.status!=='feasible'){shape.delete();throw Object.assign(new Error('指定范围内没有完整有效的接缝圆角'),{code:'BLEND_BUILD_FAILED',details:{tried:search.tried}});}
+    if(search.status!=='feasible'){shape.delete();throw Object.assign(new Error('指定范围内没有完整有效的接缝圆角。本次融合未提交，原模型保留。'),{code:'BLEND_BUILD_FAILED',details:{tried:search.tried}});}
     input.radiusMm=search.feasibleMaxMm;
   }
   const attempt=attemptBlendRadius(shape,input);
-  if(!attempt.shape){shape.delete();throw Object.assign(new Error(attempt.warning?.message||'指定半径修顺失败；未提交融合'),{code:'BLEND_BUILD_FAILED'});}
+  if(!attempt.shape){shape.delete();throw Object.assign(new Error(`指定半径的接缝圆角失败。本次融合未提交，原模型保留。${attempt.failureReason}`),{code:'BLEND_BUILD_FAILED'});}
   const result=attempt.shape;result.booleanReport=shape.booleanReport;result.blendRadiusReport={...result.blendRadiusReport,status:'applied',requestedRadiusMm:params.blendRadiusMm,radiusUsedMm:input.radiusMm,attemptCount:search?.tried.length??1,...(search?{tried:search.tried}:{})};shape.delete();return result;
 }

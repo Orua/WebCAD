@@ -37,7 +37,7 @@
       "diameterMm": {
         "type": "number",
         "exclusiveMinimum": 0,
-        "description": "Finished internal bore diameter",
+        "description": "Diameter of the cylindrical cut, in mm",
         "unit": "mm",
         "quantityKind": "length",
         "quantizationPolicy": "none"
@@ -45,7 +45,7 @@
       "depthMm": {
         "type": "number",
         "exclusiveMinimum": 0,
-        "description": "Inward axial cutting depth",
+        "description": "Inward axial cutting depth measured from the selected face",
         "unit": "mm",
         "quantityKind": "length",
         "quantizationPolicy": "none"
@@ -87,7 +87,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Select one actual planar face of one solid; origin is its exact area centroid, axis points inward along the reversed outward normal. A degree-1 or higher BSpline is accepted only when every control pole lies on that same plane. Curved ruled/loft faces are refused (CAPABILITY_UNAVAILABLE); this tool does not project a recess onto a curved surface. No active reference frame is reapplied. Requires material removal and one valid remaining solid. Depth is uniform along the plane normal. Nonplanar faces, ambiguous sources, an empty result or disjoint remaining solids are refused; failure preserves the source. Face IDs are revision-local; queryGeometry first. When targetFaceSignature is stored, an upstream edit remaps the face instead of failing UNSAFE_LEGACY_REFERENCE. Cuts a cylinder centered on the section centroid; an existing circular opening must be smaller than the requested finished diameter. Does not simulate machine feeds.",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Select one actual planar face of one solid; origin is its exact area centroid, axis points inward along the reversed outward normal. A degree-1 or higher BSpline is accepted only when every control pole lies on that same plane. Curved ruled/loft faces are refused (CAPABILITY_UNAVAILABLE); this tool does not project a recess onto a curved surface. No active reference frame is reapplied. Requires material removal and one valid remaining solid. Depth is uniform along the plane normal. Nonplanar faces, ambiguous sources, an empty result or disjoint remaining solids are refused; failure preserves the source. Face IDs are revision-local; queryGeometry first. When targetFaceSignature is stored, an upstream edit remaps the face instead of failing UNSAFE_LEGACY_REFERENCE. Cuts a cylinder centered on the section centroid. A narrower, deeper step can extend an existing blind bore while keeping its larger entrance. The cutter must reach material below the old bore bottom in that case. An entirely empty cut returns NO_MATERIAL_REMOVED. Does not simulate machine feeds.",
   "title": "Bore inside a selected planar section",
   "category": "modification",
   "synonyms": [
@@ -97,7 +97,7 @@
     "内车"
   ],
   "description": "Bore inside a selected planar section",
-  "schemaHash": "sha256:91b62b3fa466ce834aa9870675f973fb3808d5c5c505fab5d9d029336e163c07",
+  "schemaHash": "sha256:f69e1bc152e575d40bcb0c73b8a9a09a625a4590d4e8e41a73924ef222d3edcd",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -157,7 +157,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "Select one actual planar face of one solid; origin is its exact area centroid, axis points inward along the reversed outward normal. A degree-1 or higher BSpline is accepted only when every control pole lies on that same plane. Curved ruled/loft faces are refused (CAPABILITY_UNAVAILABLE); this tool does not project a recess onto a curved surface. No active reference frame is reapplied. Requires material removal and one valid remaining solid. Depth is uniform along the plane normal. Nonplanar faces, ambiguous sources, an empty result or disjoint remaining solids are refused; failure preserves the source. Face IDs are revision-local; queryGeometry first. When targetFaceSignature is stored, an upstream edit remaps the face instead of failing UNSAFE_LEGACY_REFERENCE. Cuts a cylinder centered on the section centroid; an existing circular opening must be smaller than the requested finished diameter. Does not simulate machine feeds."
+    "Select one actual planar face of one solid; origin is its exact area centroid, axis points inward along the reversed outward normal. A degree-1 or higher BSpline is accepted only when every control pole lies on that same plane. Curved ruled/loft faces are refused (CAPABILITY_UNAVAILABLE); this tool does not project a recess onto a curved surface. No active reference frame is reapplied. Requires material removal and one valid remaining solid. Depth is uniform along the plane normal. Nonplanar faces, ambiguous sources, an empty result or disjoint remaining solids are refused; failure preserves the source. Face IDs are revision-local; queryGeometry first. When targetFaceSignature is stored, an upstream edit remaps the face instead of failing UNSAFE_LEGACY_REFERENCE. Cuts a cylinder centered on the section centroid. A narrower, deeper step can extend an existing blind bore while keeping its larger entrance. The cutter must reach material below the old bore bottom in that case. An entirely empty cut returns NO_MATERIAL_REMOVED. Does not simulate machine feeds."
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -232,7 +232,7 @@
   "contract": {
     "purpose": "Bore inside a selected planar section",
     "whenToUse": [
-      "Select one actual planar face of one solid; origin is its exact area centroid, axis points inward along the reversed outward normal. A degree-1 or higher BSpline is accepted only when every control pole lies on that same plane. Curved ruled/loft faces are refused (CAPABILITY_UNAVAILABLE); this tool does not project a recess onto a curved surface. No active reference frame is reapplied. Requires material removal and one valid remaining solid. Depth is uniform along the plane normal. Nonplanar faces, ambiguous sources, an empty result or disjoint remaining solids are refused; failure preserves the source. Face IDs are revision-local; queryGeometry first. When targetFaceSignature is stored, an upstream edit remaps the face instead of failing UNSAFE_LEGACY_REFERENCE. Cuts a cylinder centered on the section centroid; an existing circular opening must be smaller than the requested finished diameter. Does not simulate machine feeds."
+      "Select one actual planar face of one solid; origin is its exact area centroid, axis points inward along the reversed outward normal. A degree-1 or higher BSpline is accepted only when every control pole lies on that same plane. Curved ruled/loft faces are refused (CAPABILITY_UNAVAILABLE); this tool does not project a recess onto a curved surface. No active reference frame is reapplied. Requires material removal and one valid remaining solid. Depth is uniform along the plane normal. Nonplanar faces, ambiguous sources, an empty result or disjoint remaining solids are refused; failure preserves the source. Face IDs are revision-local; queryGeometry first. When targetFaceSignature is stored, an upstream edit remaps the face instead of failing UNSAFE_LEGACY_REFERENCE. Cuts a cylinder centered on the section centroid. A narrower, deeper step can extend an existing blind bore while keeping its larger entrance. The cutter must reach material below the old bore bottom in that case. An entirely empty cut returns NO_MATERIAL_REMOVED. Does not simulate machine feeds."
     ],
     "whenNotToUse": [
       {
@@ -283,7 +283,7 @@
         }
       },
       "diameterMm": {
-        "meaning": "Finished internal bore diameter",
+        "meaning": "Diameter of the cylindrical cut, in mm",
         "unit": "mm",
         "range": [
           0,
@@ -291,7 +291,7 @@
         ]
       },
       "depthMm": {
-        "meaning": "Inward axial cutting depth",
+        "meaning": "Inward axial cutting depth measured from the selected face",
         "unit": "mm",
         "range": [
           0,
@@ -437,7 +437,7 @@
   },
   "purpose": "Bore inside a selected planar section",
   "whenToUse": [
-    "Select one actual planar face of one solid; origin is its exact area centroid, axis points inward along the reversed outward normal. A degree-1 or higher BSpline is accepted only when every control pole lies on that same plane. Curved ruled/loft faces are refused (CAPABILITY_UNAVAILABLE); this tool does not project a recess onto a curved surface. No active reference frame is reapplied. Requires material removal and one valid remaining solid. Depth is uniform along the plane normal. Nonplanar faces, ambiguous sources, an empty result or disjoint remaining solids are refused; failure preserves the source. Face IDs are revision-local; queryGeometry first. When targetFaceSignature is stored, an upstream edit remaps the face instead of failing UNSAFE_LEGACY_REFERENCE. Cuts a cylinder centered on the section centroid; an existing circular opening must be smaller than the requested finished diameter. Does not simulate machine feeds."
+    "Select one actual planar face of one solid; origin is its exact area centroid, axis points inward along the reversed outward normal. A degree-1 or higher BSpline is accepted only when every control pole lies on that same plane. Curved ruled/loft faces are refused (CAPABILITY_UNAVAILABLE); this tool does not project a recess onto a curved surface. No active reference frame is reapplied. Requires material removal and one valid remaining solid. Depth is uniform along the plane normal. Nonplanar faces, ambiguous sources, an empty result or disjoint remaining solids are refused; failure preserves the source. Face IDs are revision-local; queryGeometry first. When targetFaceSignature is stored, an upstream edit remaps the face instead of failing UNSAFE_LEGACY_REFERENCE. Cuts a cylinder centered on the section centroid. A narrower, deeper step can extend an existing blind bore while keeping its larger entrance. The cutter must reach material below the old bore bottom in that case. An entirely empty cut returns NO_MATERIAL_REMOVED. Does not simulate machine feeds."
   ],
   "whenNotToUse": [
     {
@@ -835,5 +835,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ec0e61aee775f885bc48e79fae2d24b8e76777d08469c1904e00344b7f3d6268"
+  "docsHash": "sha256:74dea92578f6e71fe447a51b62bbcfae41e4474a649b2b63d5e58f92ed0b55df"
 }
