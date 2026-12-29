@@ -4,6 +4,21 @@ import {getOperation,validateOperationExample} from '../src/operation-registry.j
 import {validateSchema} from '../src/contracts/operation-schema.js';
 import {createCommandService} from '../src/command-service.js';
 import {createReferenceSystem} from '../src/work-frame.js';
+import {bodyState,bodyWarnings,scopeOperationWarnings} from '../src/body-state.js';
+test('the sweep card points to readable per-body reports and scoped batch warnings',()=>{
+  const text=getOperation('curveSweep').inputSchema.properties.loftDegree.description;
+  const loftReport={warning:{code:'LOFT_VOLUME_MISMATCH'},envelopeWarning:{code:'LOFT_ENVELOPE_EXCEEDED'}};
+  const body={id:'curve',loftReport},state=bodyState(body);
+  for(const name of Object.keys(loftReport)){
+    assert.ok(text.includes('getState().bodies[].loftReport.'+name));
+    assert.equal(state.loftReport[name].code,loftReport[name].code);
+  }
+  assert.ok(text.includes('results[].result.warnings'));
+  const all=bodyWarnings([body,{...body,id:'other'}]);
+  const own=scopeOperationWarnings(all,{createdBodyIds:['curve']});
+  assert.deepEqual(own.map(w=>w.code),['LOFT_VOLUME_MISMATCH','LOFT_ENVELOPE_EXCEEDED']);
+  assert.ok(own.every(w=>w.bodyId==='curve'));
+});
 const points=[[20,0,0],[Math.SQRT2*10,Math.SQRT2*10,0],[0,20,0]];
 test('round sweep missing radius is a parameter error at the exact field, not a kernel failure',()=>{
  const original={pathType:'arc',points,section:'round',sectionSize:2.5};

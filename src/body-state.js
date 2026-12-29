@@ -21,7 +21,7 @@ export function bodyWarnings(bodies){
   ]);
 }
 // Execute receipts should not attribute another body's leftover union warnings
-// to an unrelated pattern or boolean. Document getState().warnings stays complete.
+// to an unrelated pattern or boolean. getState exposes the per-body loftReport.
 export function scopeOperationWarnings(warnings,{createdBodyIds=[],replacements=[],deletedBodyIds=[],refs=[],editedBodyIds=[]}={}){
   const ids=new Set([...createdBodyIds,...deletedBodyIds,...(refs||[]),...(editedBodyIds||[]),...(replacements||[]).flatMap(row=>[row.before,row.after])].filter(Boolean));
   return (warnings||[]).filter(warning=>ids.size?(!warning.bodyId||ids.has(warning.bodyId)):!warning.bodyId);
