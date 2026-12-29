@@ -99,6 +99,22 @@ function descriptor(item,cad){
   }finally{for(const v of owned.reverse())v.delete();}
 }
 
+// Equal supporting circles alone do not prove that two trims form one rim.
+// Require a shared pair of real vertices, opposite halves and a closed result.
+function mergedRim(a,b,result,cad){
+  if(!a||!b||!result||a.geomType!=='CIRCLE'||b.geomType!=='CIRCLE'||result.geomType!=='CIRCLE')return false;
+  const owned=[],vertices=edge=>Array.from(cad.iterTopo(edge.wrapped,'vertex'),v=>{owned.push(v);return v;});
+  try{
+    const left=vertices(a),right=vertices(b);
+    if(left.length!==2||right.length!==2||!left.every(v=>right.some(w=>v.IsSame(w)))||vertices(result).length!==1)return false;
+    const distance=(p,q)=>Math.hypot(...plus(tuple(p),tuple(q),-1));
+    const diameter=distance(a.startPoint,a.endPoint),half=Math.PI*diameter/2;
+    return diameter>1e-6&&Math.abs(distance(a.pointAt(.5),b.pointAt(.5))-diameter)<1e-7&&
+      Math.abs(cad.measureLength(a)-half)<1e-7&&Math.abs(cad.measureLength(b)-half)<1e-7&&
+      Math.abs(cad.measureLength(result)-2*half)<1e-7;
+  }finally{for(const v of owned)v.delete();}
+}
+
 // A fused pattern can merge two semicircles into one edge and can reorder
 // faces. Match actual support geometry to copies of the original feature.
 // A shared support with multiple possible owners is never an instance key.
@@ -116,14 +132,17 @@ export function patternRoles(geometry,shape,cad,source,inputs,history){
     // intermediate world coordinates. Unsupported or non-unique matches stay null.
     function derive(feature,result){
       if(memo.has(feature))return memo.get(feature);
-      const actual=result[kind].map(hold).map(item=>descriptor(item,cad));
+      const items=result[kind].map(hold),actual=items.map(item=>descriptor(item,cad));
       const keys=actual.map(describe=>describe&&JSON.stringify(describe(identity)));
-      const present=new Set(keys),index=new Map(),transforms=transfers(feature);
+      const present=new Map(),index=new Map(),transforms=transfers(feature);
+      keys.forEach((key,i)=>present.set(key,present.has(key)?null:items[i]));
       for(const id of feature.refs){
         const base=inputs?.get(id),parent=history?.get(id);
         if(!base?.wrapped)return {actual,roles:[]};
         const prior=patternLineage(parent,history)?derive(parent,base):null;
-        const prototypes=prior?.actual??base[kind].map(hold).map(item=>descriptor(item,cad));
+        const raw=prior?null:base[kind].map(hold);
+        const prototypes=prior?.actual??raw.map(item=>descriptor(item,cad));
+        const allowMerge=!prior&&kind==='edges'&&feature.op==='pathPattern'&&feature.params.outputMode==='fuse';
         prototypes.forEach((describe,j)=>{
           if(!describe)return;
           const primitive=prior?prior.roles[j]:contractHash(describe(identity));
@@ -131,12 +150,17 @@ export function patternRoles(geometry,shape,cad,source,inputs,history){
             const key=JSON.stringify(describe(t));
             if(!present.has(key))return;
             const role=primitive?'pattern:'+contractHash([feature.op,id,i,primitive]):null;
-            if(!index.has(key))index.set(key,role);
-            else if(feature.op==='pathPattern'||index.get(key)!==role)index.set(key,null);
+            const previous=index.get(key);
+            if(!previous)index.set(key,{role,station:t,arc:allowMerge?raw[j]:null});
+            else if(previous.role!==role)previous.role=null;
+            else if(feature.op==='pathPattern'){
+              if(!allowMerge||previous.station!==t||!mergedRim(previous.arc,raw[j],present.get(key),cad))previous.role=null;
+              previous.arc=null; // A third contributor is always ambiguous.
+            }
           });
         });
       }
-      const roles=keys.map(key=>index.get(key)),seen=new Set(),duplicates=new Set();
+      const roles=keys.map(key=>index.get(key)?.role),seen=new Set(),duplicates=new Set();
       for(const role of roles){
         if(seen.has(role))duplicates.add(role);
         seen.add(role);

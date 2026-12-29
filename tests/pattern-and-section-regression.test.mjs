@@ -5,6 +5,7 @@ import {applyReferenceUpdates} from '../src/apply-reference-updates.js';
 import {encodeProjectV4,decodeProject} from '../src/project-container.js';
 import {assertHistoryEditSafe} from '../src/history-edit-safety.js';
 import {inspectReferenceGeometry} from '../src/modeling/feature-references/geometry.js';
+import {patternRoles} from '../src/modeling/feature-references/pattern-roles.js';
 import {captureViewportSelectionReferences,resolveViewportSelectionReferences} from '../src/modeling/feature-references/selection.js';
 import {extractPlaneSection,chainSectionEdges} from '../src/reference-curves.js';
 import {createKernel,measureExact} from './freeform-exchange.mjs';
@@ -167,6 +168,44 @@ check('a shared union edge cannot prove either pattern contributor',async k=>{
   const picked=captureViewportSelectionReferences(k.activeShape('shared'),cad,
     {bodyId:'shared',kind:'edge',ids:[id]},k);
   assert.equal(picked.status,'cleared');
+});
+check('a fused path binds two connected sketch semicircles to one rim, never to a different station',async k=>{
+  const fs=linear().slice(0,2);
+  fs.push(f('arr','pathPattern',{segments:[{type:'line',points:[[0,0,0],[42,0,0]]}],count:4,outputMode:'fuse'},['base']));
+  await commit(k,doc(fs));
+  const shape=k.activeShape('arr'),id=edgeAt(k,'arr',53,5,6,2);
+  const ticket=captureViewportSelectionReferences(shape,cad,{bodyId:'arr',kind:'edge',ids:[id]},k);
+  assert.equal(ticket.status,'captured');
+  const geometry=geom(k,'arr');
+  const arc=(x,y)=>cad.makeThreePointArc([x-2,5,6],[x,y,6],[x+2,5,6]);
+  // Coincident but disconnected halves, duplicate halves, an extra trim, and
+  // a second bore projected to the same location from another station.
+  for(const pieces of [
+    [arc(11,7),arc(11,3)], [arc(11,7),arc(11,7)],
+    [k.shapes.get('base').clone(),arc(11,3)], [k.shapes.get('base').clone(),arc(25,7)]
+  ]){
+    const ambiguous=cad.makeCompound(pieces);
+    try{
+      const edge=patternRoles(geometry,shape,cad,fs[2],new Map([['base',ambiguous]])).edges[id];
+      assert.equal(edge.role,null);assert.equal(edge.exact,null);
+    }finally{ambiguous.delete();}
+  }
+  const saved=await commit(k,doc([...fs,f('end','chamfer',{edgeIds:[id],distance:.28},['arr'])]));
+  assert.ok(saved.features.at(-1).topologyReferences);
+  const original=k.activeShape('end');
+  await assert.rejects(edit(k,saved,rows=>{rows[2].params.count=3;}),{code:'STALE_REFERENCE'});
+  assert.equal(k.activeShape('end'),original);
+  const edited=await edit(k,saved,rows=>{rows[2].params.segments[0].points[1][0]=63;});
+  const desired=edgeAt(k,'arr',74,5,6,2);
+  assert.ok(desired>=0);
+  assert.deepEqual(edited.features.at(-1).params.edgeIds,[desired]);
+  assert.deepEqual(resolveViewportSelectionReferences(k.shapes.get('arr'),cad,ticket,k).selection.ids,[desired]);
+  const reload=await decodeProject(encodeProjectV4({...edited,version:4,documentId:'split-rim',binaryAssets:{}}));
+  k.dispose();
+  await commit(k,reload);
+  assert.ok(edgeAt(k,'end',53,5,6,2)>=0);
+  assert.equal(edgeAt(k,'end',74,5,6,2),-1);
+  valid(k,k.activeShape('end'));
 });
 check('a repeated boss retains the selected top face on both groove and extrusion',async k=>{
   for(const op of ['faceGroove','faceExtrude']){
