@@ -27,6 +27,35 @@ function rotatePath(angle) {
   return ([x,y,z=0]) => [x, y*cos-z*sin, y*sin+z*cos];
 }
 
+test('arc bends compare their radius with the in-plane half section, including at collapse', () => useGeometry(hold => {
+  const tilt = rotatePath(40);
+  const arc = radius => ({...bandEllipse,pathType:'arc',planeNormal:tilt([0,0,1]),
+    points:[0,65,130].map(deg=>tilt([radius*Math.cos(deg*Math.PI/180),radius*Math.sin(deg*Math.PI/180)]))});
+  for (const radius of [1.4,1.6]) assert.throws(()=>buildCurveSweep(arc(radius),cad),/内弯半径不足/);
+  const ok = hold(buildCurveSweep(arc(1.61),cad));
+  near(closedSolidVolume(ok),Math.PI*1.6*.55*1.61*130*Math.PI/180,.00001,'small safe bend');
+  // The strip's width is out of plane. A 4 mm wide strip is still safe
+  // here, but changing only its radial depth to 3 mm is not.
+  const band = {...arc(1.4),...strip};
+  const good = hold(buildCurveSweep(band,cad));
+  near(closedSolidVolume(good),stripArea*1.4*130*Math.PI/180,.001,'strip radial depth');
+  assert.throws(()=>buildCurveSweep({...band,sectionDepth:3},cad),/内弯半径不足/);
+  const segments = [{type:'line',points:[[1.4,-4],[1.4,0]].map(tilt)},{type:'arc',points:arc(1.4).points}];
+  assert.throws(()=>buildCurveSweep({...bandEllipse,pathType:'segments',segments,planeNormal:band.planeNormal},cad),/内弯半径不足/);
+}));
+
+test('a local spline fold is checked on the actual fit, including intervals between input points', () => useGeometry(hold => {
+  const tilt = rotatePath(68);
+  const points = [[0,0],[.32,.02],[3.7,1.1],[7.9,.25],[12,-.22],[17,1.55],[19,3],[25,2.24],[30,1.1],[36,2.1]]
+    .map(p=>add(tilt(p),[16,-30,25]));
+  const params = {...bandEllipse,pathType:'spline',points,planeNormal:tilt([0,0,1]),tolerance:.001};
+  assert.throws(()=>buildCurveSweep(params,cad),/内弯半径不足/);
+  for (const changes of [{sectionWidth:.4},{tolerance:.5}]) {
+    const safe = hold(buildCurveSweep({...params,...changes},cad));
+    assert.ok(closedSolidVolume(safe)>0);
+  }
+}));
+
 test('swept spans cannot intersect away from the shared seam, even on a single returning arc', async () => {
   const {CadKernel} = await import('../src/cad-kernel.js');
   const kernel = new CadKernel(oc);

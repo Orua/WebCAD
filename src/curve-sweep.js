@@ -2,6 +2,7 @@
 import {buildSectionCurveLoft} from './section-curve-loft.js';
 import {buildSpineLoft} from './loft-spine.js';
 import {checkSweepIntersections} from './modeling/sweep-intersections.js';
+import {checkPlanarBends} from './modeling/sweep-curvature.js';
 import {maxSegmentCornerDegrees, SHARP_CORNER_DEGREES, sharpSweepMessage} from './modeling/sweep-continuity.js';
 const MIN_TOLERANCE = 1e-5;
 const MAX_TOLERANCE = 0.5;
@@ -123,6 +124,8 @@ export function buildCurveSweep(params, cad) {
       circle = cad.makeCircle(radius, center, startTangent);
       profile = cad.assembleWire([circle]);
     } else {
+      const radialSize = section === 'ellipse' ? sectionWidth : section === 'roundedRectangle' ? sectionDepth : sectionSize;
+      checkPlanarBends(edges.length ? edges : [edge], radialSize/2, cad.getOC());
       const radial = pathPlaneNormal ? cross(startTangent, pathPlaneNormal) : [startTangent[1], -startTangent[0], 0];
       const length = norm(radial);
       if (!(length > EPS)) {
