@@ -95,6 +95,16 @@ function defaultSpineDepth(params,widthMm){
  if(Number.isFinite(params.sectionDepth)&&params.sectionDepth>0)return params.sectionDepth;
  return widthMm;
 }
+function nearestProfile(law,t){
+ // Sorted stations bracket the query. Subtracting the two gaps separately
+ // makes 0.2 appear closer to 0.3 than 0.1. An exact knot takes precedence
+ // even if its neighbour differs by just one representable value.
+ const right=law.findIndex(([s])=>s>=t);
+ if(right<0)return law.at(-1)[1];
+ if(!right||law[right][0]===t)return law[right][1];
+ const middle=(law[right-1][0]+law[right][0])/2;
+ return law[t-middle<=Number.EPSILON*Math.max(t,middle)?right-1:right][1];
+}
 export function buildSpineLoft(params,cad){
  // Recipes saved before rollMode retain the original per-station rotation.
  const rollMode=params.rollMode??'incremental';
@@ -144,7 +154,7 @@ export function buildSpineLoft(params,cad){
     tipCaps[key]={kind:'point',pointMm:centerMm};
   }else{
     const profileLaw=params.profileLaw;if(profileLaw!==undefined&&(!Array.isArray(profileLaw)||profileLaw.length<2||profileLaw.length>64||profileLaw.some((item,i)=>!Array.isArray(item)||item.length!==2||!Number.isFinite(item[0])||item[0]<0||item[0]>1||!item[1]||typeof item[1]!=='object'||(i&&item[0]<=profileLaw[i-1][0]))))throw new Error('profileLaw 须为 t 严格递增且位于 0..1 的 [[t,profile], ...]');let profile;
-    if(profileLaw){const nearest=profileLaw.reduce((best,item)=>Math.abs(item[0]-t)<Math.abs(best[0]-t)?item:best,profileLaw[0]);profile=nearest[1];}
+    if(profileLaw)profile=nearestProfile(profileLaw,t);
     stations.push({centerMm,normal,widthDirection:rolledWidth,widthMm,depthMm,t,...(profile?{profile}:{})});
   }
   previousTangent=normal;

@@ -34,7 +34,7 @@ function check(options,verify){
 }
 
 // Cut the finished solid, independently of station metadata or mesh bounds.
-function sectionAt(shape,x,width){
+function sectionAt(shape,x,width,depth=1){
   const section=extractPlaneSection(shape,{plane:'YZ',offset:x},cad),edges=section.edges;
   let yMin=Infinity,yMax=-Infinity,zMin=Infinity,zMax=-Infinity;
   try{
@@ -54,7 +54,7 @@ function sectionAt(shape,x,width){
     }
     console.log({x,widthY:yMax-yMin,depthZ:zMax-zMin});
     near(yMax-yMin,width,.01);
-    near(zMax-zMin,1,.01);
+    near(zMax-zMin,depth,.01);
   }finally{edges.forEach(e=>e.delete());section.delete();}
 }
 
@@ -160,6 +160,20 @@ test('the nearest profile is selected by travelled fraction, with ties going to 
     sectionAt(shape,15,2);
     sectionAt(shape,22.5,4);
   });
+});
+
+test('decimal profile ties choose the earlier section without masking a closer or exact station',()=>{
+  const diamond=w=>({kind:'spline',closed:true,interpolation:'polyline',
+    points2d:[[-w/2,0],[0,-1],[w/2,0],[0,1]]});
+  const options={spine:{kind:'polyline',pointsMm:[[0,0,0],[40,0,0]]},
+    stations:{count:6,distribution:'arcLength'},widthLaw:4,depthLaw:2};
+  for(const [left,right,expected] of [[0,.4,2],[.1,.3,2],[.11,.3,2],[.09,.3,6],
+    [.1-1e-12,.3,6],[.19999999999999998,.2,6]]){
+    check({...options,profileLaw:[[left,diamond(2)],[right,diamond(6)]]},({spineFrames},shape)=>{
+      assert.equal(spineFrames[1].t,.2);
+      sectionAt(shape,8,expected,2);
+    });
+  }
 });
 
 test('unequal segments use the bisector of unit tangents at a spatial corner',()=>{
