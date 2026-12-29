@@ -1,6 +1,7 @@
-import {distance,tuple,curveReader,maxDistance,add,scale,sub} from './exact-input.js';
+import {distance,tuple,curveReader,add,scale,sub} from './exact-input.js';
 import {array,samples,faceOf,uniqueEdges,need} from './construction.js';
 import {intersection} from './network-surface.js';
+import {checkNetwork} from './gordon-checks.js';
 
 // Each interval is trimmed in its own original parameter space. A cyclic
 // family uses the first transverse guide as the seam and wraps exactly once.
@@ -25,7 +26,35 @@ function spans(reader,params,closed,tol){
     return [a,b,Math.abs(b-a)/width];
   });
 }
-function section(reader,[a,b],ctx){
+// Change parameters by x = r*t / (1-t+r*t). For a degree-d B-spline
+// each homogeneous pole gains the product of the d local denominator
+// factors. This leaves the locus intact and makes both end weights one,
+// even for a trimmed rational spline with unequal endpoint weights.
+function normalizeEnds(c,ctx){
+  const n=c.NbPoles(),d=c.Degree(),first=c.Weight(1),last=c.Weight(n);
+  const positive=x=>Number.isFinite(x)&&x>0;
+  const message='无法安全统一交点权重，请检查有理边的权重及节点间距。';
+  need(positive(first)&&positive(last)&&c.Multiplicity(1)===d+1&&c.Multiplicity(c.NbKnots())===d+1,message);
+  if(first===last)return;
+  const r=(first/last)**(1/d),factors=[];
+  need(positive(r),message);
+  const knots=samples(c.NbKnots(),i=>{
+    const x=c.Knot(i+1),den=x+(1-x)*r;
+    factors.push(...Array(c.Multiplicity(i+1)).fill(r/den));
+    return x/den;
+  });
+  need(knots.every((x,i)=>Number.isFinite(x)&&(!i||x-knots[i-1]>1e-12)),message);
+  const weights=samples(n,i=>{
+    let w=c.Weight(i+1)/first;
+    for(let j=1;j<=d;j++)w*=factors[i+j];
+    return w;
+  });
+  need(weights.every(positive)&&Math.abs(weights.at(-1)-1)<1e-12,message);
+  weights[n-1]=1;
+  c.SetKnots(array(ctx.oc.NCollection_Array1_double,knots,ctx.hold));
+  weights.forEach((w,i)=>c.SetWeight(i+1,w));
+}
+function section(reader,[a,b],ctx,homogeneous){
   const {oc,hold}=ctx,d=oc.BRep_Tool.Curve(reader.edge.wrapped);
   try{
     const trim=hold(new oc.Geom_TrimmedCurve(d.returnValue,Math.min(a,b),Math.max(a,b),true,false));
@@ -36,6 +65,7 @@ function section(reader,[a,b],ctx){
     spline.Segment(start,end,1e-12);
     spline.SetKnots(array(oc.NCollection_Array1_double,samples(spline.NbKnots(),i=>(spline.Knot(i+1)-start)/(end-start)),hold));
     need(spline.NbPoles()<=256,'单段控制点过多。');
+    if(homogeneous)normalizeEnds(spline,ctx);
     return spline;
   }finally{d[Symbol.dispose]();}
 }
@@ -58,12 +88,11 @@ function cardinal(index,local,n,closed){
   return a;
 }
 
-function family(readers,parameters,closed,ctx,tol){
-  const ranges=readers.map((r,i)=>spans(r,parameters[i],closed,tol));
-  const parts=ranges[0].map((_,k)=>readers.map((r,i)=>section(r,ranges[i][k],ctx)));
+function family(readers,ranges,closed,ctx,homogeneous){
+  const parts=ranges[0].map((_,k)=>readers.map((r,i)=>section(r,ranges[i][k],ctx,homogeneous)));
   const degree=Math.max(3,...parts.flat().map(c=>c.Degree()));
   const knots=[0],mult=[degree+1],stations=[0],net=[],weights=[],basis=[];
-  const n=parameters[0].length;
+  const n=parts.length+(closed?0:1);
   parts.forEach((curves,k)=>{
     const start=stations.at(-1),width=ranges.reduce((v,row)=>v+row[k][2],0)/ranges.length;
     stations.push(start+width);
@@ -83,51 +112,75 @@ function family(readers,parameters,closed,ctx,tol){
       if(i>1){knots.push(start+width*base.Knot(i));mult.push(base.Multiplicity(i));}
     }
     if(k<parts.length-1)mult[mult.length-1]=degree;
-    need(curves.every(c=>c.NbPoles()===base.NbPoles()&&Math.abs(c.Weight(1)-c.Weight(c.NbPoles()))<1e-7),'分段权重不兼容，请改用自适应网格。');
+    if(homogeneous){
+      need(curves.every(c=>c.NbPoles()===base.NbPoles()&&c.NbKnots()===base.NbKnots()&&
+        Math.abs(c.Weight(c.NbPoles())/c.Weight(1)-1)<1e-12&&
+        samples(c.NbKnots(),i=>i+1).every(i=>c.Multiplicity(i)===base.Multiplicity(i)&&Math.abs(c.Knot(i)-base.Knot(i))<=1e-12)),
+        '交点权重或样条节点无法安全统一。');
+    }else{
+      need(curves.every(c=>c.NbPoles()===base.NbPoles()&&Math.abs(c.Weight(1)-c.Weight(c.NbPoles()))<1e-7),'分段权重不兼容，请改用自适应网格。');
+    }
     for(let i=k?2:1;i<=base.NbPoles();i++){
-      const w=base.Weight(i)/base.Weight(1);
-      need(curves.every(c=>Math.abs(c.Weight(i)/c.Weight(1)-w)<1e-7),'同组有理边权重不同，请调整分段或使用自适应网格。');
-      weights.push(w);net.push(curves.map(c=>tuple(ctx.hold(c.Pole(i)))));
+      if(!homogeneous){
+        const w=base.Weight(i)/base.Weight(1);
+        need(curves.every(c=>Math.abs(c.Weight(i)/c.Weight(1)-w)<1e-7),'同组有理边权重不同，请调整分段或使用自适应网格。');
+        weights.push(w);
+      }
+      net.push(curves.map(c=>{
+        const p=tuple(ctx.hold(c.Pole(i)));
+        if(!homogeneous)return p;
+        const w=c.Weight(i)/c.Weight(1);
+        need(Number.isFinite(w)&&w>0,'有理边的控制权重必须有限且为正。');
+        return [...scale(p,w),w];
+      }));
       basis.push(cardinal(k,full.slice(i,i+degree),n,closed));
     }
   });
   return {degree,knots,mult,net,weights,basis,stations};
 }
-const linear=(points,weights)=>points.reduce((sum,p,i)=>add(sum,scale(p,weights[i])),[0,0,0]);
+const linear=(points,weights)=>points.reduce((sum,p,i)=>add(sum,scale(p,weights[i])),Array(points[0].length).fill(0));
 
-export function tensorFace(u,v,point,ctx){
-  const {oc,hold}=ctx,nu=u.weights.length,nv=v.weights.length;
+export function tensorFace(u,v,point,ctx,homogeneous=false){
+  const {oc,hold}=ctx,nu=homogeneous?u.net.length:u.weights.length,nv=homogeneous?v.net.length:v.weights.length;
   need(nu*nv<=40000,'控制网超过 40000 点，请减少输入段数。');
   const poles=hold(new oc.NCollection_Array2_gp_Pnt(1,nu,1,nv)),weights=hold(new oc.NCollection_Array2_double(1,nu,1,nv));
+  let minWeight=Infinity,maxWeight=0;
   for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){
-    poles.SetValue(i+1,j+1,hold(new oc.gp_Pnt(...point(i,j))));
-    weights.SetValue(i+1,j+1,u.weights[i]*v.weights[j]);
+    const p=point(i,j),w=homogeneous?p[3]:u.weights[i]*v.weights[j];
+    need(Number.isFinite(w)&&w>0,`控制点 (${i}, ${j}) 组合后的权重必须有限且为正。`);
+    const xyz=homogeneous?p.slice(0,3).map(x=>x/w):p;
+    need(xyz.every(Number.isFinite),'控制点坐标超出有限范围。');
+    poles.SetValue(i+1,j+1,hold(new oc.gp_Pnt(...xyz)));
+    weights.SetValue(i+1,j+1,w);
+    minWeight=Math.min(minWeight,w);maxWeight=Math.max(maxWeight,w);
   }
   const knots=a=>array(oc.NCollection_Array1_double,a.knots,hold),mult=a=>array(oc.NCollection_Array1_int,a.mult,hold);
   const surface=hold(new oc.Geom_BSplineSurface(poles,weights,knots(u),knots(v),mult(u),mult(v),u.degree,v.degree,false,false));
-  return {surface,face:faceOf(surface,ctx)};
+  return {surface,face:faceOf(surface,ctx),minWeight,maxWeight};
 }
 
 export function gordonSurface(p,ctx){
-  const {oc,hold,cad}=ctx,tol=p.toleranceMm;
+  const {oc,hold,cad}=ctx,tol=p.toleranceMm,{weightMode='compatible',closedU=false,closedV=false}=p;
+  const homogeneous=weightMode==='homogeneous';
+  need(homogeneous||weightMode==='compatible','weightMode 须为 compatible 或 homogeneous。');
+  need(!homogeneous||(!closedU&&!closedV),'异权模式仅支持两组开放边，请关闭 U、V 闭合选项。');
+  need([p.uEdges,p.vEdges].every(a=>Array.isArray(a)&&a.length>=2&&a.length<=8),'每组需按顺序选择 2–8 条边。');
   const read=ref=>{const edge=ctx.edge(ref);return {...curveReader(edge,oc,hold),edge};};
   const us=p.uEdges.map(read),vs=p.vEdges.map(read);
   uniqueEdges([...us,...vs].map(r=>r.edge));
   const hits=us.map(u=>vs.map(v=>intersection(u,v,oc,Math.min(tol,1e-6))));
-  const U=family(us,hits.map(row=>row.map(c=>c.onA)),p.closedU,ctx,tol);
-  const V=family(vs,vs.map((_,i)=>hits.map(row=>row[i].onB)),p.closedV,ctx,tol);
-  const correction=U.basis.map(b=>hits.map(row=>linear(row.map(c=>c.point),b)));
-  const {face,surface}=tensorFace(U,V,(i,j)=>sub(add(linear(U.net[i],V.basis[j]),linear(V.net[j],U.basis[i])),
-    linear(correction[i],V.basis[j])),ctx);
-  need((!p.closedU||surface.IsUClosed())&&(!p.closedV||surface.IsVClosed()),'闭合接缝复核未通过。');
-  function check(rows,stations,isU){
-    return Math.max(...rows.map((r,i)=>maxDistance(samples(65,k=>{
-      const a=k/64,b=stations[i];return tuple(hold(surface.Value(isU?a:b,isU?b:a)));
-    }),r.edge,cad)));
-  }
-  const uDeviationMm=check(us,V.stations,true),vDeviationMm=check(vs,U.stations,false);
-  const maxDeviationMm=Math.max(uDeviationMm,vDeviationMm);
-  need(maxDeviationMm<=tol,'生成面偏离导线。','FREEFORM_TOLERANCE');
-  return {shapes:[face],report:{uDeviationMm,vDeviationMm,maxDeviationMm,grid:[U.net.length,V.net.length],
-    degrees:[U.degree,V.degree],closedU:surface.IsUClosed(),closedV:surface.IsVClosed(),samplesPerCurve:65,areaMm2:cad.measureArea(face)}};
+  const uRanges=us.map((r,i)=>spans(r,hits[i].map(c=>c.onA),closedU,tol));
+  const vRanges=vs.map((r,i)=>spans(r,hits.map(row=>row[i].onB),closedV,tol));
+  const U=family(us,uRanges,closedU,ctx,homogeneous),V=family(vs,vRanges,closedV,ctx,homogeneous);
+  // Both lofts contain the crossing lattice. Subtract it once in the
+  // same space, then project the finished homogeneous control net.
+  const lattice=hits.map(row=>row.map(c=>homogeneous?[...c.point,1]:c.point));
+  const correction=U.basis.map(b=>lattice.map(row=>linear(row,b)));
+  const {face,surface,minWeight,maxWeight}=tensorFace(U,V,(i,j)=>
+    sub(add(linear(U.net[i],V.basis[j]),linear(V.net[j],U.basis[i])),linear(correction[i],V.basis[j])),ctx,homogeneous);
+  need((!closedU||surface.IsUClosed())&&(!closedV||surface.IsVClosed()),'闭合接缝复核未通过。');
+  const checks=checkNetwork(face,us,vs,U.stations,V.stations,homogeneous,ctx);
+  need(checks.maxDeviationMm<=tol,'生成面偏离导线。','FREEFORM_TOLERANCE');
+  return {shapes:[face],report:{weightMode,grid:[U.net.length,V.net.length],degrees:[U.degree,V.degree],minWeight,maxWeight,
+    closedU:surface.IsUClosed(),closedV:surface.IsVClosed(),areaMm2:cad.measureArea(face),...checks}};
 }

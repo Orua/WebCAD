@@ -1,0 +1,191 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import test,{before} from 'node:test';
+import * as cad from 'replicad';
+import init from 'replicad-opencascadejs';
+import {construct} from '../src/modeling/freeform/construction.js';
+import {scope,tuple,validShape} from '../src/modeling/freeform/exact-input.js';
+import {variableBridge} from '../src/modeling/freeform/variable-bridge.js';
+
+let oc;
+before(async()=>{
+  const wasmBinary=await fs.readFile(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url));
+  oc=await init({wasmBinary});cad.setOC(oc);
+});
+
+const polys=[[[0,-4,0],[12,-4,0],[12,0,0],[0,0,0]],[[0,8,1],[12,8,1],[12,12,1],[0,12,1]]];
+const pins=[[.237,9.156,4,.85],[.537,5.556,4,1.1],[.811,2.268,4,.35]];
+const near=(a,b,tol=1e-8)=>assert.ok(Math.abs(a-b)<=tol,a+' vs '+b);
+const gap=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
+
+function setup(t){
+  const {hold,close}=scope();
+  t.after(close);
+  const sources=polys.map(poly=>hold(cad.makePolygon(poly)));
+  function rail(face,refIndex,y){
+    const edgeId=face.edges.map(hold).findIndex(e=>[e.startPoint,e.endPoint].map(hold).every(v=>Math.abs(v.y-y)<1e-7));
+    assert.ok(edgeId>=0);
+    return {refIndex,edgeId};
+  }
+  function make(params,parts=sources){
+    return hold(construct('variableBridge',variableBridge,parts,{
+      edgeA:rail(parts[0],0,0),faceA:{refIndex:0,faceId:0},
+      edgeB:rail(parts[1],1,8),faceB:{refIndex:1,faceId:0},
+      orderA:'G2',orderB:'G2',reverse:true,tensionsA:[.8],tensionsB:[.8],
+      optimize:'manual',toleranceMm:.001,...params
+    },cad));
+  }
+  // Read the resulting trimmed face in its actual UV domain.
+  function reader(face){
+    const s=hold(new oc.BRepAdaptor_Surface(face.wrapped,true)),p=hold(new oc.gp_Pnt());
+    const vectors=Array.from({length:5},()=>hold(new oc.gp_Vec()));
+    return {
+      at(u,v=.5){s.D0(u,v,p);return tuple(p);},
+      jet(u,v){s.D2(u,v,p,...vectors);return [p,...vectors].map(tuple);}
+    };
+  }
+  return {make,reader,hold,sources};
+}
+
+function checkPins(face,read,rows){
+  const c=face.freeformReport.controls;
+  assert.equal(c.midGuides.length,rows.length);
+  for(const [i,[t,...target]] of rows.entries()){
+    const point=read.at(t),error=gap(point,target),g=c.midGuides[i];
+    assert.equal(g.t,t);
+    assert.deepEqual(g.targetMm,target);
+    near(gap(g.pointMm,point),0,1e-10);
+    near(g.errorMm,error,1e-10);
+    assert.ok(error<=1e-5);
+  }
+  near(c.maxMidGuideErrorMm,Math.max(...c.midGuides.map(g=>g.errorMm)),1e-12);
+  assert.ok(c.maxEndDriftMm<=1e-6);
+  assert.ok(c.minSignedJacobian>0&&c.minRelativeJacobian>1e-10&&c.minProgress>0);
+}
+
+function checkG2(face){
+  const q=face.freeformReport.seamQuality;
+  assert.equal(q.method,'final-trim-pcurves');
+  assert.ok(q.reached&&validShape(face,oc));
+  assert.equal(q.validSamples,258);
+  assert.notEqual(q.edges[0].edgeId,q.edges[1].edgeId);
+  for(const [i,edge] of q.edges.entries()){
+    assert.equal(edge.source.refIndex,i);
+    assert.equal(edge.continuity,'G2');
+    assert.equal(edge.validSamples,129);
+    assert.ok(edge.maxGapMm<=.001&&edge.maxAngleDeg<=.1&&edge.maxCurvatureDeltaPerMm<=.001);
+    assert.deepEqual(edge.endpoints.map(s=>s.t),[0,1]);
+  }
+}
+
+test('off-station world targets and the original two ends survive on a single G2 face',t=>{
+  const {make,reader,sources,hold}=setup(t),saved=sources.map(s=>s.serialize());
+  const face=make({midGuides:pins}),read=reader(face),{controls:c,seamQuality:q}=face.freeformReport;
+  assert.equal(face.faces.map(hold).length,1);
+  assert.equal(face.solids.length,0);
+  checkG2(face);
+  checkPins(face,read,pins);
+  for(const u of [0,1])near(gap(read.at(u),[12-12*u,4,.5]),0);
+  for(const [u] of pins)assert.ok(gap(read.at(u),read.at(Math.round(u*32)/32))>.01);
+  assert.equal(c.basis,'sampled');
+  assert.deepEqual(c.sampling.uRange,[0,1]);assert.deepEqual(c.sampling.vRange,[0,1]);
+  assert.ok(c.sampling.uCount>=129+pins.length+4&&c.sampling.vCount>=33);
+  assert.equal(c.foldSamples,c.sampling.uCount*c.sampling.vCount);
+  // Independent analytic check at a different spacing from the kernel.
+  for(let i=0;i<=197;i++)for(const v of [0,1]){
+    const u=i/197,[p,du,dv,,dvv]=read.jet(u,v);
+    near(gap(p,[12-12*u,8*v,v]),0);
+    near(du[2],0);near(dv[2],0);near(dvv[2],0);
+  }
+  assert.deepEqual(sources.map(s=>s.serialize()),saved);
+  t.diagnostic(JSON.stringify({maxErrorMm:c.maxMidGuideErrorMm,endDriftMm:c.maxEndDriftMm,
+    foldSamples:c.foldSamples,gapMm:q.maxGapMm,angleDeg:q.maxAngleDeg,curvature:q.maxCurvatureDeltaPerMm}));
+});
+
+test('two end guides, local weights and automatic tension retain their original sections and support jets',t=>{
+  const {make,reader}=setup(t);
+  const p={startGuideMm:[12,4.1,.75],endGuideMm:[0,3.9,.25],localWeights:[[.5,.25,1.4,.8]],
+    tensionsA:[.7,.9,.6],tensionsB:[.8,.6,.85],optimize:'curvature'};
+  const midGuides=[[.237,9.21,4,.85],[.537,5.47,4.1,1.1],[.811,2.38,3.9,.35]];
+  const base=make(p),face=make({...p,midGuides}),before=reader(base),after=reader(face);
+  checkG2(face);checkPins(face,after,midGuides);
+  assert.equal(face.freeformReport.factor,base.freeformReport.factor);
+  near(gap(after.at(0),p.startGuideMm),0);near(gap(after.at(1),p.endGuideMm),0);
+  for(const end of [0,1])for(let i=0;i<=63;i++){
+    const t=i/63;
+    near(gap(before.at(end,t),after.at(end,t)),0);
+    const old=before.jet(t,end),now=after.jet(t,end);
+    for(const j of [0,1,2,4])near(gap(old[j],now[j]),0);
+  }
+});
+
+test('reversing the first rail maps t to 1-t and preserves the world geometry',t=>{
+  const {make,reader,sources,hold}=setup(t);
+  const orig=reader(make({midGuides:pins}));
+  const flipped=hold(cad.makePolygon([...polys[0]].reverse()));
+  const midGuides=pins.map(([u,...xyz])=>[1-u,...xyz]).reverse();
+  const face=make({reverse:false,midGuides},[flipped,sources[1]]),read=reader(face);
+  checkPins(face,read,midGuides);checkG2(face);
+  for(let i=0;i<=80;i++)near(gap(read.at(i/80),orig.at(1-i/80)),0);
+});
+
+test('a cylindrical support retains R4 transverse curvature at G2 and its real G1 and G0 jumps',t=>{
+  const {make,reader,hold}=setup(t);
+  const body=hold(cad.makeCylinder(4,12)),wall=body.faces.map(hold).find(f=>f.geomType==='CYLINDRE');
+  const raw=hold(oc.BRep_Tool.Surface(wall.wrapped));
+  const bounded=hold(new oc.BRepBuilderAPI_MakeFace(raw,1.5*Math.PI,2*Math.PI,0,12,1e-7));
+  const a=hold(cad.cast(bounded.Face())),b=hold(cad.makePolygon([[4,8,0],[4,8,12],[4,12,12],[4,12,0]]));
+  const midGuides=[[.237,3.72,4,.237*12],[.711,3.89,4,.711*12]];
+  for(const orderA of ['G2','G1','G0']){
+    const face=make({orderA,reverse:false,midGuides},[a,b]),q=face.freeformReport.seamQuality;
+    checkPins(face,reader(face),midGuides);
+    assert.ok(q.reached);
+    if(orderA==='G2')checkG2(face);
+    if(orderA==='G0')assert.equal(q.edges[0].maxAngleDeg,null);
+    for(const end of q.edges[0].endpoints){
+      near(Math.abs(end.curvatureAPerMm),.25);
+      near(end.curvatureDeltaPerMm,orderA==='G2'?0:.25);
+    }
+  }
+});
+
+test('empty guides preserve legacy results and eight guides can share old knots or lie close together',t=>{
+  const {make,reader}=setup(t);
+  const old=make({}),empty=make({midGuides:[]});
+  assert.deepEqual(empty.freeformReport,old.freeformReport);
+  assert.equal(old.freeformReport.controls.foldSamples,33*17);
+  const base=reader(old);
+  for(const [u] of pins)near(base.at(u)[2],.5);
+  const midGuides=[.05,.125,.25,.501,.502,.503,.504,.94].map(u=>[u,12-12*u,4,.5+.4*Math.sin(3*u)]);
+  const face=make({midGuides});
+  checkPins(face,reader(face),midGuides);checkG2(face);
+});
+
+test('bad rows, non-finite coordinates, duplicate, unordered or out-of-range stations are rejected',t=>{
+  const {make}=setup(t),[a,b]=pins;
+  for(const midGuides of [null,{},[null],[[.5,0,1]],[[.5,1,2,NaN]],[[Infinity,1,2,3]],[['.5',1,2,3]],
+    [[0,1,2,3]],[[1,1,2,3]],[a,a],[b,a],Array.from({length:9},(_,i)=>[(i+1)/10,1,2,3])]){
+    assert.throws(()=>make({midGuides}),{code:'FREEFORM_CURVE',message:/midGuides/});
+  }
+});
+
+test('reject transverse and longitudinal folds even when the hard constraints were met',t=>{
+  const {make,sources}=setup(t),saved=sources.map(s=>s.serialize());
+  assert.throws(()=>make({midGuides:[[.23,9.24,-.1,.5]]}),e=>
+    e.code==='FREEFORM_TOLERANCE'&&e.report.controls.minProgress<0);
+  assert.throws(()=>make({midGuides:[[.35,7.8,4,.5],[.45,8.4,4,.5]]}),e=>{
+    const c=e.report.controls;
+    return e.code==='FREEFORM_TOLERANCE'&&c.minProgress>0&&c.minSignedJacobian<0&&c.maxMidGuideErrorMm<1e-6;
+  });
+  // A pair of cubic B-spline bumps inside a single 1/128 cell. The offsets
+  // at all six guides are <=2.25 mm but reach 2.5875 mm between the crests.
+  const midGuides=[0,1,5,5,1,0].map((d,i)=>{
+    const t=.501+i*.001;return [t,12-12*t,4+d*.45,.5];
+  });
+  assert.throws(()=>make({midGuides}),e=>{
+    const c=e.report.controls;
+    near(c.worstProgress.t,.5035);
+    return e.code==='FREEFORM_TOLERANCE'&&c.minProgress<0&&c.maxMidGuideErrorMm<1e-6&&e.report.seamQuality.reached;
+  });
+  assert.deepEqual(sources.map(s=>s.serialize()),saved);
+});

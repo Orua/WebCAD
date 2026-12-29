@@ -99,6 +99,7 @@ import { t, getLanguage, setLanguage } from './i18n.js';
 import { referenceNames } from './reference-tool-fields.js';
 
 import {isPathTool, pathCommandArgs} from './ui/forms/path-tools.js';
+import {isSurfaceSolve,surfaceCommandArgs} from './ui/forms/surface-solve.js';
 import { adaptUISelection } from './ui-selection-adapter.js';
 import { createCommandService, sameFeatureEdit } from './command-service.js';
 import {createReferenceSystem,validateReferenceSystem,resolvePlacement,validateResolvedPlacement,describeResolvedPlacement} from './work-frame.js';
@@ -321,7 +322,7 @@ const ui=createUI(document.getElementById('app'),{
   onEditFeature:(id,params,name)=>{
     assertHumanEditing();
     const feature=documentModel.features.find(f=>f.id===id);
-    if(isPathTool(feature?.op)){
+    if(isPathTool(feature?.op)||isSurfaceSolve(feature?.op)){
       return runEditorAction('feature.edit',{featureId:id,params,...(name?{name}:{})},{fromUI:true})
         .then(result=>{ui.clearPropertyDraft();return result;});
     }
@@ -330,7 +331,7 @@ const ui=createUI(document.getElementById('app'),{
   },
   onPreviewFeatureEdit:(featureId,params,name)=>{
     const feature=documentModel.features.find(f=>f.id===featureId);
-    if(!isPathTool(feature?.op))params=intentForUIParameterEdit(feature?.op,{...feature?.params,...params});
+    if(!isPathTool(feature?.op)&&!isSurfaceSolve(feature?.op))params=intentForUIParameterEdit(feature?.op,{...feature?.params,...params});
     return runEditorAction('preview.start',{featureEdit:{featureId,params,...(name?{name}:{})}},{fromUI:true});
   },
   onPatchParameters:args=>runEditorAction('document.parameters',args,{fromUI:true}),
@@ -1055,12 +1056,12 @@ async function previewFile(fileImport,identity,update=false){
   catch(error){previewKernelCache=null;if(error.code==='PREVIEW_CANCELLED')return false;if(previousPreview&&previousIdentity?.previewId===identity?.previewId){const restored=await request('rebuild',{document:previousPreview});previewNext=previousPreview;previewIdentity=previousIdentity;viewport.setBodies(restored.bodies,previousPreview.hidden);}else{await request('rebuild',{document:documentModel});previewNext=null;previewIdentity=null;viewport.setBodies(bodies,documentModel.hidden);}throw error;}
   finally{previewComputing=false;if(recoveryPromise)await recoveryPromise.catch(()=>{});setBusy(false);}
 }
-function isUIPathPreview(){
+function isUICommandPreview(){
   if(previewIdentity?.owner!=='ui'||!previewNext)return false;
   const feature=previewIdentity.featureId?previewNext.features.find(f=>f.id===previewIdentity.featureId):previewNext.features.at(-1);
-  return isPathTool(feature?.op);
+  return isPathTool(feature?.op)||isSurfaceSolve(feature?.op);
 }
-function finishPathPreview(action){
+function finishCommandPreview(action){
   return runEditorAction(action,{previewId:previewIdentity.previewId,expectedGeneration:previewIdentity.generation},{fromUI:true});
 }
 async function cancelPreview(){viewport.clearRoundGuide();viewport.setErrorPoints([]);previewGeneration++;previewScopeReport=null;previewKernelCache=null;viewport.clearScopeOverlay();if(previewComputing){previewNext=null;previewIdentity=null;setBusy(true,'取消并恢复内核 / Cancel and recover kernel…');try{await restartWorker(Object.assign(new Error('Preview cancelled'),{code:'PREVIEW_CANCELLED'}));}finally{setBusy(false);}return;}if(!previewNext)return;setBusy(true,'取消预览 / Cancel preview…');try{await request('rebuild',{document:documentModel});previewNext=null;previewIdentity=null;viewport.setBodies(bodies,documentModel.hidden);viewport.setSelection(selectedIds,selectedTopology);}finally{setBusy(false);}}
@@ -1387,16 +1388,18 @@ async function performAction(action,params={}){
   if(action.startsWith('reference.')&&ui.hasActiveTask())return executeAI('reference_action',{referenceSystem:applyReferenceAction(documentModel.referenceSystem,action,params)},{fromUI:true,expectedRevision:revision});
   if(action.startsWith('reference.'))return runEditorAction(action,params);
   if(action==='language'){viewport.updateLanguage();refresh();return;}
-  const pathOp=action==='preview'?params.op:action;
-  if(isPathTool(pathOp)){
+  const commandOp=action==='preview'?params.op:action;
+  if(isPathTool(commandOp)||isSurfaceSolve(commandOp)){
     const preview=action==='preview';
-    const args=pathCommandArgs(getOperation(pathOp),preview?params.params:params,documentModel.referenceSystem.workFrame.frameVersion);
-    if(preview&&isUIPathPreview())await finishPathPreview('preview.cancel');
+    const pack=isSurfaceSolve(commandOp)?surfaceCommandArgs:pathCommandArgs;
+    const args=pack(getOperation(commandOp),preview?params.params:params,documentModel.referenceSystem.workFrame.frameVersion);
+    if(preview&&isUICommandPreview())await finishCommandPreview('preview.cancel');
     const result=await runEditorAction(preview?'preview.start':'feature.add',args,{fromUI:true});
-    return preview&&!result.preview?.active?false:result;
+    if(preview&&!result.preview?.active)return false;
+    return preview&&isSurfaceSolve(commandOp)?{...result,freeformReport:result.preview.scope}:result;
   }
-  if((action==='cancelPreview'||action==='commitPreview')&&isUIPathPreview()){
-    return finishPathPreview(action==='commitPreview'?'preview.commit':'preview.cancel');
+  if((action==='cancelPreview'||action==='commitPreview')&&isUICommandPreview()){
+    return finishCommandPreview(action==='commitPreview'?'preview.commit':'preview.cancel');
   }
   if(action==='cancelPreview'){await cancelPreview();return;}
   if(action==='commitPreview'){if(!previewNext)throw new Error('No preview to apply');await rebuild(clone(previewNext));return true;}

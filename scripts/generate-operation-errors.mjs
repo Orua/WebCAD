@@ -9,6 +9,9 @@ groups.patchOpening.push('src/modeling/details/smooth-bridge.js','src/modeling/d
 const impact=JSON.parse(fs.readFileSync(resolve(root,'contracts/operation-impact-map.json'),'utf8'));
 const suites=new Map();
 for(const {operation,sourcePaths=[],requiredTests=[]} of impact.operations){
+  if(operation==='fittedSurface'){
+    groups[operation]=sourcePaths.filter(path=>/^src\/(?:fitted-surface|parameter-surface-report|(?:uniform|fair)-surface-grid|surface-solve-contract)\.js$/.test(path));
+  }
   if(sourcePaths.some(path=>path.startsWith('src/modeling/freeform/'))){
     groups[operation]=[...new Set([...sourcePaths.filter(p=>p.startsWith('src/modeling/')),'src/modeling/freeform/exact-input.js'])];
   }

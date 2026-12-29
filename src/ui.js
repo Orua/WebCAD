@@ -54,7 +54,8 @@ import { TOOL_LABELS } from './tool-labels.js';
 import {mechanicalFields,mechanicalNotes,profileSolidIds} from './mechanical-tool-contracts.js';
 import {showSurfaceSculpt} from './ui/forms/surface-sculpt-dialog.js';
 import {showSurfaceFill,surfaceFillPreviewSummary} from './ui/forms/surface-fill-dialog.js';
-import {showFreeformDialog,freeformPreviewSummary} from './ui/forms/freeform-dialog.js';
+import {showFreeformDialog,freeformPreviewSummary,mountConstructionEdit} from './ui/forms/freeform-dialog.js';
+import {isSurfaceSolve,mountFittedForm} from './ui/forms/surface-solve.js';
 import {showSurfaceAnalysisDialog} from './ui/inspection/surface-analysis-dialog.js';
 import {showSlopeContinueDialog} from './ui/inspection/slope-continue-dialog.js';
 import {showWorkbenchPanel} from './ui/forms/workbench-panel.js';
@@ -551,8 +552,9 @@ export function createUI(root,callbacks={}) {
     d._acceptSelection=true;
     taskTargetRefresh=source.refresh;
   }
-  const readPath=isPathTool(action)?mountPathForm(form,action,{addField,readParams,element}):null;
-  if(!readPath)for(const f of fields[action]||[]){const axis=['pointX','pointY','pointZ'].indexOf(f[0]),input=addField(form,f,round&&f[0]==='allEdges'?!(['edge','face'].includes(top?.type)&&top.ids?.length):['tap','faceHole'].includes(action)&&axis>=0?top?.point?.[axis]:action==='draftFaces'&&f[0]==='faceIds'&&top?.type==='face'&&top.ids?.length?top.ids:undefined);if(usesDiameter(action,f[0])){input.value=String(Number(input.value)*2);input.closest('label').querySelector('span').textContent='直径 Ø mm';input.setAttribute('aria-label','直径 Ø mm');}}
+  const readCustom=action==='fittedSurface'?mountFittedForm(form,{addField,readParams,element}):
+    isPathTool(action)?mountPathForm(form,action,{addField,readParams,element}):null;
+  if(!readCustom)for(const f of fields[action]||[]){const axis=['pointX','pointY','pointZ'].indexOf(f[0]),input=addField(form,f,round&&f[0]==='allEdges'?!(['edge','face'].includes(top?.type)&&top.ids?.length):['tap','faceHole'].includes(action)&&axis>=0?top?.point?.[axis]:action==='draftFaces'&&f[0]==='faceIds'&&top?.type==='face'&&top.ids?.length?top.ids:undefined);if(usesDiameter(action,f[0])){input.value=String(Number(input.value)*2);input.closest('label').querySelector('span').textContent='直径 Ø mm';input.setAttribute('aria-label','直径 Ø mm');}}
   if(action==='badge')configureBadgeForm(form);
   if(action==='fillet'){
     const enabled=addField(form,['wallCap','平背件凹立壁补口',false,'boolean']);
@@ -573,7 +575,7 @@ export function createUI(root,callbacks={}) {
   if(action==='transform')configurePositionForm(form,state.bodies.find(b=>b.id===state.selectedIds[0]));
   if(['hole','holeWizard','multiHole','multiPocket','multiBoss','slot','faceExtrude','fillet','chamfer'].includes(action))form._continueTarget=id=>{if(!id||!state.bodies.some(body=>body.id===id))throw new Error('未获得新的结果实体，请重新选择目标。');lockedTargetId=id;lockedTopology=null;taskTargetRefresh?.();};
   bindParameterForm(form,action,()=>{
-    if(readPath)return {...readPath(),useWorkFrame:form.elements.useWorkFrame.checked,...(source?{_targetRefs:source.read()}:{})};
+    if(readCustom)return {...readCustom(),useWorkFrame:form.elements.useWorkFrame.checked,...(source?{_targetRefs:source.read()}:{})};
     const params=packCommonToolOptions(action,geometryDimensions(action,readParams(form,fields[action]||[])));if(action==='fillet'&&form.elements.wallCap?.checked){
     if(params.allEdges||lockedTopology?.type!=='edge')throw new Error('立壁补口须选中具体的凹立边。');
     const text=form.elements.otherWallRadii.value.trim();
@@ -719,13 +721,14 @@ export function createUI(root,callbacks={}) {
   d.append(element('p',{class:'task-target'},body?`目标：${body.name}`:'请先选择一个 STEP 实体'),form);
  }
  function bindParameterForm(form,op,read,preview=true){
+  const comparePreview=isPathTool(op)||isSurfaceSolve(op);
   if(op!=='refineShape'&&form.dataset.skipCalculator!=='true')form.append(createDimensionCalculator(form,{element,button}));
   if(preview&&dialog)dialog.dataset.previewCapable='true';
   const error=element('p',{class:'form-error wide',role:'alert'}),hint=element('p',{class:'preview-hint wide'}),foot=element('div',{class:'dialog-footer wide'}),submit=element('button',{type:'submit',class:'primary'},op==='hole'?'创建孔':op==='sketchProfile'?'完成轮廓':'应用');
   let ready=false,working=false,previewParams;const targetReady=()=>dialog?.querySelector('.task-target')?.dataset.ready!=='false';
-  if(preview){const previewButton=button('预览',async()=>{if(working||!targetReady()||!form.reportValidity())return;working=true;previewButton.disabled=true;error.textContent='';try{const params=read();if(isPathTool(op))previewParams=JSON.stringify(params);const result=await emit('preview',{op,params});if(result===false){ready=false;return;}if(!form.isConnected){await emit('cancelPreview',{});previewActive=false;return;}previewActive=true;const report=result?.roundingReport,sculpt=result?.surfaceSculptReport,fill=result?.surfaceFillReport,freeform=result?.freeformReport;hint.textContent=result?.blendReport?.wallSegments?result.blendReport.wallSegments.map(s=>'边 '+s.edgeId+' R'+s.radius+' mm').join(' · '):freeform?freeformPreviewSummary(freeform):fill?surfaceFillPreviewSummary(fill):sculpt?(sculpt.strategy==='fair'?`最大控点变化 ${sculpt.maxControlShiftMm.toFixed(3)} mm，锁定 ${sculpt.lockedBoundaryEdgeCount} 条边。`:`实际位移 ${sculpt.actualDisplacementMm.toFixed(3)} mm，锁定 ${sculpt.lockedBoundaryEdgeCount} 条边。`):op==='refineShape'?refineSummary(result?.refineReport):op==='roundEnd'?endRoundingSummary(result?.endRoundingReport):op==='rounding'?roundingPreviewSummary(report,params):'预览已生成。可以直接应用，也可以修改参数后重新预览。';ready=true;dialog?.classList.add('preview-dialog');}catch(e){api.showError(e);error.textContent='';ready=false;}finally{working=false;previewButton.disabled=!targetReady();}},'secondary');previewButton.dataset.preview='true';foot.append(previewButton);}
+  if(preview){const previewButton=button('预览',async()=>{if(working||!targetReady()||!form.reportValidity())return;working=true;previewButton.disabled=true;error.textContent='';try{const params=read();if(comparePreview)previewParams=JSON.stringify(params);const result=await emit('preview',{op,params});if(result===false){ready=false;return;}if(!form.isConnected){await emit('cancelPreview',{});previewActive=false;return;}previewActive=true;const report=result?.roundingReport,sculpt=result?.surfaceSculptReport,fill=result?.surfaceFillReport,freeform=result?.freeformReport;hint.textContent=result?.blendReport?.wallSegments?result.blendReport.wallSegments.map(s=>'边 '+s.edgeId+' R'+s.radius+' mm').join(' · '):freeform?freeformPreviewSummary(freeform):fill?surfaceFillPreviewSummary(fill):sculpt?(sculpt.strategy==='fair'?`最大控点变化 ${sculpt.maxControlShiftMm.toFixed(3)} mm，锁定 ${sculpt.lockedBoundaryEdgeCount} 条边。`:`实际位移 ${sculpt.actualDisplacementMm.toFixed(3)} mm，锁定 ${sculpt.lockedBoundaryEdgeCount} 条边。`):op==='refineShape'?refineSummary(result?.refineReport):op==='roundEnd'?endRoundingSummary(result?.endRoundingReport):op==='rounding'?roundingPreviewSummary(report,params):'预览已生成。可以直接应用，也可以修改参数后重新预览。';ready=true;dialog?.classList.add('preview-dialog');}catch(e){api.showError(e);error.textContent='';ready=false;}finally{working=false;previewButton.disabled=!targetReady();}},'secondary');previewButton.dataset.preview='true';foot.append(previewButton);}
   const continueButton=form._continueTarget?element('button',{type:'submit',class:'secondary','data-continue':'true'},'应用并继续'):null;
-  foot.append(button('取消',()=>closeDialog(),'secondary'));if(continueButton)foot.append(continueButton);foot.append(submit);form.append(error,hint,foot);submit.disabled=!targetReady();if(continueButton)continueButton.disabled=!targetReady();form.addEventListener('input',()=>{ready=false;hint.textContent=previewActive?'参数已变化，当前预览已过期。':'';});form.addEventListener('submit',async e=>{e.preventDefault();if(working||!targetReady())return;const keepOpen=e.submitter?.dataset.continue==='true';try{const params=read();if(['roundEnd','rounding'].includes(op)&&(!previewActive||!ready))throw new Error('请先预览并核对实际打磨范围。');working=true;submit.disabled=true;if(continueButton)continueButton.disabled=true;let result;if(previewActive&&ready&&(!isPathTool(op)||previewParams===JSON.stringify(params))){result=await emit('commitPreview',{});if(result!==false)previewActive=false;}else{if(previewActive){const cancelled=await emit('cancelPreview',{});if(cancelled===false)return;previewActive=false;}result=await emit(op,params);}if(result!==false){if(keepOpen){form._continueTarget(state.selectedIds[0]);ready=false;hint.textContent='已应用；结果实体成为下一次加工目标，位置参数可继续修改。';}else closeDialog(false);}else error.textContent='';}catch(ex){api.showError(ex);error.textContent='';}finally{working=false;submit.disabled=!targetReady();if(continueButton)continueButton.disabled=!targetReady();}});
+  foot.append(button('取消',()=>closeDialog(),'secondary'));if(continueButton)foot.append(continueButton);foot.append(submit);form.append(error,hint,foot);submit.disabled=!targetReady();if(continueButton)continueButton.disabled=!targetReady();form.addEventListener('input',()=>{ready=false;hint.textContent=previewActive?'参数已变化，当前预览已过期。':'';});form.addEventListener('submit',async e=>{e.preventDefault();if(working||!targetReady())return;const keepOpen=e.submitter?.dataset.continue==='true';try{const params=read();if(['roundEnd','rounding'].includes(op)&&(!previewActive||!ready))throw new Error('请先预览并核对实际打磨范围。');working=true;submit.disabled=true;if(continueButton)continueButton.disabled=true;let result;if(previewActive&&ready&&(!comparePreview||previewParams===JSON.stringify(params))){result=await emit('commitPreview',{});if(result!==false)previewActive=false;}else{if(previewActive){const cancelled=await emit('cancelPreview',{});if(cancelled===false)return;previewActive=false;}result=await emit(op,params);}if(result!==false){if(keepOpen){form._continueTarget(state.selectedIds[0]);ready=false;hint.textContent='已应用；结果实体成为下一次加工目标，位置参数可继续修改。';}else closeDialog(false);}else error.textContent='';}catch(ex){api.showError(ex);error.textContent='';}finally{working=false;submit.disabled=!targetReady();if(continueButton)continueButton.disabled=!targetReady();}});
  }
  function quickSpecs(kind){const model=QUICK_MODELS[kind];if(!model)return[];addTranslations({[model.label]:model.labelEn||model.label,...(model.descriptionEn?{[model.description]:model.descriptionEn}:{})});return model.fields.map(field=>{addTranslations({[field.label]:field.labelEn||field.label});if(field.options)for(const o of field.options){choiceNames[o.value]=o.label;addTranslations({[o.label]:o.labelEn||o.label});}return [field.key,field.label,model.defaults[field.key],field.type==='select'?field.options.map(o=>o.value):field.type==='boolean'?'boolean':field.min>0?'positive':field.min===0?'nonnegative':undefined];});}
  function readChainForm(form,specs,base){const p=readParams(form,specs,base);return isChain(p.kind)?normalizeChainSize({...p,linkCount:Number(form.elements.namedItem('linkCount').value),maxLengthMm:Number(form.elements.namedItem('maxLengthMm').value)}):p;}
@@ -835,8 +838,7 @@ export function createUI(root,callbacks={}) {
     bindParameterForm(form,'profileRepair',()=>({issueId:issueInput.value,maxEndpointMoveMm:Number(maxInput.value),_targetRefs:[sourceId]}));
     d.append(form);
   }
-  function bindPathProperty(form,feature,nameInput){
-    const read=mountPathForm(form,feature.op,{element,addField,readParams},feature.params);
+  function bindPreviewProperty(form,feature,nameInput,read){
     const submit=element('button',{type:'submit',class:'primary apply-button'},'应用参数');
     submit.disabled=state.busy;
     form.addEventListener('submit',async e=>{
@@ -858,6 +860,8 @@ export function createUI(root,callbacks={}) {
         if(!result?.preview?.active)return;
         if(!form.isConnected){await callbacks.onCancelFeaturePreview();return;}
         const d=openDialog('预览修改 · '+names[feature.op],'核对原特征与后续模型。取消预览后可继续修改参数。',{returnToSelect:true});
+        if(isSurfaceSolve(feature.op)&&result.preview.scope?.kind===feature.op)
+          d.append(element('p',{class:'property-callout'},freeformPreviewSummary(result.preview.scope)));
         previewActive=true;
         const apply=button('应用修改',async()=>{
           try{
@@ -1328,6 +1332,14 @@ export function createUI(root,callbacks={}) {
    details.append(element('p',{class:'property-footnote'},displayBounds?'当前 X/Y/Z 为显示用包围尺寸，可按需精确测量。':'X/Y/Z 是当前方向的包围尺寸。总表面积含孔壁与内腔；组合件按组成面累加。'));
  }
 if(body?.badgeReport){const r=body.badgeReport;area.append(element('p',{class:'property-callout'},`牌仔：总厚 ${r.thicknessMm} mm · ${r.side==='double'?'双面各半':'单面'} · ${r.radiusMode==='auto'?'自动 ':''}R${r.radiusMm} mm · 已倒圆 ${r.roundedEdgeCount} 条锐边（含孔边）。`));}if(body?.repairReport){const repair=body.repairReport;area.append(element('p',{class:'property-callout'},'修复回执：实体 '+repair.changedEntityId+' 的 '+repair.changedEndpoint+' 实际移动 '+repair.actualMoveMm.toFixed(6)+' mm；允许值 '+repair.maxEndpointMoveMm+' mm。来源 '+repair.sourceId+' 保留。'));}if(body?.transitionReport){const r=body.transitionReport;area.append(element('p',{class:'property-callout'},`已联动处理 ${r.processedSeams} 条接缝 · R${r.radius} mm。${r.remainingSharpEdgeCount?`其余 ${r.remainingSharpEdgeCount} 条锐边未处理（含未选面结束边界）。`:'接缝法向抽样未发现残留锐边。'}此检查不包含所有顶点的连续性证明。`));}if(body?.roundReport){const r=body.roundReport;area.append(element('p',{class:'property-callout'},r.control?.kind==='fixed-radius'?'圆润 · 整面边界；沿用已有 R '+r.radiusMm+' mm。四角为自由曲面（非各向恒 R），保留 '+r.isolatedCornerTerminations+' 个孤立尖棱终止点。':r.mode==='end'?'圆润 · 圆头；范围 '+r.resolved.depthMm+' mm，方向 '+r.resolved.axis+(r.resolved.direction===1?'+':'−'):'圆润 · 边缘；实际 R '+r.radiusMm+' mm。'));}if(body?.endRoundingReport)area.append(element('p',{class:'property-callout'},endRoundingSummary(body.endRoundingReport)));if(body?.roundingReport){const r=body.roundingReport,d=r.effectiveSpec||{},size=r.specVersion===3?('打磨强度 '+(r.requestedSpec?.strength??1)+' · 影响边 '+(r.processedEdgeIds?.length??0)+' / 面 '+(r.region?.affectedFaceIds?.length??0)):r.specVersion===2?(r.requestedSpec.sizeMm+' mm'):r.mode==='width'?('A '+d.widthAMm+' mm / B '+d.widthBMm+' mm'):r.mode==='variable'?('R '+d.laws?.[0]?.stations?.[0]?.radiusMm+' → '+d.laws?.[0]?.stations?.at(-1)?.radiusMm+' mm'):('R '+d.radiusMm+' mm');area.append(element('p',{class:'property-callout'},(r.specVersion===3?'自动打磨：':'圆角：')+size+(r.validation?.endpoints==='not_yet_verified'?' · 端部验证未完成':'')));}if(propertyId)area.append(element('p',{class:'property-callout'},'正在编辑历史步骤；应用后会重建后续模型'));if(f?.op==='sketchProfile'){area.append(button('编辑轮廓',()=>sketchProfileDialog(f),'secondary'));area.append(element('p',{class:'property-footnote'},'解析线、三点圆弧和圆保留可编辑参数；修改后按原平面快照重建。'));if(body)area.append(details);return;}if(f&&['transform','copy'].includes(f.op)&&f.params?.mode){renderSpatialProperties(area,f);if(body)area.append(details);renderMaterialProperties(area,body,{state,element,emit});renderAppearance(area,body);return;}if(f?.op==='relief'&&f.params?.layers){area.append(layeredReliefProperties({feature:f,element,button,onEdit:callbacks.onEditFeature,onSculpt:()=>showReliefSculptDialog({featureId:f.id,getState:()=>state,openDialog,element,button,onEdit:callbacks.onEditFeature,onPreview:callbacks.onPreviewFeatureEdit,onCommitPreview:callbacks.onCommitFeaturePreview,onCancelPreview:callbacks.onCancelFeaturePreview,close:closeDialog}),getBusy:()=>state.busy}));if(body)area.append(details);renderMaterialProperties(area,body,{state,element,emit});renderAppearance(area,body);return;}if(f){if(['autoRound','smoothTransition'].includes(f.op))area.append(element('p',{class:'property-callout'},'可直接修改下面的 R 半径再应用：增大更圆，减小退回。系统从该步骤的源几何重建，不会在圆角上重复叠加。历史步骤也可修改；后续特征失败时保留原模型。'));area.append(element('div',{class:'section-label'},`${names[f.op]||f.op} · 参数`));const specs=f.op==='rounding'&&f.params?.specVersion===1?legacyRoundingFields:f.op==='rounding'&&f.params?.specVersion===2?legacyUnifiedRoundingFields:f.op==='quickModel'?quickSpecs(f.params?.kind):f.op==='logo'&&f.params?.placementVersion!==2?fields.logo.filter(s=>!['pointX','pointY','pointZ'].includes(s[0])):fields[f.op]||[],form=element('form',{class:'property-form'}),nameLabel=element('label',{class:'form-field'});nameLabel.append(element('span',{},'名称'));const nameInput=element('input',{name:'featureName',type:'text',required:'',maxlength:'100'});nameInput.value=f.name||names[f.op]||f.op;nameLabel.append(nameInput);form.append(nameLabel);
+ if(isSurfaceSolve(f.op)){
+   if(body?.freeformReport?.kind===f.op)area.append(element('p',{class:'property-callout'},freeformPreviewSummary(body.freeformReport)));
+   const read=f.op==='fittedSurface'?mountFittedForm(form,{element,addField,readParams},f.params):mountConstructionEdit(form,f,element);
+   bindPreviewProperty(form,f,nameInput,read);
+   area.append(form);
+   if(body)area.append(details);
+   renderMaterialProperties(area,body,{state,element,emit});renderAppearance(area,body);return;
+ }
  if(isPathTool(f.op)){
    const pattern=body?.pathPatternReport,sampling=body?.loftReport?.spineSampling;
    if(f.op==='pathPattern'){
@@ -1338,7 +1350,7 @@ if(body?.badgeReport){const r=body.badgeReport;area.append(element('p',{class:'p
    if(f.op==='curveSweep'&&sampling?.distribution==='arcLength'){
      area.append(element('p',{class:'property-callout'},'脊线弧长 '+sampling.totalLengthMm.toFixed(4)+' mm · '+sampling.generatedCount+' 站'));
    }
-   bindPathProperty(form,f,nameInput);
+   bindPreviewProperty(form,f,nameInput,mountPathForm(form,f.op,{element,addField,readParams},f.params));
    area.append(form);
    if(body)area.append(details);
    renderMaterialProperties(area,body,{state,element,emit});renderAppearance(area,body);return;

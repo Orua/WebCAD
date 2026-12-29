@@ -617,6 +617,7 @@
   },
   "gordonSurface": {
     "sourcePaths": [
+      "src/modeling/freeform/gordon-checks.js",
       "src/modeling/freeform/rotation-sweep.js",
       "src/modeling/freeform/construction.js",
       "src/modeling/freeform/construction-specs.js",
@@ -625,7 +626,10 @@
       "src/modeling/freeform/exact-input.js"
     ],
     "testIds": [
-      "tests/advanced-curves.test.mjs"
+      "tests/advanced-curves.test.mjs",
+      "tests/gordon-weights.test.mjs",
+      "tests/surface-solve-integration.test.mjs",
+      "tests/surface-solve-ui.test.mjs"
     ],
     "codes": [
       "FREEFORM_CURVE",
@@ -677,6 +681,7 @@
   },
   "variableBridge": {
     "sourcePaths": [
+      "src/modeling/freeform/bridge-guides.js",
       "src/modeling/freeform/solid-transition.js",
       "src/modeling/freeform/construction.js",
       "src/modeling/freeform/construction-specs.js",
@@ -688,7 +693,10 @@
     "testIds": [
       "tests/transition-analysis.test.mjs",
       "tests/freeform-quality-blend.test.mjs",
-      "tests/surface-construction.test.mjs"
+      "tests/surface-construction.test.mjs",
+      "tests/bridge-guides.test.mjs",
+      "tests/surface-solve-integration.test.mjs",
+      "tests/surface-solve-ui.test.mjs"
     ],
     "codes": [
       "FREEFORM_BRIDGE",
@@ -846,6 +854,31 @@
       "FREEFORM_REFERENCE",
       "FREEFORM_REPLACE",
       "FREEFORM_TOLERANCE"
+    ]
+  },
+  "fittedSurface": {
+    "sourcePaths": [
+      "src/fitted-surface.js",
+      "src/parameter-surface-report.js",
+      "src/uniform-surface-grid.js",
+      "src/fair-surface-grid.js",
+      "src/surface-solve-contract.js"
+    ],
+    "testIds": [
+      "tests/operation-contract.test.mjs",
+      "tests/operation-registry.test.mjs",
+      "tests/advanced-integration.test.mjs",
+      "tests/fitted-surface.test.mjs",
+      "tests/uniform-surface-grid.test.mjs",
+      "tests/parameter-surface.test.mjs",
+      "tests/fair-surface-grid.test.mjs",
+      "tests/surface-solve-integration.test.mjs",
+      "tests/surface-solve-ui.test.mjs"
+    ],
+    "codes": [
+      "FREEFORM_TOLERANCE",
+      "PARAM_RANGE_INVALID",
+      "PARAM_SCHEMA_INVALID"
     ]
   },
   "surfaceSculpt": {

@@ -24,8 +24,18 @@ export const advancedFields = {
   ],
   advancedLoft: [['sections','截面 JSON','[{"z":0,"points":[[0,0],[10,0],[10,10],[0,10]]},{"z":10,"points":[[0,0],[8,0],[8,8],[0,8]]},{"z":20,"points":[[0,0],[6,0],[6,6],[0,6]]}]','json'],['ruled','直纹放样',false,'boolean'],['output','输出类型','solid',['solid','shell']]],
   curvedLogo: [['pointX','点击点 X（全局）',''],['pointY','点击点 Y（全局）',''],['pointZ','点击点 Z（全局）',''],['depth','加工深度',0.3,'positive'],['scale','LOGO 比例',1,'positive'],['angle','LOGO 旋转角',0],['offsetX','局部 X 偏移',0],['offsetY','局部 Y 偏移',0],['mirrorX','水平镜像',false,'boolean']]
-  ,fittedSurface: [['points','曲面网格 JSON','[[[0,0,0],[1,0,0],[2,0,0]],[[0,1,0],[1,1,0.2],[2,1,0]],[[0,2,0],[1,2,0],[2,2,0]]]','json'],['tolerance','拟合公差',0.01,'positive'],['interpolation','点阵插值','approximate',['approximate','uniformCubic']]]
+  ,fittedSurface: [['points','点阵 JSON · [行 U][列 V]，XYZ（mm）','[[[0,0,0],[1,0,0],[2,0,0]],[[0,1,0],[1,1,0.2],[2,1,0]],[[0,2,0],[1,2,0],[2,2,0]]]','json'],['tolerance','公差（mm）',0.01,'positive'],['interpolation','点阵求解','approximate',['approximate','uniformCubic','parameterCubic','fairCubic']]]
   ,thickenFace:[['thickness','法向厚度（正向或负向）',1,'nonzero']]
+};
+export const fittedModeFields={
+  parameterCubic:[
+    ['uParameters','U 行参数 JSON · 每行一个','[]','json'],
+    ['vParameters','V 列参数 JSON · 每列一个','[]','json'],
+  ],
+  fairCubic:[
+    ['fairness','修顺权重（0 ＜ 值 ≤ 100）',0.1,'positive'],
+    ['lockedNodes','额外锁点 JSON · 零基 [行,列]，最多 32 个','[]','json'],
+  ],
 };
 export const advancedNotes = {
   ellipsoid:'三个半轴半径均须大于零。以八片精确有理二次曲面生成封闭实体，体积对照 4/3 × π × a × b × c；中心通过参考锚点定位。可用于后续布尔和圆角，不使用网格替代。',
@@ -37,7 +47,7 @@ export const advancedNotes = {
   curveSweep:'按行进方向输入路径，单位 mm。变宽或扭转选脊线，逐个指定截面选有序截面。',
   pathPattern:'首件保留原位，按弧长等距复制。路径起点是旋转基准，原件偏移会保留。开路包含两端，融合须连成一个实体。',
   advancedLoft:'2–12 个 XY 多边形截面，每项包含 z 与 points。z 递增、相同点数及绕序，并保持对应起点；取消直纹可生成平滑过渡。shell 是未封口曲面壳，不是实体。',
-  fittedSurface:'输入 3–12 行 × 3–12 列 XYZ 点阵，相邻行列对应相邻位置。只拟合一张面，非任意散点自动重建；公差 0.00001–0.5 mm。均匀参数点阵可选 uniformCubic，按行列参数精确插值；默认 approximate 保留旧拟合。生成后可选面增厚。',
+  fittedSurface:'输入 3–12 行 × 3–12 列矩形点阵。U 沿行号递增，V 沿列号递增。坐标按放置前的原点填写，公差 0.00001–0.5 mm。生成单张曲面，可再选面增厚。',
   curvedLogo:'先选择单一封闭实体的一张曲面并点击中心（显示网格点在 0.1 mm 内吸附到精确面）。轮廓正交投影，再沿局部法向等深凹刻；不跨面、接缝，不允许穿壁，不支持凸字或拔模。',
   thickenFace:'将所选的一张面沿法向增厚成独立实体；正负控制方向。会替换原对象，仅保留选中面的增厚结果。偏移自交或过厚可能失败。平面另校验结果体积与面积×厚度一致；源面边界不一致或偏移改变轮廓时拒绝提交，不自动放宽公差。'
 };

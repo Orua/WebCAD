@@ -14,6 +14,7 @@ export const AGENT_KNOWLEDGE = Object.freeze({
   bootstrapDocIds:['api.reading-map','api.knowledge-cache','api.connection'],
 });
 export const KNOWLEDGE_TOOL_SYNONYMS = Object.freeze({
+  fittedSurface:['点阵拟合','非均匀参数插值','锁点修顺','测量点修顺','parameterCubic','fairCubic'],
   'files.import':['本地Python','本地编程','本地建模','Codex 本地建模','本机编程','Python 直传','精确形状直传','模型直传','内存直传','build123d','CadQuery','OCP','text-to-cad','Workspace.show','BRep 直传'],
   'files.export':['取回几何','Python 取回','pull_shape','pull_brep','取回实体'],
   inspectMeshReconstruction:['网格拓扑','重建偏差','网格截面','mesh inspection'],
@@ -91,9 +92,9 @@ export const KNOWLEDGE_ROUTES = [
     tools:['workbench.modelCapabilities','workbench.list','workbench.read','workbench.putScript','workbench.setParameters','workbench.preview','workbench.status','workbench.cancel','workbench.apply','workbench.listExtensions','workbench.getExtension','workbench.invokeExtension','workbench.resolveSelection','workbench.locateSource','workbench.locateParameters','workbench.listDefinitions','workbench.readDefinition','workbench.exportDefinition','workbench.importDefinition','workbench.previewUpgrade','workbench.applyUpgrade'],
     note:'读取 modelCapabilities 和 api.workbench，用 getState 查工程来源。putScript→setParameters→preview→apply；使用同一输出键更新，检查体积、接缝、法截面半径、保形裁剪及下游依赖。'},
   {id:'planar-ellipse',title:'解析椭圆平面',keywords:['椭圆形平面','椭圆平面','椭圆面','elliptical planar face','ellipse face'],readFirst:'api.surface-fill',docs:['api.surface-fill'],tools:['surfaceFill','measure','queryGeometry'],note:'surfaceFill 的 ellipseExample 可直接在现有工程创建一张解析椭圆平面。给定世界中心、两个整轴尺寸，refs 为空，选 surface。没有指定大小时，示意件可声明使用示例尺寸。用单次 run 写入和量测，不需要先生成点阵或运行外部脚本。'},
-  {id:'freeform-modeling',title:'异形件曲线、曲面与验收',keywords:['多段桥接','闭环桥接','双孔修顺','曲面拔模','疑似倒扣','异形件','花瓣','曲面','接顺','换面','曲线网','斑马纹','壁厚色图','共边退让','共边桥接','实面测线','接缝诊断','局部保形修顺','锁边修顺','sharedTrim','pathNormals'],
+  {id:'freeform-modeling',title:'异形件曲线、曲面与验收',keywords:['非均匀参数插值','点阵拟合','锁点修顺','异权 Gordon','过渡面内点','中段定位','多段桥接','闭环桥接','双孔修顺','曲面拔模','疑似倒扣','异形件','花瓣','曲面','接顺','换面','曲线网','斑马纹','壁厚色图','共边退让','共边桥接','实面测线','接缝诊断','局部保形修顺','锁边修顺','sharedTrim','pathNormals'],
     docs:['api.freeform-modeling','api.surface-fill','api.surface-sculpt','api.surface-fairing'],
-    tools:[...Object.keys(specs),'inspectDraft','subdBody','spatialSpline','mixedCurve','isoCurve','wrapCurveOnFace','networkSurface','surfaceFill','surfaceSculpt','surfaceBridge','projectCurveOnFace','replaceSurfacePatch','surfaceAnalysis','analyzeSlopeContinue','surfaceFairing','thickenFace','sewFaces'],
+    tools:[...Object.keys(specs),'inspectDraft','subdBody','spatialSpline','mixedCurve','isoCurve','wrapCurveOnFace','networkSurface','fittedSurface','surfaceFill','surfaceSculpt','surfaceBridge','projectCurveOnFace','replaceSurfacePatch','surfaceAnalysis','analyzeSlopeContinue','surfaceFairing','thickenFace','sewFaces'],
     note:'按当前精确来源选择建线、建面、接面或修面分支。先读取当前编号与公差，预览并查误差，再提交与验收。只读检查不改变几何。'},
   {id:'adaptive-performance',title:'交互性能与显示策略',keywords:['性能','卡顿','帧率','自动显示','锁档','组合建议','performance','LOD'],docs:['api.performance','api.workspace'],tools:['getPerformanceState','configurePerformance','acknowledgePerformanceAdvisory','setRenderQuality','group'],note:'Read qualified foreground interaction samples. Object count is advisory only. Display changes preserve precise geometry/export quality. No model call or compound/union/fuse runs automatically; any authorized grouping needs fresh context and semantic checks.'},
   {id:'agent-contracts',title:'页面 API 与 Agent 调用契约',keywords:['接口','契约','API','Agent','预检','批次','幂等','schema','contract'],docs:['api.agent-contracts','api.prepare-tools','api.run'],tools:['prepareToolCall','prepareOperation','getTool','readDocs','getBatchReceipt'],note:'Follow mcpCall; command argsSchema and callSchema describe different nesting. Prepared inputs do not prove geometry or file delivery.'},

@@ -151,6 +151,9 @@ function placeCreation(shape,placement){
   if(axisLength>1e-12){const rotated=out.rotate(2*Math.atan2(axisLength,w)*180/Math.PI,[0,0,0],[x/axisLength,y/axisLength,z/axisLength]);dispose(out);out=rotated;}
   const translated=out.translate(...frame.origin);dispose(out);
   if(shape.chainReport)translated.chainReport=shape.chainReport;
+  // Fitting residuals and sample stations describe the source grid, before
+  // the rigid placement. Never reinterpret them as world-space coordinates.
+  if(shape.freeformReport?.kind==='fittedSurface')translated.freeformReport=shape.freeformReport;
   for(const key of ['ellipsoidReport','guidedLoftReport','loftReport','variationReport','blendRadiusReport','radiusSearchReport','sourceFreeJunctionReport','sourceJunctionReport','warnings'])if(shape[key]!==undefined)translated[key]=shape[key];
   if(shape.subdApproximation)translated.subdApproximation=placeSubdivisionReport(shape.subdApproximation,cageFrame(placement,sourcePoint));
   if(shape.threadReport){const r=shape.threadReport;translated.threadReport={...r,axisOrigin:worldPoint(frame,r.axisOrigin.map((v,i)=>v-sourcePoint[i])),axisDirection:rotateVector(frame.quaternion,r.axisDirection),coordinateSystem:'world'};}
@@ -311,7 +314,7 @@ import {compiledCheckpointBytes,geometryRecipeFingerprint} from './services/geom
 import {encodeMesh} from './mesh/mesh-codec.js';
 import {LOCAL_KERNEL_BUILD_ID,LOCAL_REBUILD_SEMANTICS,GEOMETRY_CODEC,localCheckpointFingerprint} from './services/geometry-exchange.js';
 import {recordTimeline} from './document-timeline.js';
-import {checkpointReports,restoreCheckpointReports} from './local-checkpoint-reports.js';
+import {checkpointReports,restoreCheckpointReports,hasSurfaceSolveReport} from './local-checkpoint-reports.js';
 import {buildRodJunction} from './modeling/rounding/rod-junction-tool.js';
 import {assertBoundsAlignment,boundsAlignment} from './bounds-alignment.js';
 import {rebuildFingerprints} from './rebuild-cache.js';
@@ -1587,6 +1590,8 @@ export class CadKernel {
               const id=feature.refs[0],legacySource=next.get(id);
               checkpoint=compiledCheckpointBytes(document,feature,this.legacyDisplaySnapshot(legacySource,id));
             }
+            const savedReports=checkpoint&&restoreCheckpointReports({},feature.compiledCheckpoint.reports);
+            if(checkpoint&&!hasSurfaceSolveReport(feature,savedReports))checkpoint=null;
             if(!checkpoint&&feature.compiledCheckpoint)compiledInvalidated.push(current);
             if(checkpoint){
               // An old numeric selection can be signed against the same exact
@@ -1596,7 +1601,7 @@ export class CadKernel {
                 refreshCheckpointReferences(feature,inputs,cad,referenceUpdates,byId);
               }
               shape=cad.deserializeShape(new TextDecoder().decode(checkpoint));
-              restoreCheckpointReports(shape,feature.compiledCheckpoint.reports);
+              Object.assign(shape,savedReports);
               if(feature.op==='pathPattern'&&!shape.pathPatternReport)restorePathPatternReport(shape,feature);
               if(feature.compiledCheckpoint.faceOriginSignatures)restoreFaceOrigins(shape,feature.compiledCheckpoint.faceOriginSignatures,{defer:true});
               if(feature.compiledCheckpoint.booleanReport)shape.booleanReport=feature.compiledCheckpoint.booleanReport;

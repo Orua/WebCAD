@@ -43,6 +43,7 @@ const groups = {
     'button-quick-models','freeform-tools','space-curves','curve-contacts','surface-construction','advanced-curves','transition-analysis','curve-construction','surface-fill','workbench-api-catalog','workbench-isolation-boundary','workbench-isolation','workbench-provenance',
   ],
   kernel: [
+    'parameter-surface','fair-surface-grid','gordon-weights','bridge-guides','surface-solve-integration','surface-solve-ui',
     'spine-arc-length','tilted-curve-sweep','path-pattern','oblique-profile-extrude','path-tools-history',
     'resize-and-history-regression','parametric-support-regression',
     'turned-stock-regression',

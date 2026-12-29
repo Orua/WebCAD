@@ -7,6 +7,8 @@ export const FREEFORM_USAGE_DOC = `# 异形件建模与验收
 
 | 工作 | 工具 | 输入与实际结果 |
 | --- | --- | --- |
+| 按测量行程拟面 | fittedSurface | refs=[]，points 为 3–12 行、3–12 列的矩形 XYZ 点阵，单位 mm，使用放置前坐标。interpolation=parameterCubic 时 uParameters 对应行，vParameters 对应列。每轴长度匹配且从 0 到 1 严格递增，含两端。回读对应 UV 的 maxCorrespondenceErrorMm、nodeCount、sampleCount 和 minNormalizedJacobian。省略 interpolation 沿用 approximate，等距逐点插值用 uniformCubic。 |
+| 保住边界和校准点，消除点阵噪声 | fittedSurface | interpolation=fairCubic 采用等距参数。外圈固定，lockedNodes 另给最多 32 对零基 [行,列]，不可重复或越界。fairness 默认 0.1，范围 (0,100]。tolerance 限制成品对原始点阵的最大对应位移，默认 0.01 mm，范围 0.00001–0.5 mm。检查 lockedNodeCount、maxLockedErrorMm、energyBefore、energyAfter。二阶差分能量只量度离散点阵。 |
 ${entries.map(([id,s])=>'| '+s.name+' | '+id+' | '+s.notes+' |').join('\n')}
 | 画瓣脊、截面与空间边界 | spatialSpline | points 按曲线行进顺序输入 XYZ 或 {refIndex,edgeId,nearMm}。顶点吸附到一条精确边的端点。开放曲线可选择 interpolate 或 fit，闭合曲线使用 interpolate，首点只输入一次。controlled 模式支持 pointTangents、linearSegments 及 weights，序号从 0 起。点可绑定边参数 parameter 或裁剪面 uv 位置。开放插值可指定 endpointTangents，两向量都沿行进方向。回读 tangentAnglesDeg。编辑时传 [] 解除切向。 |
 | 俯视和正视合成一条空间线 | mixedCurve | a、b 分别是各视图中同一个部位的精确边。directionA=[0,0,1]、directionB=[0,1,0] 为示例。branch=0 先取全部，按 branches 的 midMm 核对交线，从 1 选单条，读取 projectionDeviationMm。来源变化时重新预览。 |
@@ -40,7 +42,11 @@ analyzeSlopeContinue({context,bodyId,seamAnchorMm,maxAnchorDistanceMm?,...}) 用
 
 ## 提交、故障和示例
 
-预览和应用使用当前工具卡的 opVersion/schemaHash、明确 refs 与 params。预览只产生当前候选几何。复核 preview.scope 的拟合偏差或接缝数据后，用返回的 previewId 和 generation 提交。getState 可读回 bodies[].freeformReport、surfaceFillReport 或 surfaceSculptReport；measure、queryGeometry 和 surfaceAnalysis 对已提交的几何独立复核。指定公差、自由边或连续性失败时，当前工程保持原提交版本。检查断口、端点对应、来源面和冲突约束，再调整候选。
+预览和应用使用当前工具卡的 opVersion/schemaHash、明确 refs 与 params。预览只产生当前候选几何。复核 preview.scope 的拟合偏差或接缝数据后，用返回的 previewId 和 generation 提交。getState 可读回 bodies[].freeformReport、surfaceFillReport 或 surfaceSculptReport。用 measure、queryGeometry 和 surfaceAnalysis 对已提交的几何独立复核。指定公差、自由边或连续性失败时，当前工程保持原提交版本。检查断口、端点对应、来源面和冲突约束，再调整候选。
+
+fittedSurface 的 shapingExamples 给出两种新模式的独立创建输入。feature.edit 和 preview.update 显式切换 interpolation 时只传目标模式的参数。原模式的专属字段会清除，同一模式下省略的字段沿用原值。数组整项替换。参数轴与锁点不可混传。
+
+gordonSurface 的异权模式按 uStations、vStations 核对成品等参线。U 向导线固定 V 站位，V 向导线固定 U 站位。读 uWorst、vWorst 和控制权重 minWeight、maxWeight。variableBridge 的 midGuides 以第一边曲线参数定位过渡方向 v=0.5 的世界坐标点。读 controls.midGuides、controls.maxMidGuideErrorMm 和 seamQuality。用空表解除内点。三种工具生成单张独立面，均保留来源。有限采样不能证明全域无自交。
 
 例如先用 spatialSpline 画瓣脊，在 surfaceFill.guideEdges 指向该边，生成瓣面并预览，再用 surfaceSculpt 在瓣腹推抬，查询新的周边与孔圈。已有花瓣轮廓时，可用两组曲线做 networkSurface，再用 projectCurveOnFace 把叶脉投影到瓣面。旧件需要换面时先核对原剪裁环，新面在这些边界验收通过后缝回。最后用斑马纹看光顺，增厚后用壁厚色图查瓣尖及孔柱附近。
 `;

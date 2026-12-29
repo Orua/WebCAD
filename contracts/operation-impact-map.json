@@ -2384,6 +2384,11 @@
     {
       "operation": "gordonSurface",
       "sourcePaths": [
+        "src/local-checkpoint-reports.js",
+        "src/surface-solve-contract.js",
+        "src/ui/forms/surface-solve.js",
+        "src/ui/forms/freeform-dialog.js",
+        "src/modeling/freeform/gordon-checks.js",
         "src/modeling/freeform/rotation-sweep.js",
         "src/modeling/freeform/construction.js",
         "src/modeling/freeform/construction-specs.js",
@@ -2391,14 +2396,17 @@
         "src/modeling/freeform/gordon.js",
         "src/modeling/freeform/network-surface.js"
       ],
-      "localImpact": "Synchronize directional spline bases and compute a Gordon control net.",
+      "localImpact": "Synchronize spline bases. Explicit homogeneous mode combines rational curves with different weights on open networks and checks the finished face in both directions.",
       "servicesImpact": "Fixed local WASM. No native service change.",
       "logoImpact": "None.",
-      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
-      "documentImpact": "New independent result. Preserve sources and references.",
-      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "contractImpact": "Optional weightMode, exact guide stations, positive weight range and sampled worst deviations in freeformReport.",
+      "documentImpact": "Preserve sources and references. Missing weightMode retains compatible behavior including periodic networks.",
+      "cacheImpact": "Weight mode and source identities affect rebuilds. Retain measurements on checkpoint restore.",
       "requiredTests": [
-        "tests/advanced-curves.test.mjs"
+        "tests/advanced-curves.test.mjs",
+        "tests/gordon-weights.test.mjs",
+        "tests/surface-solve-integration.test.mjs",
+        "tests/surface-solve-ui.test.mjs"
       ]
     },
     {
@@ -2447,6 +2455,11 @@
     {
       "operation": "variableBridge",
       "sourcePaths": [
+        "src/local-checkpoint-reports.js",
+        "src/surface-solve-contract.js",
+        "src/ui/forms/surface-solve.js",
+        "src/ui/forms/freeform-dialog.js",
+        "src/modeling/freeform/bridge-guides.js",
         "src/modeling/freeform/solid-transition.js",
         "src/modeling/freeform/construction.js",
         "src/modeling/freeform/construction-specs.js",
@@ -2456,16 +2469,19 @@
         "src/uniform-surface-grid.js",
         "src/modeling/freeform/continuity/bridge-seams.js"
       ],
-      "localImpact": "Interpolate quintic jets with independent tension laws and sampled contact verification.",
+      "localImpact": "Preserve boundary jets and add exact interior guide corrections, with dense fold, Jacobian and trimmed seam checks.",
       "servicesImpact": "Fixed local WASM. No native service change.",
       "logoImpact": "None.",
-      "contractImpact": "Indexed sources, explicit parameters and optional local tension or guide points. Report sampled progress and rail-scaled Jacobian for all modes.",
-      "documentImpact": "New independent result. Preserve sources and references.",
-      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "contractImpact": "Optional midGuides, ordered by first edge parameter. Report achieved positions, deviations and sampling coverage in controls, alongside seamQuality.",
+      "documentImpact": "Keep independent result with sources. Missing or empty midGuides retains earlier behavior.",
+      "cacheImpact": "Guide coordinates, station positions and source identities affect rebuilds. Reuse measured controls with the same checkpoint.",
       "requiredTests": [
         "tests/transition-analysis.test.mjs",
         "tests/freeform-quality-blend.test.mjs",
-        "tests/surface-construction.test.mjs"
+        "tests/surface-construction.test.mjs",
+        "tests/bridge-guides.test.mjs",
+        "tests/surface-solve-integration.test.mjs",
+        "tests/surface-solve-ui.test.mjs"
       ]
     },
     {
@@ -3845,20 +3861,40 @@
     {
       "operation": "fittedSurface",
       "sourcePaths": [
+        "src/local-checkpoint-reports.js",
+        "src/fitted-surface.js",
+        "src/parameter-surface-report.js",
+        "src/uniform-surface-grid.js",
+        "src/fair-surface-grid.js",
+        "src/surface-solve-contract.js",
+        "src/ui/forms/surface-solve.js",
+        "src/advanced-operation-catalog.js",
+        "src/advanced-tool-fields.js",
+        "src/advanced-form-fields.js",
+        "src/command-service.js",
+        "src/parameter-metadata.js",
         "src/cad-kernel.js",
         "src/operation-catalog.js",
         "src/operation-registry.js"
       ],
-      "localImpact": "Fit a single B-spline face to a structured point grid",
-      "servicesImpact": "Shared Services routing and capability checks apply",
+      "localImpact": "Add explicit station interpolation and constrained discrete fairing to single B-spline grid fitting. Check achieved UV residuals before placement.",
+      "servicesImpact": "Local WASM only. No native or Services change.",
       "logoImpact": "none: unrelated to logo conversion",
-      "contractImpact": "Source operation schema, shared command execution and generated tool card",
-      "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
-      "cacheImpact": "Feature signature/render cache and static contract hashes",
+      "contractImpact": "Strict fittedSurface contract. Mode-specific parameters, shared preview/edit normalization, freeformReport and regenerated tool knowledge.",
+      "documentImpact": "Store literal samples and controls. Omitted interpolation still uses approximate. Explicit changes clear prior mode fields.",
+      "cacheImpact": "Parameters and placement affect rebuilds. Preserve the measured pre-placement report through display reuse and V4 local checkpoints.",
       "requiredTests": [
-        "tests/operation-contract.test.mjs"
+        "tests/operation-contract.test.mjs",
+        "tests/operation-registry.test.mjs",
+        "tests/advanced-integration.test.mjs",
+        "tests/fitted-surface.test.mjs",
+        "tests/uniform-surface-grid.test.mjs",
+        "tests/parameter-surface.test.mjs",
+        "tests/fair-surface-grid.test.mjs",
+        "tests/surface-solve-integration.test.mjs",
+        "tests/surface-solve-ui.test.mjs"
       ],
-      "manualChecks": []
+      "manualChecks": ["Preview and cancel each mode, apply to a fresh document, then edit interpolation and check rollback on invalid parameters."]
     },
     {
       "operation": "thickenFace",

@@ -385,10 +385,15 @@ export function createCommandService(adapter) {
       if(command==='add_features')result.featurePlan={atomic:true,featureCount:args.features.length,featureIds:clone(args.featureIds)};
       if(command==='reference_action'){result.validation={geometry:'unchanged',reference:'passed'};result.referenceSystem=clone(after.referenceSystem);}
       if(args?.placement)result.resolvedPlacement={...describeResolvedPlacement(op,args.params,args.placement),geometryValidated:result.status==='committed',referenceQuality:'provided-coordinates',binding:'snapshot'};
-      if(args?.params&&op){const effective=after.previewDraft?.params&&input.action.startsWith('preview.')?after.previewDraft.params:after.features.find(feature=>feature.id===(args.featureId||result.createdFeatureIds?.[0]))?.params;result.numericInput={policy:'exact',requestedParams:clone(input.args?.params||input.args?.patch?.params||{}),effectiveParams:clone(effective||args.params),quantizationWarnings:[]};}
+      if(args?.params&&op){const effective=after.previewDraft?.params&&input.action.startsWith('preview.')?after.previewDraft.params:after.features.find(feature=>feature.id===(args.featureId||result.createdFeatureIds?.[0]))?.params;result.numericInput={policy:'exact',requestedParams:clone(input.args?.params||input.args?.patch?.params||input.args?.featureEdit?.params||{}),effectiveParams:clone(effective||args.params),quantizationWarnings:[]};}
       if(args?.fileImport?.placement)result.resolvedPlacement={...describeResolvedPlacement('import',{},args.fileImport.placement),geometryValidated:false,referenceQuality:'provided-coordinates',binding:'snapshot'};
       if(input.action.startsWith('preview.')){if(['preview.start','preview.update'].includes(input.action))result={...result,status:after.preview?'previewing':'no_change',commitState:'not_committed',validation:{geometry:after.preview?'previewed':'cancelled',placement:args.placement||args.fileImport?.placement?'passed':'not_applicable'}};result.preview={active:!!after.preview,computing:!!after.previewComputing,...(after.previewInfo?{previewId:after.previewInfo.previewId,generation:after.previewInfo.generation,baseRevision:after.previewInfo.baseRevision}: {}),...(after.previewScope?{scope:clone(after.previewScope)}:{})};if(result.preview.previewId){result.previewId=result.preview.previewId;result.generation=result.preview.generation;result.baseRevision=result.preview.baseRevision;}}
       if(result.status==='committed'){
+        if(['add_feature','edit_feature','preview.commit'].includes(command)){
+          const id=args.featureId??s.previewInfo?.featureId??result.createdFeatureIds[0];
+          const report=after.bodies.find(body=>body.id===id)?.freeformReport;
+          if(['fittedSurface','gordonSurface','variableBridge'].includes(report?.kind))result.freeformReport=clone(report);
+        }
         const reviews=after.features.filter(feature=>feature.reconstruction?.mode==='stl'&&
           (result.createdFeatureIds.includes(feature.id)||JSON.stringify(s.features.find(previous=>previous.id===feature.id)?.reconstruction)!==JSON.stringify(feature.reconstruction)))
           .map(({id,reconstruction})=>({bodyId:id,...reconstruction.assessment,candidateAccepted:reconstruction.candidateAccepted}));

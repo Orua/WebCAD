@@ -3,6 +3,7 @@ import {pathPatternReportSchema} from './modeling/organization/path-pattern-cont
 import {assertSubdDetail} from './subd-detail.js';
 import {exampleReferenceCount} from './operation-contracts.js';
 import {freeformIds} from './modeling/freeform/freeform-contracts.js';
+import {clearPreviousGridMode,describeSurfaceSolve,validateSolveFields} from './surface-solve-contract.js';
 import {spineLawKnots} from './spine-law-sampling.js';
 import {assertBodyResizeParams} from './body-resize.js';
 import {cageTemplates} from './subd-templates.js';
@@ -27,7 +28,7 @@ import {migrateReliefParams,legacyReliefParams,reliefParamOperations} from './re
 
 export const apiVersion = '2.0';
 import {solveSketchIntent} from './modeling/profiles/profile-sketch-intent.js';
-export const migratedOperationIds = Object.freeze(['deform','raisedSpan','groupedCut','boundedFillet','patchOpening','meshReconstruct','scultaPart','ellipsoid','guidedLoft','subdBody','bumpSet','badge','meshHeightfieldRelief','meshBoolean','logo','union','cut','intersect','transform','copy','reliefShoulder','meshReliefPlate','meshReliefEdit','box', 'cylinder', 'sphere', 'cone', 'torus', 'mirror', 'linearPattern', 'circularPattern', 'pathPattern', 'hole', 'holeWizard', 'draftFaces', 'multiHole', 'multiPocket', 'multiBoss', 'tap', 'faceHole', 'round', 'roundEnd', 'rounding', 'fillet', 'chamfer', 'shell', 'smoothTransition', 'autoRound', 'extractFaces','extractShell','sketchProfile','profileOffset','profileRepair','profileExtrude',...mechanicalIds]);
+export const migratedOperationIds = Object.freeze(['fittedSurface','deform','raisedSpan','groupedCut','boundedFillet','patchOpening','meshReconstruct','scultaPart','ellipsoid','guidedLoft','subdBody','bumpSet','badge','meshHeightfieldRelief','meshBoolean','logo','union','cut','intersect','transform','copy','reliefShoulder','meshReliefPlate','meshReliefEdit','box', 'cylinder', 'sphere', 'cone', 'torus', 'mirror', 'linearPattern', 'circularPattern', 'pathPattern', 'hole', 'holeWizard', 'draftFaces', 'multiHole', 'multiPocket', 'multiBoss', 'tap', 'faceHole', 'round', 'roundEnd', 'rounding', 'fillet', 'chamfer', 'shell', 'smoothTransition', 'autoRound', 'extractFaces','extractShell','sketchProfile','profileOffset','profileRepair','profileExtrude',...mechanicalIds]);
 const migrated = new Set(migratedOperationIds);
 const clone = value => JSON.parse(JSON.stringify(value));
 const topology = new Set(['badge','tap','faceHole', 'rounding', 'fillet', 'chamfer', 'shell', 'smoothTransition']);
@@ -133,7 +134,8 @@ function buildCard(id, source) {
   }
   if (!strict) known.push('This operation has not migrated to the strict v2 contract. Its schema remains advisory; use the documented legacy entry.');
   if (special) known.push(id === 'remove' ? 'Use webcad_remove or v2 feature.remove; not feature.add.' : 'File lifecycle automation is deferred to M2; browser import is not a zero-mouse API.');
-  const editRule = id==='pathPattern' ? 'Patch replaces the full segments list when supplied. Switching to fixed clears the previous planeNormal. Explicit planeNormal is only allowed and required with tangent.' : id==='rounding' ? 'Patch merges into the saved specVersion without converting history: v3 edits strength; v2 edits sizeMm; v1 retains its mode-specific fields. A changed scope must be resolved on the current upstream source and previewed again. Complete merged params are validated against the matching historical/current schema.' : ['fillet', 'chamfer'].includes(id)
+  const editRule = id==='fittedSurface' ? '显式更改 interpolation 时清除原模式专属字段。只传目标模式参数，数组整项替换。未切换模式时保留其余参数。'
+    : id==='pathPattern' ? 'Patch replaces the full segments list when supplied. Switching to fixed clears the previous planeNormal. Explicit planeNormal is only allowed and required with tangent.' : id==='rounding' ? 'Patch merges into the saved specVersion without converting history: v3 edits strength; v2 edits sizeMm; v1 retains its mode-specific fields. A changed scope must be resolved on the current upstream source and previewed again. Complete merged params are validated against the matching historical/current schema.' : ['fillet', 'chamfer'].includes(id)
     ? 'On edit, patch edgeIds or faceIds selects that exact current topology scope and removes the other scope. Patch allEdges=true selects all body edges. Supplying multiple scopes in one patch conflicts. Amount is merged from existing params.' : 'Patch merges into prior params; complete merged params are validated; generic field deletion is unsupported.';
   const contract = { id, version, inputSchema:annotateParameterSchema(inputSchema), refsSchema, numericInputPolicy,
     defaults: id === 'quickModel' ? Object.fromEntries(Object.entries(QUICK_MODELS).map(([kind, definition]) => [kind, clone(definition.defaults)])) : defaults[id] || {},
@@ -263,6 +265,7 @@ function buildCard(id, source) {
     card.invalidExamples.push({params:{...params,planeNormal:[0,0,0]},errorCode:'PARAM_SCHEMA_INVALID',explanation:'世界目标平面须有非零法向。'});
     card.postconditions.push('用 queryGeometry 和 measure 核对端面法向、边高、通孔与净体积。保留来源轮廓，加减料和交集只替换引用目标。');
   }
+  describeSurfaceSolve(card,details);
   details.examples={minimal:clone(card.minimalExample),normal:clone(card.normalExample),invalid:clone(card.invalidExamples)};
   details.errors=[...new Set([...card.errorCodes,...details.errors.map(e=>e.code),...(operationSourceErrors[id]?.codes||[])])].map(code=>details.errors.find(e=>e.code===code)||{code,when:'该操作源码或共享执行流程拒绝输入；核对来源与参数限制',recovery:'读取当前工具卡并修正参数或来源'});
   details.sourcePaths=operationSourceErrors[id]?.sourcePaths||[];
@@ -353,6 +356,7 @@ export function normalizeOperationParams(op, params, { selectionToken, phase = '
     if(op==='quickModel'&&error.message==='Exactly one alternative is required.'&&!Object.hasOwn(QUICK_MODELS,params?.kind))contractError('PARAM_SCHEMA_INVALID','params.kind','quickModel 的 kind 不在目录中。请 getTool({id:"quickModel"}) 读取 templates[].kind；常见有 dBuckle、tube、washer、ring。box、pin、cylinder 不是 kind。');
     if(op==='meshHeightfieldRelief')error.code='HEIGHTFIELD_INVALID';if(op==='meshBoolean')error.code='MESH_BOOLEAN_INVALID';throw error;
   }
+  validateSolveFields(op,params);
   if(op==='meshHeightfieldRelief'&&!params.heights?.importKey)heightfieldSamples(legacyReliefParams(op,params));
   if(op==='chamfer'){
     const mode=params.mode||'equalDistance';
@@ -422,6 +426,7 @@ export function normalizeOperationPatch(op, previousParams, patch) {
   assertJsonValue(patch);
   if (!patch || typeof patch !== 'object' || Array.isArray(patch)) contractError('PARAM_SCHEMA_INVALID', 'params', 'Expected a parameter patch object.');
   const merged = { ...previousParams, ...patch };
+  if(op==='fittedSurface')clearPreviousGridMode(merged,previousParams,patch);
   if(op==='profileExtrude'&&patch.extent!==undefined&&previousParams.extent!==patch.extent)
     contractError('PARAM_SCHEMA_INVALID','params.extent','更换终止方式会遗留原拉伸参数，请用目标方式新建轮廓拉伸。');
   if(op==='pathPattern'&&patch.orientation==='fixed'&&!Object.hasOwn(patch,'planeNormal'))delete merged.planeNormal;

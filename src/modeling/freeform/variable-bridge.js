@@ -1,4 +1,5 @@
 import {connectorJet} from './surface-bridge.js';
+import {applyMidGuides,bridgeCheckStations,readMidGuides} from './bridge-guides.js';
 import {bridgeSeamQuality} from './continuity/bridge-seams.js';
 import {interpolateStations} from '../../uniform-surface-grid.js';
 import {makeSurface} from '../../workbench/bspline-solid.js';
@@ -38,6 +39,7 @@ function law(values,t){
 }
 function controls(p) {
   const {localWeights=[],startGuideMm=[],endGuideMm=[]}=p;
+  const midGuides=readMidGuides(p.midGuides);
   need(Array.isArray(localWeights)&&localWeights.length<=8&&localWeights.every(row=>
     Array.isArray(row)&&row.length===4&&row.every(Number.isFinite)&&row[1]>=1/16&&
     row[0]>=row[1]&&row[0]+row[1]<=1&&row.slice(2).every(x=>x>=.1&&x<=2)),
@@ -54,7 +56,7 @@ function controls(p) {
     need(value>=.1-1e-12&&value<=2+1e-12,'局部加权后的张力超出 0.1–2。');
     return value;
   }
-  return {guides,localWeights,tension,enabled:localWeights.length>0||guides.some(v=>v.length)};
+  return {guides,midGuides,localWeights,tension,enabled:midGuides.length>0||localWeights.length>0||guides.some(v=>v.length)};
 }
 
 // Elevate the exact quintic before changing only the central Bernstein
@@ -72,35 +74,59 @@ function guideEnds(rows,guides) {
   });
 }
 
-function checkControls(face,data,config,seamQuality,ctx){
+function checkControls(face,data,config,seamQuality,ctx,originalEnds){
   const {oc,hold}=ctx;
   const surface=hold(new oc.BRepAdaptor_Surface(face.wrapped,true));
   const point=hold(new oc.gp_Pnt()),du=hold(new oc.gp_Vec()),dv=hold(new oc.gp_Vec());
-  const guides=config.guides.map((targetMm,t)=>{
+  function measure(t,targetMm){
     surface.D0(t,.5,point);
     const pointMm=tuple(point);
     return {t,pointMm,targetMm:targetMm.length?targetMm:null,errorMm:targetMm.length?distance(pointMm,targetMm):null};
-  });
-  let minProgress=Infinity,minRelativeJacobian=Infinity;
-  for(const [i,{a,b}] of data.entries()){
-    const t=i/(data.length-1),chord=sub(b,a);
+  }
+  const guides=config.guides.map((targetMm,t)=>measure(t,targetMm));
+  const midGuides=config.midGuides.map(({t,targetMm})=>measure(t,targetMm));
+  const vSteps=midGuides.length?32:16;
+  let minProgress=Infinity,minRelativeJacobian=Infinity,minSignedJacobian=Infinity;
+  let worstProgress,worstOrientation;
+  for(const {t,a,b} of data){
+    const chord=sub(b,a);
     surface.D1(t,0,point,du,dv);
-    const startSpeed=norm(tuple(du));
+    const start=tuple(du);
     surface.D1(t,1,point,du,dv);
-    const railSpeed=Math.max(startSpeed,norm(tuple(du)));
-    for(let j=0;j<=16;j++){
-      surface.D1(t,j/16,point,du,dv);
-      const u=tuple(du),v=tuple(dv);
-      minProgress=Math.min(minProgress,dot(v,chord)/dot(chord,chord));
+    const end=tuple(du),railSpeed=Math.max(norm(start),norm(end));
+    for(let j=0;j<=vSteps;j++){
+      const s=j/vSteps;
+      surface.D1(t,s,point,du,dv);
+      const u=tuple(du),v=tuple(dv),jacobian=cross(u,v);
+      const progress=dot(v,chord)/dot(chord,chord);
+      if(progress<minProgress)worstProgress={t,v:s};
+      minProgress=Math.min(minProgress,progress);
       // Keep the rail scale so a vanishing U derivative cannot look regular.
-      minRelativeJacobian=Math.min(minRelativeJacobian,norm(cross(u,v))/(Math.max(railSpeed,norm(u))*norm(v)));
+      minRelativeJacobian=Math.min(minRelativeJacobian,norm(jacobian)/(Math.max(railSpeed,norm(u))*norm(v)));
+      if(midGuides.length){
+        // A U reversal can have positive speed and a nonzero area. Compare
+        // orientation with the local strip spanned by the two rails.
+        const ref=cross(lerp(start,end,s),chord);
+        const signed=dot(jacobian,ref)/dot(ref,ref);
+        if(signed<minSignedJacobian)worstOrientation={t,v:s};
+        minSignedJacobian=Math.min(minSignedJacobian,signed);
+      }
     }
   }
   const report={guides,localWeights:config.localWeights,minProgress,minRelativeJacobian,
-    foldSamples:data.length*17,basis:'sampled'};
+    foldSamples:data.length*(vSteps+1),basis:'sampled'};
+  if(midGuides.length)Object.assign(report,{
+    midGuides,maxMidGuideErrorMm:Math.max(...midGuides.map(g=>g.errorMm)),
+    maxEndDriftMm:Math.max(...guides.map((g,i)=>distance(g.pointMm,originalEnds[i]))),
+    minSignedJacobian,worstOrientation,worstProgress,
+    sampling:{uRange:[0,1],vRange:[0,1],uCount:data.length,vCount:vSteps+1,guideV:.5,
+      uniformUCount:129,intervalSubdivisions:8}
+  });
   if(!(minProgress>0&&minRelativeJacobian>1e-10&&(!config.enabled||seamQuality.reached)&&
+      (!midGuides.length||(minSignedJacobian>0&&report.maxMidGuideErrorMm<=1e-6&&report.maxEndDriftMm<=1e-6))&&
       guides.every(g=>g.errorMm===null||g.errorMm<=1e-6)))
-    throw Object.assign(new Error('过渡截面折返、退化或约束超差，请检查端部位置与局部倍率。'),
+    throw Object.assign(new Error(midGuides.length?'过渡截面折返、退化或约束超差，请检查 midGuides 内点、端部位置与局部倍率。':
+      '过渡截面折返、退化或约束超差，请检查端部位置与局部倍率。'),
       {code:'FREEFORM_TOLERANCE',report:{controls:report,seamQuality}});
   return report;
 }
@@ -130,7 +156,7 @@ export function variableBridge(p,ctx){
     need(norm(d)>1e-6,'两条边在接入处相交或间距过小。');
     const A=connectorJet(first,t,d,config.tension(p.tensionsA,t,0),oc,hold);
     const B=connectorJet(second,s,d,config.tension(p.tensionsB,t,1),oc,hold);
-    return {a,b,A,B};
+    return {t,a,b,A,B};
   }
   const data=samples(33,i=>station(i/32));
   const row=({a,b,A,B},k)=>quintic(a,b,A,B,k);
@@ -142,10 +168,17 @@ export function variableBridge(p,ctx){
   const poles=net.values.map(r=>samples(n,i=>r.slice(3*i,3*i+3)));
   const surface=hold(makeSurface(cad,{poles,uDegree:net.degree,uKnotUnique:net.knots,uMult:net.multiplicities,
     vDegree:n-1,vKnotUnique:[0,1],vMult:[n,n]}));
+  // Keep the original tension optimization and end sections, then solve
+  // for the residual at the actual (possibly off-station) guide parameters.
+  const guided=config.midGuides.length>0;
+  const originalEnds=guided?applyMidGuides(surface,config.midGuides,ctx):null;
+  const checks=guided?bridgeCheckStations(config.midGuides):samples(129,i=>i/128);
+  const controlStations=guided?[]:data;
   const pos=hold(new oc.gp_Pnt()),[du,dv,duu,dvv,duv]=samples(5,()=>hold(new oc.gp_Vec()));
   let maxGapMm=0,maxAngleDeg=0,curvatureErrorPerMm=0;
-  for(let i=0;i<=128;i++){
-    const t=i/128,{a,b,A,B}=station(t);
+  for(const t of checks){
+    const {a,b,A,B}=station(t);
+    if(guided)controlStations.push({t,a,b});
     for(const [end,j,point,side] of [[0,A,a,first],[1,B,b,second]]){
       surface.D2(t,end,pos,du,dv,duu,dvv,duv);
       const normal=unit(cross(tuple(du),tuple(dv)));
@@ -165,7 +198,7 @@ export function variableBridge(p,ctx){
   for(const edge of seamQuality.edges)if(edge.continuity==='G0')edge.maxAngleDeg=null;
   const seamAngles=seamQuality.edges.map(edge=>edge.maxAngleDeg).filter(Number.isFinite);
   seamQuality.maxAngleDeg=seamAngles.length?Math.max(...seamAngles):null;
-  const controlReport=checkControls(face,data,config,seamQuality,ctx);
+  const controlReport=checkControls(face,controlStations,config,seamQuality,ctx,originalEnds);
   return {shapes:[face],report:{maxGapMm,
     maxAngleDeg:pureG0?null:maxAngleDeg,
     curvatureErrorPerMm:first.continuity==='G2'||second.continuity==='G2'?curvatureErrorPerMm:null,

@@ -32,14 +32,16 @@ export const specs={
     fields:{a:face('选第一端面'),b:face('选第二端面',1),tensionA:number('第一端张力',.8,.1,1.2),tensionB:number('第二端张力',.8,.1,1.2)}
   },
   variableBridge:{
-    name:'变张力过渡面',result:'face',aliases:['分段控制过渡','variable tension bridge'],
-    notes:'两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。',
+    name:'变张力过渡面',result:'face',aliases:['分段控制过渡','过渡面内点','中段定位','variable tension bridge'],
+    notes:'两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。midGuides 每行 [t,X,Y,Z] 固定跨向 v=0.5 的世界坐标（mm），最多 8 行。t 沿第一边从起点到终点严格递增，须在 0 与 1 之间，例如 0.237,9.156,4,0.85。重复 t 拒绝，留空维持原行为。controls.midGuides 回读实际点与误差。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。',
     fields:{edgeA:edge('第一侧边'),faceA:face('第一支撑面'),edgeB:edge('第二侧边',1),faceB:face('第二支撑面',1),
       reverse:{kind:'choice',label:'端点对应',options:{false:'同向',true:'反向'},value:false,schema:{type:'boolean'}},
       orderA:order('第一侧连续性'),orderB:order('第二侧连续性'),tensionsA:values('第一侧张力，逗号分隔',[.8,1,.8],1,9),
       tensionsB:values('第二侧张力，逗号分隔',[.8,.8,.8],1,9),
       localWeights:{kind:'points',label:'局部权重（可选，每行填中心、半宽、两侧倍率）',min:0,value:[],schema:list(list(scalar,4,4),0,8)},
       startGuideMm:guide('起点截面中点 XYZ（可选，mm）'),endGuideMm:guide('终点截面中点 XYZ（可选，mm）'),
+      midGuides:{kind:'points',label:'中段定位（可选，最多 8 行）每行 t, X, Y, Z，世界坐标 mm',min:0,value:[],
+        schema:{...list(list(scalar,4,4),0,8),examples:[[[0.237,9.156,4,0.85],[0.537,5.556,4,1.1],[0.811,2.268,4,0.35]]]}},
       optimize:choice('优化方式',{manual:'按给定张力',regular:'均匀控制点间距',curvature:'减小曲率变化'}),toleranceMm:tolerance()}
   },
   reflectLines:{
@@ -48,9 +50,13 @@ export const specs={
     fields:{target:face('选来源面'),scope:choice('分析范围',{body:'所在对象',face:'仅所选面'}),direction:xyz('观察方向 XYZ',[1,1,.2])}
   },
   gordonSurface:{
-    name:'Gordon 控制网曲面',result:'face',aliases:['周期曲面','闭合网格','Gordon surface'],
-    notes:'依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。',
+    name:'Gordon 控制网曲面',result:'face',aliases:['周期曲面','闭合网格','异权 Gordon','异权圆弧','Gordon surface'],
+    notes:'依次选 U、V 两组各 2–8 条精确边，跨组每对只交一次。weightMode 默认 compatible，同组对应权重须兼容。闭合方向选周期边，另一组至少三条，按周向顺序选取。异权 homogeneous 仅限双开放，可选三条拱高 1、2、3 mm 的圆弧和两条连接左右端点的直线。缺交点、交点权重无法统一或控制权重非正会拒绝。freeformReport 回读权重模式、网格和采样偏差。闭合不保证接缝高阶光顺。',
+    constraint:{not:{required:['weightMode'],properties:{weightMode:{const:'homogeneous'}},
+      anyOf:[{required:['closedU'],properties:{closedU:{const:true}}},{required:['closedV'],properties:{closedV:{const:true}}}],
+      description:'weightMode=homogeneous 要求 closedU、closedV 均为 false。'}},
     fields:{uEdges:edge('沿 U 的边',0,2,8),vEdges:edge('沿 V 的边',2,2,8),
+      weightMode:{...choice('有理权重',{compatible:'兼容权重（默认）',homogeneous:'异权（双开放）'}),min:0},
       closedU:{label:'U 方向',kind:'choice',options:{false:'开放',true:'闭合'},value:false,schema:{type:'boolean'}},
       closedV:{label:'V 方向',kind:'choice',options:{false:'开放',true:'闭合'},value:false,schema:{type:'boolean'}},toleranceMm:tolerance()}
   },

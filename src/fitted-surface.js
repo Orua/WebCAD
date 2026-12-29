@@ -1,31 +1,52 @@
-import {uniformSurfaceGrid} from './uniform-surface-grid.js';
+import {checkParameters, parameterSurfaceGrid, uniformParameters, uniformSurfaceGrid} from './uniform-surface-grid.js';
+import {solveFairGrid} from './fair-surface-grid.js';
+import {parameterSurfaceReport} from './parameter-surface-report.js';
 const dispose = value => { try { value?.delete?.(); } catch {} };
 
 function validate(params) {
   const points = params?.points;
   if (!Array.isArray(points) || points.length < 3 || points.length > 12) throw new Error('points must contain 3–12 rows');
   const cols = points[0]?.length;
-  if (!Number.isInteger(cols) || cols < 3 || cols > 12 || points.some(row => !Array.isArray(row) || row.length !== cols)) throw new Error('points must be a rectangular 3–12 column grid');
+  if (!Number.isInteger(cols) || cols < 3 || cols > 12 || Array.from(points).some(row => !Array.isArray(row) || row.length !== cols)) throw new Error('points must be a rectangular 3–12 column grid');
   const seen = new Set();
-  points.forEach((row, i) => row.forEach((point, j) => {
-    if (!Array.isArray(point) || point.length !== 3 || point.some(v => typeof v !== 'number' || !Number.isFinite(v))) throw new Error(`points[${i}][${j}] must be finite [x,y,z]`);
+  for (const [i,row] of points.entries()) for (const [j,point] of row.entries()) {
+    if (!Array.isArray(point) || point.length !== 3 || ![...point].every(Number.isFinite)) throw new Error(`points[${i}][${j}] must be finite [x,y,z]`);
     const key = point.join(','); if (seen.has(key)) throw new Error('duplicate points are not allowed'); seen.add(key);
-  }));
+  }
   const tolerance = params.tolerance ?? 0.01;
   if (typeof tolerance !== 'number' || !Number.isFinite(tolerance) || tolerance < 1e-5 || tolerance > 0.5) throw new Error('tolerance 必须在 1e-5 到 0.5 mm 之间');
   const interpolation=params.interpolation??'approximate';
-  if(!['approximate','uniformCubic'].includes(interpolation))throw new Error('interpolation must be approximate or uniformCubic');
-  return { points, rows: points.length, cols, tolerance, interpolation };
+  if (!['approximate','uniformCubic','parameterCubic','fairCubic'].includes(interpolation)) throw new Error('interpolation must be approximate, uniformCubic, parameterCubic or fairCubic');
+  const config = {points, rows: points.length, cols, tolerance, interpolation};
+  for (const [key, count] of [['uParameters', points.length], ['vParameters', cols]]) {
+    if (interpolation === 'parameterCubic') {
+      checkParameters(params[key], count, key);
+      config[key] = params[key];
+    } else if (Object.hasOwn(params, key)) throw Error(key + ' requires parameterCubic');
+  }
+  if (interpolation === 'fairCubic') {
+    const {fairness = 0.1, lockedNodes = []} = params;
+    // The solver validates its own options. Keep the original points for readback.
+    const solution = solveFairGrid(points, {fairness, lockedNodes});
+    Object.assign(config, {fairness, lockedNodes, solution,
+      uParameters: uniformParameters(points.length), vParameters: uniformParameters(cols)});
+  } else {
+    for (const key of ['fairness', 'lockedNodes']) if (Object.hasOwn(params, key)) throw Error(key + ' requires fairCubic');
+  }
+  return config;
 }
 
 export function buildFittedSurface(params, cad) {
-  const { points, rows, cols, tolerance, interpolation } = validate(params);
+  const config = validate(params);
+  const { points, rows, cols, tolerance, interpolation } = config;
   const oc = cad?.getOC?.();
   if (!oc) throw new Error('OpenCascade runtime is not initialized');
   let array, fitter, surface, maker, face, wrapped, result; const handles = [];
   try {
     array = new oc.NCollection_Array2_gp_Pnt(1, rows, 1, cols);
-    const grid=interpolation==='uniformCubic'?uniformSurfaceGrid(points):null;
+    let grid;
+    if (interpolation === 'parameterCubic') grid = parameterSurfaceGrid(points, config.uParameters, config.vParameters);
+    else if (interpolation !== 'approximate') grid = uniformSurfaceGrid(config.solution?.points ?? points);
     for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) {
       const [x, y, z] = (grid?.poles??points)[i][j];
       const point = new oc.gp_Pnt(x, y, z); handles.push(point); array.SetValue(i + 1, j + 1, point);
@@ -48,13 +69,19 @@ export function buildFittedSurface(params, cad) {
     face = null; // cad.cast owns the TopoDS handle from this point onward.
     result = cad.makeCompound([wrapped]);
     wrapped = null; // makeCompound consumes its input wrappers.
-    if(!(cad.measureArea(result)>1e-9))throw new Error('点阵退化，无法生成有面积的曲面');
-    const residuals = [];
-    for (const row of points) for (const xyz of row) {
-      const vertex = cad.makeVertex(xyz);
-      try { residuals.push(cad.measureDistanceBetween(result, vertex)); } finally { dispose(vertex); }
+    const area = cad.measureArea(result);
+    if (!Number.isFinite(area) || area <= 1e-9) throw new Error('点阵退化，无法生成有面积的曲面');
+    if (interpolation === 'parameterCubic' || interpolation === 'fairCubic') {
+      result.freeformReport = parameterSurfaceReport(result, oc, config);
+    } else {
+      for (const row of points) for (const xyz of row) {
+        const vertex = cad.makeVertex(xyz);
+        try {
+          const residual = cad.measureDistanceBetween(result, vertex);
+          if (!Number.isFinite(residual) || residual > tolerance + 1e-6) throw new Error('点阵拟合残差超过 tolerance');
+        } finally { dispose(vertex); }
+      }
     }
-    if (residuals.some(distance => !Number.isFinite(distance) || distance > tolerance + 1e-6)) throw new Error('点阵拟合残差超过 tolerance');
     const complete=result;result=null;return complete;
   } finally { dispose(result);handles.forEach(dispose); dispose(wrapped); dispose(face); dispose(maker); dispose(surface); dispose(fitter); dispose(array); }
 }

@@ -4,6 +4,7 @@ const point3={type:'array',items:number,minItems:3,maxItems:3};
 const tolerance={type:'number',minimum:1e-5,maximum:.5,description:'Millimetres; default 0.01'};
 const positive={type:'number',exclusiveMinimum:0};
 const faceId={type:'integer',minimum:0};
+const axisParameters={type:'array',minItems:3,maxItems:12,uniqueItems:true,items:{type:'number',minimum:0,maximum:1}};
 const define=(description,refs,properties,required,notes)=>({description,refs,paramsSchema:{type:'object',additionalProperties:false,properties,required},notes});
 
 export function advancedOperations(regions) {
@@ -38,14 +39,36 @@ export function advancedOperations(regions) {
       ruled:{type:'boolean'},output:{type:'string',enum:['solid','shell']},
     },['sections'],'Z must increase. Same vertex count, winding and corresponding start vertex. Default smooth solid. Shell has no caps and is not a closed solid.'),
     fittedSurface:define('Fit a single B-spline face to a structured point grid',0,{
-      points:{type:'array',minItems:3,maxItems:12,items:{type:'array',minItems:3,maxItems:12,items:point3}},tolerance,interpolation:{type:'string',enum:['approximate','uniformCubic'],default:'approximate',description:'approximate preserves the legacy chord-length fit. uniformCubic interpolates equally spaced row/column parameters with a clamped tensor B-spline of degree up to three.'},
-    },['points'],'Rectangular grid with consistent row/column correspondence, not unordered point-cloud reconstruction. Verifies point-to-face residuals. uniformCubic requires samples at equally spaced source parameters; it preserves polynomial coordinate fields of degree up to three, but does not promise arbitrary prescribed boundary tangents, absence of overshoot or global error. Output is one face, zero solids; thicken a selected face to obtain a solid.'),
+      points:{type:'array',minItems:3,maxItems:12,items:{type:'array',minItems:3,maxItems:12,items:point3},description:'矩形点阵 points[行 U][列 V] = [X,Y,Z]，放置前坐标，单位 mm。'},
+      tolerance:{...tolerance,description:'公差 0.00001–0.5 mm，默认 0.01 mm。锁点修顺时限制最大对应点位移。'},
+      interpolation:{type:'string',enum:['approximate','uniformCubic','parameterCubic','fairCubic'],default:'approximate',description:'默认弦长拟合。uniformCubic 等距插值，parameterCubic 指定参数插值，fairCubic 等距锁点修顺。'},
+      uParameters:{...axisParameters,description:'仅 parameterCubic 必填。按行各一项，无单位，从 0 到 1 严格递增，包含两端。'},
+      vParameters:{...axisParameters,description:'仅 parameterCubic 必填。按列各一项，无单位，从 0 到 1 严格递增，包含两端。'},
+      fairness:{...positive,maximum:100,default:0.1,description:'仅 fairCubic，离散二阶差分权重，须大于 0 且不超过 100。'},
+      lockedNodes:{type:'array',items:{type:'array',minItems:2,maxItems:2,items:{type:'integer',minimum:0,maximum:11}},maxItems:32,uniqueItems:true,default:[],
+        description:'仅 fairCubic，零基 [行,列] 整数对，不重复、不越界。外圈四边始终锁定。'},
+    },['points'],'矩形点阵各轴 3–12 点，行列对应。指定参数时两轴均必填，例如三行 [0,0.3,1]，重复或降序会拒绝。锁点修顺示例为 fairness=0.1、lockedNodes=[[1,1]]，3 行时行号 3 越界。切换模式请只提交目标模式的字段。两种新模式通过 freeformReport 回读放置前的对应误差和有限采样，离散能量不证明连续曲率。uniformCubic requires equally spaced source parameters and preserves polynomial coordinate fields of degree up to three with sufficient samples. No guarantee of prescribed boundary tangents, absence of overshoot or global error. Output is one face, zero solids; thicken a selected face to obtain a solid.'),
     thickenFace:define('Normal offset of one face into a new solid',1,{faceId,thickness:number},['faceId','thickness'],'Nonzero signed thickness. Replaces source object with the selected face thickness only. Not a whole-object shell operation. Invalid offsets fail. Planar faces require adaptive volume to match source area times absolute thickness (relative consistency allowance 1e-5, absolute floor 1e-7 mm^3); inconsistent trimming or footprint change rejects the operation without commit.'),
     curvedLogo:define('Legacy curved LOGO operation retained for historical project compatibility; use unified logo placementVersion 2 for new work',1,{
       faceId,point:point3,depth:positive,scale:positive,angle:number,offsetX:number,offsetY:number,mirrorX:{type:'boolean'},regions,
       mode:{type:'string',enum:['engrave']},draftAngle:{type:'number',const:0},source:{type:'object'},name:{type:'string'},sizeMm:{type:'array',items:number},areaMm2:number,
     },['faceId','point','depth','regions'],'Single closed solid. Pick a point on the face; tangent frame uses projected world X or Y. Orthographic projection of reviewed polygonal contours, then actual normal offset. Reject boundaries, holes, seams, grazing, invalid offsets and breakthrough. No emboss/draft/multi-face wrap. Imported contour approximation is retained.'),
   };
+  const parameterMode={required:['interpolation'],properties:{interpolation:{const:'parameterCubic'}}};
+  const fairMode={required:['interpolation'],properties:{interpolation:{const:'fairCubic'}}};
+  const sample=[0,1,2].map(i=>[0,1,2].map(j=>[i,j,i===1&&j===1?0.2:0]));
+  Object.assign(operations.fittedSurface.paramsSchema,{
+    not:{description:'parameterCubic 必须同时提交 uParameters 和 vParameters，其他模式不可提交参数轴。fairness 和 lockedNodes 仅用于 fairCubic。',
+      anyOf:[
+        {...parameterMode,not:{required:['uParameters','vParameters']}},
+        {not:parameterMode,anyOf:[{required:['uParameters']},{required:['vParameters']}]},
+        {not:fairMode,anyOf:[{required:['fairness']},{required:['lockedNodes']}]},
+      ]},
+    examples:[
+      {points:sample,interpolation:'parameterCubic',uParameters:[0,0.4,1],vParameters:[0,0.6,1]},
+      {points:sample,interpolation:'fairCubic',fairness:0.1,lockedNodes:[[1,1]],tolerance:0.15},
+    ],
+  });
   operations.curveSweep.paramsSchema.not={
     description:'多截面模式不支持 closed:true。开放 stations 可以提交。近似闭环请让首尾截面重合且 closed:false（伪闭）。恒径闭环用 segments；开放变径用 spine；闭合变径可将两个开放 sections 求并，再实测接头。',
     required:['pathType','closed'],

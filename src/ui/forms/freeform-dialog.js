@@ -28,6 +28,13 @@ function xyz(text) {
 }
 
 export function freeformPreviewSummary(report) {
+  if(report.kind==='fittedSurface'){
+    const stats=[report.interpolation==='fairCubic'?'锁点修顺':'指定参数插值'];
+    if(Number.isFinite(report.maxCorrespondenceErrorMm))stats.push('最大对应误差 '+report.maxCorrespondenceErrorMm.toPrecision(4)+' mm');
+    if(Number.isFinite(report.sampleCount))stats.push('采样 '+report.sampleCount+' 点');
+    if(Number.isFinite(report.energyAfter))stats.push('修顺后二阶差分能量 '+report.energyAfter.toPrecision(5));
+    return stats.join(' · ');
+  }
   if(specs[report.kind])return constructionSummary(report);
   if(report.kind==='mixedCurve'){
     const positions=report.branches.map(b=>b.branch+' 号中点 ('+b.midMm.map(v=>v.toFixed(2)).join(', ')+')').join('；');
@@ -68,6 +75,35 @@ export function freeformPreviewSummary(report) {
   return `已生成空间样条，采样点偏差 ${report.deviationMm.toFixed(4)} mm。`;
 }
 
+function formControls(form,element){
+  const input=(name,type,value,attributes={})=>element('input',{name,type,value,...attributes});
+  const select=(name, options)=>{
+    const control=element('select',{name});
+    for(const [value,caption] of options)control.append(element('option',{value},caption));
+    return control;
+  };
+  function field(title,control,wide=false){
+    const row=element('label',{class:'form-field'+(wide?' wide':'')});
+    row.append(element('span',{},title),control);form.append(row);return control;
+  }
+  const rows=text=>text.split(/\n|;|；/).filter(row=>row.trim());
+  return {field,element,input,select,rows,numbers,xyz};
+}
+
+export function mountConstructionEdit(form,feature,element){
+  const spec=specs[feature.op];
+  const sources=[];
+  for(const [key,f] of Object.entries(spec.fields)){
+    if(!['edge','face'].includes(f.kind))continue;
+    for(const ref of [feature.params[key]].flat()){
+      sources.push(feature.refs[ref.refIndex]+' '+(f.kind==='edge'?'边':'面')+' '+ref[f.kind+'Id']);
+    }
+  }
+  form.append(element('p',{class:'property-footnote wide'},'保留原始选择 · '+sources.join('、')));
+  if(feature.op==='variableBridge')form.append(element('p',{class:'property-footnote wide'},'中段 t 沿第一边从起点向终点严格递增，0 < t < 1。在过渡方向 v=0.5 处固定 XYZ。'));
+  return constructionFields(spec,formControls(form,element),feature.params);
+}
+
 export function showFreeformDialog(action,{getState,openDialog,element,button,emit,bindParameterForm,setVertexPicking,mountHandles,editing,onEdit,closeDialog,showError}) {
   const d=openDialog(freeformNames[action],specs[action]?.notes??descriptions[action],{returnToSelect:true});
   d.dataset.commandId=action;
@@ -79,16 +115,7 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
   const groups=new Map(), history=[];
   const current=()=>getState().revision===revision&&getState().document?.documentId===documentId;
   const refs=[];
-  const input=(name,type,value,attributes={})=>element('input',{name,type,value,...attributes});
-  const select=(name, options)=>{
-    const control=element('select',{name});
-    for(const [value,caption] of options)control.append(element('option',{value},caption));
-    return control;
-  };
-  function field(title,control,wide=false){
-    const row=element('label',{class:'form-field'+(wide?' wide':'')});
-    row.append(element('span',{},title),control);form.append(row);return control;
-  }
+  const {input,select,field,rows}=formControls(form,element);
   function controls(...buttons){
     const row=element('div',{class:action==='surfaceBridge'?'cage-actions wide':'dialog-footer wide'});
     row.append(...buttons);form.append(row);
@@ -104,7 +131,6 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
     groups.set(key,group);
     return button(label,()=>activate(group),'secondary');
   }
-  const rows=text=>text.split(/\n|;|；/).filter(row=>row.trim());
   let typed,closed,method,read;
   function pack(item) {
     const {id,...locator}=item;
